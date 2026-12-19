@@ -1,0 +1,7 @@
+* text=auto
+*.cmd text eol=crlf
+*.mp3 binary
+*.ogg binary
+*.wav binary
+*.png binary
+*.zip binary

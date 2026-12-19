@@ -1,0 +1,7 @@
+# big local-only files (voice models, generated temp audio)
+model/
+*.onnx
+voices-*.bin
+__pycache__/
+*.wav
+!plugin/**/*.wav

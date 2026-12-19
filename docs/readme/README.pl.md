@@ -1,0 +1,100 @@
+<p align="center"><img src="../img/icon.svg" width="104" alt=""></p>
+<h1 align="center">Poke – zaczepki z TeamSpeaka na Discordzie</h1>
+<p align="center">Wtyczka do Vencorda, która przywraca zaczepki z TeamSpeaka. Ktoś cię zaczepia, a ty dostajesz okienko na środku ekranu, okno Discorda się trzęsie i słyszysz „Hej, obudź się!”. 7 języków, 3 głosy.</p>
+<p align="center"><a href="../../README.md" title="English"><img src="../flags/en.svg" width="24" alt="English"></a> <a href="README.pl.md" title="Polski"><img src="../flags/pl.svg" width="24" alt="Polski"></a></p>
+<p align="center">
+  <a href="https://yasaiek.github.io/Poke-for-Vencord/download/Poke-Installer.cmd"><b>⬇ Instalator dla Windows</b></a> &nbsp;·&nbsp;
+  <a href="https://yasaiek.github.io/Poke-for-Vencord/download/Poke-plugin.zip">Wtyczka .zip</a> &nbsp;·&nbsp;
+  <a href="https://yasaiek.github.io/Poke-for-Vencord/"><b>🌐 Strona</b></a> &nbsp;·&nbsp;
+  <a href="../../CHANGELOG.md">Zmiany</a> &nbsp;·&nbsp;
+  <a href="https://github.com/Yasaiek/Poke-for-Vencord/issues/new">Zgłoś błąd</a> &nbsp;·&nbsp;
+  <a href="#support">☕ Wsparcie</a>
+</p>
+
+> [!NOTE]
+> Poke to **userplugin do [Vencorda](https://vencord.dev) budowanego ze źródeł**. Instalator ustawia wszystko sam i rusza tylko swój folder – twoje inne userpluginy zostają dokładnie takie, jakie są.
+
+<p align="center"><img src="../img/panel.png" alt="Odebrana zaczepka" width="880"></p>
+<table align="center"><tr>
+<td align="center" valign="top"><img src="../img/voices.png" alt="Głosy" width="430"></td>
+<td align="center" valign="top"><img src="../img/settings.png" alt="Kto może cię zaczepiać" width="430"></td>
+</tr></table>
+
+## Co robi
+
+- **Zaczepki jak na TeamSpeaku** – PPM na osobie → Zaczep… albo Szybka zaczepka, albo komenda `/poke`. Druga osoba dostaje okienko z twoim tekstem, głos i trzęsienie okna.
+- **Tekst, obrazki i GIF-y** – formatowanie Discorda z podglądem; obrazek wklejasz Ctrl+V, przeciągasz plik albo wklejasz link do GIF-a z Tenora/Giphy. Pliki idą jako zwykłe załączniki Discorda.
+- **Bez IP loggerów** – okienko ładuje obrazki i GIF-y wyłącznie z serwerów Discorda. Nic z innego adresu nie wczytuje się samo.
+- **Zaproszenie dla reszty** – kto nie ma wtyczki, zobaczy link „Pobierz Poke” z banerem w swoim języku. Chcesz swoje imię w tytule banera? Wdróż opcjonalny Cloudflare Worker z [`worker/`](../../worker/worker.js).
+- **Jeden tekst, trzy głosy** – Kobieta, Kobieta 2 i Mężczyzna, do tego sam dzwonek albo losowy głos.
+- **Własne dźwięki** – podmienisz każdy głos i dzwonek na swój plik (mp3, ogg, wav, m4a, opus, do 3 MB) prosto w ustawieniach wtyczki. Plik zostaje tylko u ciebie.
+- **7 języków, każdy osobno** – polski, angielski, niemiecki, hiszpański, francuski, ukraiński i japoński, osobno dla menu, okienka, głosu i wysyłanych zaczepek.
+- **Ty decydujesz, kto może cię zaczepiać** – przełączniki: od znajomych, od osób z serwerów, od nieznajomych, do tego lista zawsze dozwolonych i zablokowanych (także pod PPM).
+- **Tylko z innego kanału voice** – opcjonalnie: zaczepka przejdzie tylko, gdy jesteście oboje na voice na tym samym serwerze, ale na różnych kanałach, dokładnie jak na TS.
+- **Bez spamu** – odstęp między twoimi zaczepkami, a zbyt częste zaczepki od jednej osoby zostają zwykłą wiadomością. Przy „Nie przeszkadzać” można je wyciszyć albo ignorować.
+- **Działa też bez wtyczki** – zaczepka to zwykła wiadomość prywatna z niewidocznym znacznikiem, więc kto nie ma Poke, po prostu zobaczy twój tekst.
+- **Aktualizuje się sama** – po starcie Discorda wtyczka sprawdza to repozytorium, pobiera nową wersję do swojego folderu i buduje Vencorda. Ty tylko restartujesz Discorda.
+
+## Instrukcja
+
+1. **Pobierz instalator** – ściągnij [Poke-Installer.cmd](https://yasaiek.github.io/Poke-for-Vencord/download/Poke-Installer.cmd) i uruchom go.
+2. **Instalator znajdzie Vencorda** – szuka Vencorda ze źródeł w typowych miejscach (Dokumenty, Pulpit, Pobrane…). Jeśli go tam nie ma, wklej ścieżkę albo wciśnij Enter, a zainstaluje Vencorda ze źródeł.
+3. **Instaluje tylko Poke** – wtyczka trafia do `Vencord/src/userplugins/pokes`. Nic nie jest usuwane: twoje inne userpluginy i ich pliki zostają, a instalator je wypisuje, żebyś to widział.
+4. **Build i restart** – instalator odpala `pnpm build` i pyta, czy zrestartować Discorda.
+5. **Włącz wtyczkę** – Discord → Ustawienia → Vencord → Wtyczki → sprawdź, czy **Poke** jest włączona (domyślnie jest). Ustawienia są pod zębatką wtyczki.
+6. **Zaczep kogoś** – PPM na osobie → Zaczep… (albo Szybka zaczepka, która od razu wysyła domyślną treść). Enter wysyła, Shift+Enter robi nową linię.
+
+### Instalacja ręczna
+
+1. Potrzebujesz Vencorda zbudowanego ze źródeł (git, Node.js i pnpm):
+   ```
+   git clone https://github.com/Vendicated/Vencord
+   cd Vencord
+   pnpm install --frozen-lockfile
+   pnpm build
+   pnpm inject
+   ```
+2. Pobierz [Poke-plugin.zip](https://yasaiek.github.io/Poke-for-Vencord/download/Poke-plugin.zip) i wypakuj folder `pokes` do `Vencord/src/userplugins/`.
+3. Uruchom `BUILD-AND-RESTART.cmd` z tego folderu (albo `pnpm build` w folderze Vencorda) i zrestartuj Discorda.
+4. Włącz **Poke** w Ustawienia → Vencord → Wtyczki.
+
+## Pytania
+
+**Czy druga osoba musi mieć wtyczkę?**  
+Żeby dostać okienko i głos – tak. Bez niej dostanie zwykłą wiadomość z twoim tekstem, więc nic nie przepada.
+
+**Czy ktoś może mnie zaspamować zaczepkami?**  
+Raczej nie. Domyślnie zaczepiać mogą tylko znajomi, a zaczepki od jednej osoby częstsze niż ustawiony odstęp zostają zwykłą wiadomością, bez okienka i dźwięku. Możesz też blokować konkretne osoby.
+
+**Czy działa na kanałach serwera?**  
+Nie. Zaczepki działają tylko w prywatnych wiadomościach 1 na 1, więc nikt nie zaczepi całego kanału ani grupy.
+
+**Skąd są głosy?**  
+Wygenerowane przez [Chatterbox Multilingual](https://github.com/resemble-ai/chatterbox) (ukraiński przez [Kokoro](https://github.com/hexgrad/kokoro)) i wbudowane we wtyczkę. Chatterbox oznacza swój dźwięk niesłyszalnym znakiem wodnym, że zrobiło go AI.
+
+**Czy to dozwolone?**  
+Modyfikacje klienta, w tym Vencord, są niezgodne z warunkami korzystania z Discorda. Wtyczka wysyła zwykłe wiadomości tylko wtedy, gdy klikniesz, ale używasz jej na własną odpowiedzialność.
+
+**Windows ostrzega przed instalatorem.**  
+To zwykły plik tekstowy `.cmd`, niepodpisany. Możesz go otworzyć w Notatniku i przeczytać każdą linijkę przed uruchomieniem.
+
+## Dla programistów
+
+Wtyczka leży w [`plugin/pokes`](../../plugin/pokes); [`plugin/manifest.json`](../../plugin/manifest.json) czyta autoaktualizacja i instalator.
+
+- **Głosy** – `tools/generate_voices.py` (Python 3.11, karta NVIDIA, `chatterbox-tts`) robi klipy z wzorów w `tools/references`; `tools/generate_voices_kokoro.py` robi ukraiński przez Kokoro.
+- **Wydanie** – podbij `WERSJA` w `index.tsx`, odpal `py tools/package_release.py` i zrób commit. Każdy z włączonymi aktualizacjami dostanie nową wersję przy następnym starcie Discorda.
+
+<h2 id="support">☕ Wesprzyj autora</h2>
+
+Wtyczka jest darmowa i robiona przez jedną osobę po godzinach. Jeśli choć raz cię rozbawiła, kawa pomaga to ciągnąć dalej. Dzięki! ♥
+
+<p align="center">
+  <a href="https://buycoffee.to/yasai"><img src="https://buycoffee.to/btn/buycoffeeto-btn-primary.svg" alt="buycoffee.to" height="40"></a>&nbsp;
+  <a href="https://ko-fi.com/E1E411UW1V"><img src="https://storage.ko-fi.com/cdn/brandasset/v2/support_me_on_kofi_blue.png" alt="Ko-fi" height="40"></a>&nbsp;
+  <a href="https://buymeacoffee.com/qvhowcvxc3"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="40"></a>
+</p>
+
+## Zastrzeżenie
+
+Poke nie jest powiązana z Discordem, TeamSpeakiem ani Vencordem. Modyfikacje klienta są niezgodne z zasadami Discorda – używasz na własną odpowiedzialność.

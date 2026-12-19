@@ -1,0 +1,178 @@
+/* Zaczepki — okienko odebranej zaczepki + trzęsienie okna */
+
+.vc-zaczepki-odebrana {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 4px 0 8px;
+}
+
+.vc-zaczepki-awatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    flex: none;
+    animation: vc-zaczepki-podskok 0.6s ease-out;
+}
+
+.vc-zaczepki-dymek {
+    position: relative;
+    flex: 1;
+    padding: 12px 14px;
+    border-radius: 4px 14px 14px;
+    background: var(--background-mod-normal, rgb(128 128 128 / 12%));
+    color: var(--text-default, var(--text-normal));
+    font-size: 16px;
+    line-height: 1.4;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-height: 40vh;
+    overflow-y: auto;
+}
+
+.vc-zaczepki-media {
+    display: grid;
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.vc-zaczepki-media-2 { grid-template-columns: 1fr 1fr; }
+
+.vc-zaczepki-media img,
+.vc-zaczepki-media video {
+    width: 100%;
+    max-height: 320px;
+    object-fit: contain;
+    border-radius: 8px;
+    background: rgb(0 0 0 / 20%);
+}
+
+.vc-zaczepki-pasek {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 8px;
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+.vc-zaczepki-zalacz {
+    cursor: pointer;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: var(--background-mod-normal, rgb(128 128 128 / 14%));
+    color: var(--text-default, var(--text-normal));
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.vc-zaczepki-zalacz:hover { background: var(--background-mod-strong, rgb(128 128 128 / 22%)); }
+
+.vc-zaczepki-miniatury {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.vc-zaczepki-miniatura {
+    position: relative;
+    width: 96px;
+    height: 96px;
+}
+
+.vc-zaczepki-miniatura img,
+.vc-zaczepki-miniatura video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.vc-zaczepki-miniatura button {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    width: 22px;
+    height: 22px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--status-danger, #da373c);
+    color: #fff;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.vc-zaczepki-podglad { max-height: 30vh; }
+
+.vc-zaczepki-wlasny {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0;
+    border-top: 1px solid var(--border-subtle, rgb(128 128 128 / 20%));
+}
+
+.vc-zaczepki-wlasny-nazwa { flex: 1; min-width: 0; }
+
+.vc-zaczepki-wlasny-nazwa b { display: block; }
+
+.vc-zaczepki-wlasny-nazwa small {
+    display: block;
+    color: var(--text-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.vc-zaczepki-pusto {
+    color: var(--text-muted);
+    font-style: italic;
+}
+
+@keyframes vc-zaczepki-podskok {
+    0% { transform: scale(0.4) rotate(-20deg); }
+    60% { transform: scale(1.15) rotate(8deg); }
+    100% { transform: scale(1) rotate(0); }
+}
+
+.vc-zaczepki-trzes body {
+    animation: vc-zaczepki-trzes 0.8s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes vc-zaczepki-trzes {
+    10%, 90% { transform: translate(-2px, 1px); }
+    20%, 80% { transform: translate(4px, -2px); }
+    30%, 50%, 70% { transform: translate(-8px, 3px); }
+    40%, 60% { transform: translate(8px, -3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vc-zaczepki-trzes body,
+    .vc-zaczepki-awatar { animation: none; }
+}
+
+.vc-zaczepki-zapros {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--background-mod-normal, rgb(128 128 128 / 12%));
+    color: var(--text-default, var(--text-normal));
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.vc-zaczepki-zaproszenie {
+    margin-top: 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: rgb(35 165 90 / 16%);
+    color: var(--text-default, var(--text-normal));
+    font-weight: 600;
+}
+
+.vc-zaczepki-zaproszenie small { font-weight: 400; color: var(--text-muted); }

@@ -1,0 +1,42 @@
+# Changelog
+
+## 1.6.0
+- Voice channel invites: if you're in a voice channel on a server the other person is also on, the poke invites them to it (“Invite to my channel #name” in the Poke… window, on by default, also for Quick poke). They get “🔊 Join channel” / “Not now” in the poke popup, and Join puts them straight into your channel. People without the plugin see a normal clickable channel link.
+- The per-person switches (block pokes / always allow) are now in a submenu of “Poke…” – click Poke… to send, hover it for the switches. The separate “Pokes ›” submenu is gone.
+- The repository is now `Yasaiek/Poke-for-Vencord`.
+
+## 1.5.1
+- New setting “Chime before the voice”: a short ding-dong first, then the voice – or your own chime, if you replaced it in “Your own sounds”.
+
+## 1.5.0
+- New name: **Poke** (was Zaczepki). The repository is `Yasaiek/Poke-for-Vencord`, the downloads are `Poke-Installer.cmd` and `Poke-plugin.zip`. Your settings move over to the new name by themselves, and the plugin is on by default after install. Pokes sent by older versions are still recognised.
+- Settings that cancel each other out switch each other off: turning on “from strangers” turns off “from server members” (strangers already include them), and the other way round. Options that depend on another one are greyed out while it's off (everything about receiving when receiving is off, the voice options when the sound is off, the link address when the banner link is off).
+- Website: a live Discord preview – a member list, the right-click menu with Poke… and Quick poke, the send window and the poke the other person gets.
+
+## 1.4.0
+- New Japanese voice: Anime girl (「ねえねえ、起きてよ〜！」).
+- Everything that can't be translated now has an English name: the plugin folder is `pokes` (was `zaczepki`), the download is `Zaczepki-plugin.zip`, the command is `/poke`, and the files inside are English too (`voices/`, `tools/`, `BUILD-AND-RESTART.cmd`). Your saved settings carry over.
+- The installer and the auto-updater move the old `zaczepki` folder out of Vencord, so the plugin isn't built twice. They only touch it when it really is Zaczepki.
+
+## 1.3.0
+- Three voices: Woman, Woman 2 and Man. Sweet girl (UwU) is gone; if you had it picked, you get Woman.
+- Your own sounds: in the plugin settings you can swap any voice or the chime for your own file (mp3, ogg, wav, m4a, opus, up to 3 MB). It's kept only on your computer and plays whatever the voice language is. The old “custom sound link” setting is replaced by this.
+- The Polish voices say the whole “Hej, obudź się” again – the last word was sometimes cut off as noise.
+
+## 1.2.0
+- “Poke…” and “Quick poke” are now right in the right-click menu of a person; the per-person switches (block, always allow) moved to the “Pokes” submenu.
+- Images and GIFs in pokes: paste with Ctrl+V, drag a file in, pick one with the 📎 button, or paste a Tenor/Giphy link. Files are sent as normal Discord attachments (up to 4, 10 MB each).
+- Text is shown with Discord's own formatting – bold, emoji, spoilers, links – with a live preview while you type.
+- No IP loggers: the poke popup only loads images and GIFs from Discord's servers (attachments and Discord's media proxy). Any other address is never loaded by itself; links stay text you choose to click.
+- People without the plugin now see a “Get Zaczepki” link under the poke, and Discord shows a banner for it in their language. Optional: your own Cloudflare Worker (`worker/`) puts your name in the banner title.
+- Website: snow, drifting lights in the background, a light that follows the mouse and a scroll bar.
+
+## 1.1.0
+- Who can poke you is now a set of switches – from friends, from server members, from strangers – instead of one choice. Your old setting is carried over on the first start.
+- New switch “Only from another voice channel”: a poke only gets through when you're both in voice on the same server, but in different channels, like on TeamSpeak. People on the always-allowed list still get through.
+- New voices made with Chatterbox Multilingual: Classic (woman), Classic (man), Mommy and Sweet girl (UwU) say “Hey, wake up!” natively in Polish, English, German, Spanish, French and Japanese (Ukrainian with Kokoro). Old styles you picked before are switched to the closest new one.
+- The plugin updates itself: after Discord starts it checks `plugin/manifest.json` on GitHub, downloads the new files into its own folder only and rebuilds Vencord. Settings → Zaczepki has “Check now” and an on/off switch.
+- Installer for Windows (`Zaczepki-Installer.cmd`): finds Vencord built from source (or installs it), adds only Zaczepki and builds it. Your other userplugins are never touched.
+
+## 1.0.0
+- First version: pokes from the right-click menu or `/zaczep`, a popup with the text, a shaking window, a notification when Discord is in the background, delays against spam, “Do Not Disturb” handling and 7 languages set separately for the menus, the popup, the voice and sent pokes.

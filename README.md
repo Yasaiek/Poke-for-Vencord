@@ -1,0 +1,101 @@
+<p align="center"><img src="docs/img/icon.svg" width="104" alt=""></p>
+<h1 align="center">Poke – TeamSpeak pokes for Discord</h1>
+<p align="center">A Vencord plugin that brings back TeamSpeak's pokes. Someone pokes you and you get a popup in the middle of the screen, the Discord window shakes and a voice says “Hey, wake up!”. 7 languages, 3 voices.</p>
+<p align="center"><a href="README.md" title="English"><img src="docs/flags/en.svg" width="24" alt="English"></a> <a href="docs/readme/README.pl.md" title="Polski"><img src="docs/flags/pl.svg" width="24" alt="Polski"></a></p>
+<p align="center">
+  <a href="https://yasaiek.github.io/Poke-for-Vencord/download/Poke-Installer.cmd"><b>⬇ Installer for Windows</b></a> &nbsp;·&nbsp;
+  <a href="https://yasaiek.github.io/Poke-for-Vencord/download/Poke-plugin.zip">Plugin .zip</a> &nbsp;·&nbsp;
+  <a href="https://yasaiek.github.io/Poke-for-Vencord/"><b>🌐 Website</b></a> &nbsp;·&nbsp;
+  <a href="CHANGELOG.md">Changelog</a> &nbsp;·&nbsp;
+  <a href="https://github.com/Yasaiek/Poke-for-Vencord/issues/new">Report a bug</a> &nbsp;·&nbsp;
+  <a href="#support">☕ Support</a>
+</p>
+
+> [!NOTE]
+> Poke is a **userplugin for [Vencord](https://vencord.dev) built from source**. The installer sets everything up and touches only its own folder – your other userplugins stay exactly as they are.
+
+<p align="center"><img src="docs/img/panel.png" alt="A received poke" width="880"></p>
+<table align="center"><tr>
+<td align="center" valign="top"><img src="docs/img/voices.png" alt="Voices" width="430"></td>
+<td align="center" valign="top"><img src="docs/img/settings.png" alt="Who can poke you" width="430"></td>
+</tr></table>
+
+## What it does
+
+- **Pokes like on TeamSpeak** – Right-click a person → Poke… or Quick poke, or type `/poke`. They get a popup with your text, a voice and a shaking window.
+- **Text, images and GIFs** – Discord formatting with a live preview; paste an image with Ctrl+V, drag a file in or paste a Tenor/Giphy link. Files go as normal Discord attachments.
+- **No IP loggers** – The popup only loads images and GIFs from Discord's own servers. Nothing from any other address is ever loaded by itself.
+- **An invite for everyone else** – People without the plugin see a “Get Poke” link with a banner in their language. Want your name in the banner title? Deploy the optional Cloudflare Worker from [`worker/`](worker/worker.js).
+- **One line, three voices** – Woman, Woman 2 and Man, plus a chime-only option or a random pick.
+- **Your own sounds** – Swap any voice or the chime for your own file (mp3, ogg, wav, m4a, opus, up to 3 MB) right in the plugin settings. It stays on your computer.
+- **7 languages, each set on its own** – Polish, English, German, Spanish, French, Ukrainian and Japanese, separately for the menus, the popup, the voice and the pokes you send.
+- **You decide who can poke you** – Switches for friends, server members and strangers, an always-allowed list and a blocked list (also on the right-click menu).
+- **Only from another voice channel** – Optional: a poke only gets through when you're both in voice on the same server, but in different channels, just like TeamSpeak.
+- **No spam** – A delay between your own pokes, and pokes from one person that come too often stay a normal message. “Do Not Disturb” can mute or ignore pokes.
+- **Works without the plugin too** – A poke is a normal direct message with an invisible marker, so people without Poke just see your text.
+- **Updates itself** – After Discord starts, the plugin checks this repository, downloads the new version into its own folder and rebuilds Vencord. You only restart Discord.
+
+## Tutorial
+
+1. **Download the installer** – Get [Poke-Installer.cmd](https://yasaiek.github.io/Poke-for-Vencord/download/Poke-Installer.cmd) and run it.
+2. **Let it find Vencord** – It looks for Vencord built from source in the usual places (Documents, Desktop, Downloads…). If it's not there, paste the path, or press Enter and it installs Vencord from source for you.
+3. **It installs only Poke** – The plugin goes to `Vencord/src/userplugins/pokes`. Nothing is deleted: your other userplugins and their files stay as they are, and the installer lists them so you can see it.
+4. **Build and restart** – The installer runs `pnpm build` and asks whether to restart Discord.
+5. **Turn it on** – Discord → Settings → Vencord → Plugins → check **Poke** is on (it's enabled by default). Its settings are in the plugin's cog.
+6. **Poke someone** – Right-click a person → Poke… (or Quick poke to send your default text at once). Enter sends, Shift+Enter makes a new line.
+
+### Manual install
+
+1. You need Vencord built from source (git, Node.js and pnpm):
+   ```
+   git clone https://github.com/Vendicated/Vencord
+   cd Vencord
+   pnpm install --frozen-lockfile
+   pnpm build
+   pnpm inject
+   ```
+2. Download [Poke-plugin.zip](https://yasaiek.github.io/Poke-for-Vencord/download/Poke-plugin.zip) and extract the `pokes` folder into `Vencord/src/userplugins/`.
+3. Run `BUILD-AND-RESTART.cmd` from that folder (or `pnpm build` in the Vencord folder) and restart Discord.
+4. Enable **Poke** in Settings → Vencord → Plugins.
+
+## Questions
+
+**Does the other person need the plugin?**  
+For the popup and the voice, yes. Without it they get a normal message with your text, so nothing is lost.
+
+**Can someone spam me with pokes?**  
+Hardly. By default only friends can poke you, and pokes from one person that come more often than your delay stay a normal message, with no popup or sound. You can also block people.
+
+**Does it work in server channels?**  
+No. Pokes only work in one-on-one direct messages, so nobody can poke a whole channel or group.
+
+**Where do the voices come from?**  
+They're generated with [Chatterbox Multilingual](https://github.com/resemble-ai/chatterbox) (Ukrainian with [Kokoro](https://github.com/hexgrad/kokoro)) and built into the plugin. Chatterbox marks its audio with an inaudible watermark that says it was made by AI.
+
+**Is it allowed?**  
+Client mods, Vencord included, are against Discord's Terms of Service. The plugin only sends normal messages when you click, but you use it at your own risk.
+
+**Windows warns about the installer.**  
+It's a plain `.cmd` text file, not signed. You can open it in Notepad and read every line before running it.
+
+## For developers
+
+The plugin lives in [`plugin/pokes`](plugin/pokes); [`plugin/manifest.json`](plugin/manifest.json) is what the auto-updater and the installer read.
+
+- **Voices** – `tools/generate_voices.py` (Python 3.11, NVIDIA GPU, `chatterbox-tts`) makes the clips from the reference voices in `tools/references`; `tools/generate_voices_kokoro.py` does Ukrainian with Kokoro.
+- **Invite banners** – `docs/img/banner-<lang>.png` and the pages `docs/z/<lang>.html` (built by `py tools/invite_pages.py`). The Worker in `worker/` is optional: `npx wrangler deploy` in that folder, then set the plugin's “Link address” to `https://<your-worker>.workers.dev/?l={l}&n={n}`.
+- **Release** – Raise `WERSJA` in `index.tsx`, run `py tools/package_release.py`, then commit. Everyone with auto-updates on gets the new version on their next Discord start.
+
+<h2 id="support">☕ Support the author</h2>
+
+This plugin is free and made by one person after hours. If it made you laugh at least once, a coffee helps keep it going. Thank you! ♥
+
+<p align="center">
+  <a href="https://buycoffee.to/yasai"><img src="https://buycoffee.to/btn/buycoffeeto-btn-primary.svg" alt="buycoffee.to" height="40"></a>&nbsp;
+  <a href="https://ko-fi.com/E1E411UW1V"><img src="https://storage.ko-fi.com/cdn/brandasset/v2/support_me_on_kofi_blue.png" alt="Ko-fi" height="40"></a>&nbsp;
+  <a href="https://buymeacoffee.com/qvhowcvxc3"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="40"></a>
+</p>
+
+## Disclaimer
+
+Poke is not affiliated with Discord, TeamSpeak or Vencord. Client mods are against Discord's rules – you use it at your own risk.
