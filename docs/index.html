@@ -1106,9 +1106,11 @@ function otworzMenu(btn) {
   const b = $("mem").querySelector(`[data-u="${target}"]`), m = $("ctx"), app = $("app");
   ukryj("send", "dim", "pop"); m.hidden = false; hintCap();
   const r = b.getBoundingClientRect(), a = app.getBoundingClientRect();
-  m.style.left = Math.min(r.right - a.left + 6, a.width - m.offsetWidth - 6) + "px";
+  // podmenu zawsze w prawo: jak brakuje miejsca, całe menu przesuwa się w lewo (w lewo otwiera się tylko na bardzo wąskim ekranie)
+  const lewo = Math.max(6, Math.min(r.right - a.left + 6, a.width - m.offsetWidth - 244 - 6));
+  m.style.left = lewo + "px";
   m.style.top = Math.max(34, Math.min(r.top - a.top, a.height - m.offsetHeight - 8)) + "px";
-  m.classList.toggle("flip", parseFloat(m.style.left) + m.offsetWidth + 250 > a.width);
+  m.classList.toggle("flip", lewo + m.offsetWidth + 244 > a.width);
   m.querySelector('[data-a="blk"]').setAttribute("aria-checked", String(!!naOsobe[target]));
 }
 function wyslij(tekst, zaproszenie = true) {
