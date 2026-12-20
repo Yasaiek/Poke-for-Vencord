@@ -26,7 +26,7 @@ import { CloudUploadPlatform } from "@vencord/discord-types/enums";
 import { findByPropsLazy, findLazy } from "@webpack";
 import {
     ChannelStore, closeModal, Constants, GuildMemberStore, GuildStore, Menu, openModal, Parser, PresenceStore,
-    RelationshipStore, RestAPI, showToast, UserProfileStore, UserSettingsActionCreators, UserSettingsProtoStore, UserStore,
+    RelationshipStore, RestAPI, SelectedChannelStore, showToast, UserProfileStore, UserSettingsActionCreators, UserSettingsProtoStore, UserStore,
     useEffect, useRef, useState, VoiceStateStore
 } from "@webpack/common";
 
@@ -39,7 +39,7 @@ const STARA_NAZWA = "Zaczepki"; // nazwa wtyczki do 1.4.0 — stąd przenosimy z
 const logger = new Logger(NAZWA, "#ff7a45");
 
 // Wersja tej wtyczki — porównywana z plugin/manifest.json w repozytorium na GitHubie (autoaktualizacja).
-export const WERSJA = "1.7.0";
+export const WERSJA = "1.7.1";
 const REPO_DOMYSLNE = "Yasaiek/Poke-for-Vencord";
 const LINK_DOMYSLNY = "https://yasaiek.github.io/Poke-for-Vencord/z/{l}.html";
 const CloudUpload: typeof TCloudUpload = findLazy(m => m.prototype?.trackUploadFinished);
@@ -506,24 +506,38 @@ function WlasneDzwieki() {
         wlasneNazwy.delete(styl);
         odswiez(x => x + 1);
     };
+    // na liście tylko podmienione dźwięki; wbudowanych nie ma po co pokazywać
+    const wszystkie = [...STYLE, "chime"] as string[];
+    const podmienione = wszystkie.filter(st => wlasneNazwy.has(st));
+    const wolne = wszystkie.filter(st => !wlasneNazwy.has(st));
+    const [cel, setCel] = useState<string>(wolne[0] ?? "");
+    const wybrany = wolne.includes(cel) ? cel : wolne[0];
     return (
         <section>
             <Heading className={Margins.bottom8}>{T("s_wlasne")}</Heading>
             <Paragraph className={Margins.bottom8}>{T("d_wlasne")}</Paragraph>
-            {[...STYLE, "chime" as const].map(styl => (
+            {podmienione.map(styl => (
                 <div key={styl} className="vc-zaczepki-wlasny">
                     <span className="vc-zaczepki-wlasny-nazwa">
                         <b>{T(`st_${styl}` as Klucz)}</b>
-                        <small>{wlasneNazwy.get(styl) ?? T("o_wbudowany")}</small>
+                        <small>🎵 {wlasneNazwy.get(styl)}</small>
                     </span>
                     <Button size="small" variant="secondary" onClick={() => zagraj("", styl)}>▶</Button>
-                    <label className="vc-zaczepki-zalacz">
-                        {T("b_wybierz")}
-                        <input type="file" accept="audio/*,.mp3,.ogg,.wav,.m4a,.opus,.webm" hidden onChange={e => { ustaw(styl, e.currentTarget.files?.[0]); e.currentTarget.value = ""; }} />
-                    </label>
-                    {wlasneNazwy.has(styl) && <Button size="small" variant="dangerSecondary" onClick={() => usun(styl)}>{T("b_przywroc")}</Button>}
+                    <Button size="small" variant="dangerSecondary" onClick={() => usun(styl)}>{T("b_przywroc")}</Button>
                 </div>
             ))}
+            {wybrany && (
+                <div className="vc-zaczepki-wlasny vc-zaczepki-dodaj">
+                    <span className="vc-zaczepki-wlasny-nazwa"><b>{T("w_podmien")}</b></span>
+                    <select className="vc-zaczepki-select" value={wybrany} onChange={e => setCel(e.currentTarget.value)}>
+                        {wolne.map(st => <option key={st} value={st}>{T(`st_${st}` as Klucz)}</option>)}
+                    </select>
+                    <label className="vc-zaczepki-zalacz">
+                        {T("b_wybierz")}
+                        <input type="file" accept="audio/*,.mp3,.ogg,.wav,.m4a,.opus,.webm" hidden onChange={e => { ustaw(wybrany, e.currentTarget.files?.[0]); e.currentTarget.value = ""; }} />
+                    </label>
+                </div>
+            )}
         </section>
     );
 }
@@ -552,12 +566,19 @@ async function czyMoze(id: string): Promise<boolean> {
     return false;
 }
 
+/** Kanał voice osoby i serwer tego kanału (stan voice z Discorda nie zawiera serwera, więc bierzemy go z kanału). */
+function voiceOsoby(id: string): { kanal: string; serwer: string; } | null {
+    const ja = UserStore.getCurrentUser()?.id;
+    const kanalId = (id === ja ? SelectedChannelStore.getVoiceChannelId() : null) ?? VoiceStateStore.getVoiceStateForUser(id)?.channelId;
+    const kanal: any = kanalId ? ChannelStore.getChannel(kanalId) : null;
+    return kanal?.guild_id ? { kanal: kanal.id, serwer: kanal.guild_id } : null;
+}
+
 function naInnymKanaleVoice(id: string): boolean {
     const ja = UserStore.getCurrentUser()?.id;
     if (!ja) return false;
-    const moj = VoiceStateStore.getVoiceStateForUser(ja);
-    const jego = VoiceStateStore.getVoiceStateForUser(id);
-    return !!(moj?.channelId && jego?.channelId && moj.guildId && moj.guildId === jego.guildId && moj.channelId !== jego.channelId);
+    const moj = voiceOsoby(ja), jego = voiceOsoby(id);
+    return !!(moj && jego && moj.serwer === jego.serwer && moj.kanal !== jego.kanal);
 }
 
 async function zeWspolnegoSerwera(id: string): Promise<boolean> {
@@ -881,10 +902,10 @@ async function idDm(userId: string): Promise<string> {
 /** Kanał voice na serwerze, na którym teraz jestem (rozmowy w DM się nie liczą). */
 function mojKanal(): { id: string; nazwa: string; serwerId: string; serwer: string; } | null {
     const ja = UserStore.getCurrentUser()?.id;
-    const v = ja ? VoiceStateStore.getVoiceStateForUser(ja) : undefined;
-    if (!v?.channelId || !v.guildId) return null;
-    const kanal: any = ChannelStore.getChannel(v.channelId);
-    return { id: v.channelId, nazwa: "#" + (kanal?.name ?? v.channelId), serwerId: v.guildId, serwer: GuildStore.getGuild(v.guildId)?.name ?? "" };
+    const v = ja ? voiceOsoby(ja) : null;
+    if (!v) return null;
+    const kanal: any = ChannelStore.getChannel(v.kanal);
+    return { id: v.kanal, nazwa: "#" + (kanal?.name ?? v.kanal), serwerId: v.serwer, serwer: GuildStore.getGuild(v.serwer)?.name ?? "" };
 }
 
 const jestNaSerwerze = (userId: string, serwer: string) =>
@@ -967,12 +988,101 @@ function ulubioneGify(): Gif[] {
         .slice(0, 80);
 }
 
+// ---------- przeglądarka GIF-ów jak w Discordzie: szukaj, ★ ulubione, na czasie, kategorie
+// Wyniki idą przez API Discorda (to samo, z którego korzysta jego wybór GIF-ów), wysyłamy link — Discord robi z niego GIF-a.
+const jezykGifow = () => (navigator.language || "en-US");
+const naGif = (g: any): Gif | null => {
+    const url = g?.url, src = g?.src ?? g?.gif_src;
+    return typeof url === "string" && typeof src === "string" && /^https:\/\//.test(url) && /^https:\/\//.test(src)
+        ? { url, src, wideo: /\.(mp4|webm)(\?|$)/i.test(src) } : null;
+};
+
+async function gifyZApi(sciezka: string, q: Record<string, string> = {}): Promise<any> {
+    const { body } = await RestAPI.get({ url: sciezka, query: { provider: "tenor", media_format: "mp4", locale: jezykGifow(), ...q } });
+    return body;
+}
+
+type Widok = { typ: "start"; } | { typ: "ulubione"; } | { typ: "trendy"; } | { typ: "szukaj"; fraza: string; };
+
+function PrzegladarkaGifow({ wybrane, przelacz }: { wybrane: Gif[]; przelacz: (g: Gif) => void; }) {
+    const [widok, setWidok] = useState<Widok>({ typ: "start" });
+    const [fraza, setFraza] = useState("");
+    const [lista, setLista] = useState<Gif[]>([]);
+    const [kategorie, setKategorie] = useState<{ nazwa: string; src: string; }[]>([]);
+    const [pierwszyTrend, setPierwszyTrend] = useState("");
+    const [laduje, setLaduje] = useState(false);
+    const [ulubione] = useState(ulubioneGify);
+
+    useEffect(() => {
+        gifyZApi("/gifs/trending").then(b => {
+            setKategorie((b?.categories ?? []).filter((k: any) => k?.name && /^https:\/\//.test(k?.src ?? "")).map((k: any) => ({ nazwa: k.name, src: k.src })));
+            setPierwszyTrend(b?.gifs?.[0]?.src ?? "");
+        }).catch(e => logger.warn("GIF-y: trendy", e));
+    }, []);
+
+    // wpisywanie w szukajkę: szukamy po chwili przerwy
+    useEffect(() => {
+        const q = fraza.trim();
+        if (!q) { if (widok.typ === "szukaj") setWidok({ typ: "start" }); return; }
+        const t = setTimeout(() => setWidok({ typ: "szukaj", fraza: q }), 350);
+        return () => clearTimeout(t);
+    }, [fraza]);
+
+    useEffect(() => {
+        let wazne = true;
+        if (widok.typ === "ulubione") { setLista(ulubione); return; }
+        if (widok.typ === "start") return;
+        setLaduje(true);
+        setLista([]);
+        const zapytanie = widok.typ === "trendy" ? gifyZApi("/gifs/trending-gifs") : gifyZApi("/gifs/search", { q: widok.fraza });
+        zapytanie.then(b => { if (wazne) setLista((Array.isArray(b) ? b : b?.gifs ?? []).map(naGif).filter(Boolean) as Gif[]); })
+            .catch(e => logger.warn("GIF-y", e))
+            .finally(() => wazne && setLaduje(false));
+        return () => { wazne = false; };
+    }, [widok]);
+
+    const Kafel = ({ g }: { g: Gif; }) => (
+        <button type="button" className={"vc-poke-gif" + (wybrane.some(x => x.url === g.url) ? " on" : "")} onClick={() => przelacz(g)}>
+            {g.wideo ? <video src={g.src} autoPlay loop muted playsInline /> : <img src={g.src} alt="" loading="lazy" />}
+        </button>
+    );
+    const Kategoria = ({ nazwa, src, ikona, onClick }: { nazwa: string; src?: string; ikona?: string; onClick: () => void; }) => (
+        <button type="button" className="vc-poke-gif vc-poke-gifcat" onClick={onClick}>
+            {src && (/\.(mp4|webm)(\?|$)/i.test(src) ? <video src={src} autoPlay loop muted playsInline /> : <img src={src} alt="" loading="lazy" />)}
+            <span>{ikona && <b>{ikona}</b>}{nazwa}</span>
+        </button>
+    );
+    const tytul = widok.typ === "ulubione" ? "★ " + T("w_gifUlubione") : widok.typ === "trendy" ? "📈 " + T("w_gifTrendy") : widok.typ === "szukaj" ? widok.fraza : "";
+
+    return (
+        <div className="vc-poke-gifbox">
+            <div className="vc-poke-gifbar">
+                {widok.typ !== "start" && (
+                    <button type="button" className="vc-poke-tool" aria-label={T("w_gifWstecz")} onClick={() => { setFraza(""); setWidok({ typ: "start" }); }}>←</button>
+                )}
+                {widok.typ !== "start" && widok.typ !== "szukaj"
+                    ? <b className="vc-poke-giftitle">{tytul}</b>
+                    : <input className="vc-poke-gifsearch" value={fraza} placeholder={T("w_gifSzukaj")} onChange={e => setFraza(e.currentTarget.value)} />}
+            </div>
+            <div className="vc-poke-gifs">
+                {widok.typ === "start" ? (
+                    <>
+                        <Kategoria nazwa={T("w_gifUlubione")} ikona="★" src={ulubione[0]?.src} onClick={() => setWidok({ typ: "ulubione" })} />
+                        <Kategoria nazwa={T("w_gifTrendy")} ikona="📈" src={pierwszyTrend} onClick={() => setWidok({ typ: "trendy" })} />
+                        {kategorie.map(k => <Kategoria key={k.nazwa} nazwa={k.nazwa} src={k.src} onClick={() => { setFraza(k.nazwa); setWidok({ typ: "szukaj", fraza: k.nazwa }); }} />)}
+                    </>
+                ) : lista.length ? lista.map(g => <Kafel key={g.url} g={g} />)
+                    : <div className="vc-poke-empty">{laduje ? "…" : widok.typ === "ulubione" ? T("w_brakGifow") : T("w_gifBrak")}</div>}
+            </div>
+        </div>
+    );
+}
+
 function OknoWysylania({ modalProps, userId }: { modalProps: RenderModalProps; userId: string; }) {
     const [tekst, setTekst] = useState<string>(settings.store.domyslnaTresc);
     const [pliki, setPliki] = useState<{ plik: File; url: string; }[]>([]);
     const [gify, setGify] = useState<Gif[]>([]);
     const [panelGifow, setPanelGifow] = useState(false);
-    const [listaGifow, setListaGifow] = useState<Gif[]>([]);
     const [wysylanie, setWysylanie] = useState(false);
     const [, odswiez] = useState(0);
     const pole = useRef<HTMLTextAreaElement>(null);
@@ -1052,21 +1162,13 @@ function OknoWysylania({ modalProps, userId }: { modalProps: RenderModalProps; u
                             📎 {T("w_zalacz")}
                             <input type="file" accept="image/*,video/*" multiple hidden onChange={e => { dodaj(e.currentTarget.files); e.currentTarget.value = ""; }} />
                         </label>
-                        <button type="button" className={"vc-poke-tool" + (panelGifow ? " on" : "")} onClick={() => { setListaGifow(ulubioneGify()); setPanelGifow(x => !x); }}>
-                            ★ {T("w_gify")}
+                        <button type="button" className={"vc-poke-tool" + (panelGifow ? " on" : "")} onClick={() => setPanelGifow(x => !x)}>
+                            GIF {T("w_gify")}
                         </button>
                         <span className="vc-poke-count">{tekst.length}/500</span>
                     </div>
                 </div>
-                {panelGifow && (
-                    <div className="vc-poke-gifs">
-                        {listaGifow.length ? listaGifow.map(g => (
-                            <button key={g.url} type="button" className={"vc-poke-gif" + (gify.some(x => x.url === g.url) ? " on" : "")} onClick={() => przelaczGif(g)}>
-                                {g.wideo ? <video src={g.src} autoPlay loop muted playsInline /> : <img src={g.src} alt="" loading="lazy" />}
-                            </button>
-                        )) : <div className="vc-poke-empty">{T("w_brakGifow")}</div>}
-                    </div>
-                )}
+                {panelGifow && <PrzegladarkaGifow wybrane={gify} przelacz={przelaczGif} />}
                 {(pliki.length > 0 || gify.length > 0) && (
                     <div className="vc-poke-thumbs">
                         {pliki.map((p, i) => (

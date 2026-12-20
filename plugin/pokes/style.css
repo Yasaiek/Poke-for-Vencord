@@ -706,3 +706,65 @@
 .vc-poke-pal i { width: 14px; height: 14px; border-radius: 50%; box-shadow: 0 0 0 2px rgb(0 0 0 / 25%); }
 
 @keyframes vc-poke-wjazd { from { opacity: 0; transform: translateY(-4px); } }
+
+/* przeglądarka GIF-ów */
+.vc-poke-gifbox { display: flex; flex-direction: column; gap: 6px; }
+.vc-poke-gifbar { display: flex; align-items: center; gap: 6px; }
+
+.vc-poke-gifsearch {
+    flex: 1;
+    min-width: 0;
+    height: 34px;
+    padding: 0 12px;
+    border: 1px solid var(--p-line);
+    border-radius: 8px;
+    outline: 0;
+    background: var(--p-bg2);
+    color: var(--p-text);
+    font: inherit;
+    font-size: 14px;
+}
+
+.vc-poke-gifsearch:focus { border-color: var(--p-acc); }
+.vc-poke-giftitle { flex: 1; font-size: 14px; }
+.vc-poke-gifs { grid-template-columns: repeat(2, 1fr); max-height: 300px; }
+.vc-poke-gif { height: 110px; }
+
+.vc-poke-gifcat span {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 6px;
+    background: rgb(0 0 0 / 45%);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+    text-shadow: 0 1px 3px rgb(0 0 0 / 60%);
+    transition: background .15s;
+}
+
+.vc-poke-gifcat:hover span { background: rgb(0 0 0 / 25%); }
+.vc-poke-gifcat span b { font-size: 16px; }
+
+/* własne dźwięki: same podmienione + wiersz „Podmień: [głos] [plik]” */
+.vc-zaczepki-wlasny { line-height: 1.3; color: var(--text-default, var(--text-normal)); }
+.vc-zaczepki-wlasny-nazwa b, .vc-zaczepki-wlasny-nazwa small { line-height: 1.3; }
+.vc-zaczepki-wlasny-nazwa small { margin-top: 2px; font-size: 12.5px; }
+
+.vc-zaczepki-select {
+    height: 32px;
+    padding: 0 10px;
+    border: 1px solid var(--border-subtle, rgb(128 128 128 / 25%));
+    border-radius: 8px;
+    background: var(--input-background, var(--background-secondary, #2b2d31));
+    color: var(--text-default, var(--text-normal));
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.vc-zaczepki-select option { background: var(--background-secondary, #2b2d31); color: var(--text-default, #dbdee1); }

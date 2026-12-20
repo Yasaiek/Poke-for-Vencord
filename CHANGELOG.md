@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.7.1
+- **GIF browser like Discord's** in the Poke… window: search Tenor, ★ Favorites, Trending and the categories – click a GIF to add it (up to 4).
+- **Fixed: “Invite to my channel” didn't show** even when you were in a voice channel. Discord's voice state has no server in it, so the plugin now takes the server from the channel. The same fix makes “Only from another voice channel” work.
+- **Your own sounds** in the settings list only the sounds you replaced; a “Replace: [voice] [Choose file]” row adds a new one (the built-in ones aren't listed anymore).
+- Installer: no more “127.0.0.1 refused to connect” – it stays open as long as its window is, instead of quitting when Edge hands the window to another process.
 ## 1.7.0
 - **New installer: Poke-Setup.exe** instead of the .cmd – a small window with 7 languages: pick your Vencord folder (or download a fresh one), click Install. It brings its own portable Node.js and pnpm, backs up the old plugin folder, touches no other userplugin, hooks Vencord into Discord and restarts it. The plugin's auto-updater builds with the same Node.js.
 - **Poke windows got their own look**, with 7 styles like DMLogger has: Poke, Discord, Cyber, Anime, Terminal, Vaporwave, Minimal. Change it in the settings (with a live preview and a “Show a sample poke” button) or straight from the 🎨 icon in the corner of any Poke window.
