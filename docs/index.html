@@ -1225,117 +1225,157 @@ if (swieta) {
 }
 
 if (swieta && !calm) {
+  // Zaprzęg leci za kursorem jak łańcuch: prowadzący renifer goni myszkę, każdy następny trzyma się poprzedniego,
+  // a sanie są na końcu — dzięki temu cały zaprzęg wygina się i obraca na zakrętach. Bez myszki (telefon) przelatuje sam.
   const cv = $("santa"), cx = cv.getContext("2d");
-  let W = 0, H = 0, s = .85, sanie = null, iskry = [], on = !document.hidden, last = 0, zegar = 0, zloto = "255,224,138", ciemno = true;
-  const odczytaj = () => { const m = getComputedStyle(cv).color.match(/\d+/g); if (m) { zloto = m.slice(0, 3).join(","); ciemno = +m[0] + +m[1] + +m[2] > 520; } };
-  const rozmiar = () => { const r = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * r; cv.height = H * r; cx.setTransform(r, 0, 0, r, 0, 0); s = W < 700 ? .6 : .85; };
+  let W = 0, H = 0, s = .75, on = !document.hidden, last = 0, zegar = 0, biegnie = false, zloto = "255,224,138", ciemno = true;
+  let mysz = null, przelot = null, zaprzeg = null, iskry = [], ped = 0, faza = 0, blask = null;
+  const ODSTEPY = [0, 30, 30, 30, 46];       // prowadzący renifer, 3 kolejne, sanie — odległość od poprzednika
   const los = (a, b) => a + Math.random() * (b - a);
   const bez = (a, b, c, d, u) => { const v = 1 - u; return v * v * v * a + 3 * v * v * u * b + 3 * v * u * u * c + u * u * u * d; };
-
-  const wylot = t => {
-    const wPrawo = Math.random() < .5, m = 220 * s;
-    sanie = { t0: t, czas: los(5200, 7800), x: wPrawo ? [-m, W * .33, W * .66, W + m] : [W + m, W * .66, W * .33, -m],
-      y: [H * los(.15, .8), H * los(.05, .9), H * los(.05, .9), H * los(.1, .8)], fala: los(8, 18), faza: Math.random() * 6.28 };
+  // gotowa kropelka światła: drawImage kosztuje dużo mniej niż gradient albo cień liczony w każdej klatce
+  const kropla = (rgb, srodek) => {
+    const c = document.createElement("canvas"); c.width = c.height = 32;
+    const g = c.getContext("2d"), gr = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+    gr.addColorStop(0, `rgba(${srodek},1)`); gr.addColorStop(.22, `rgba(${rgb},.85)`); gr.addColorStop(1, `rgba(${rgb},0)`);
+    g.fillStyle = gr; g.fillRect(0, 0, 32, 32); return c;
   };
-  const gdzie = (sn, u) => [bez(...sn.x, u), bez(...sn.y, u) + Math.sin(u * 9 + sn.faza) * sn.fala];
+  const nosBlask = kropla("255,40,40", "255,170,170");
+  const odczytaj = () => {
+    const m = getComputedStyle(cv).color.match(/\d+/g);
+    if (m) { zloto = m.slice(0, 3).join(","); ciemno = +m[0] + +m[1] + +m[2] > 520; }
+    blask = kropla(zloto, ciemno ? "255,255,255" : zloto);
+  };
+  const rozmiar = () => { const r = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * r; cv.height = H * r; cx.setTransform(r, 0, 0, r, 0, 0); s = W < 700 ? .55 : .75; };
 
-  const renifer = (bx, p, nos) => {
-    const dy = Math.sin(p) * 1.3;
-    cx.save(); cx.translate(bx, dy);
-    cx.strokeStyle = "#6e4425"; cx.lineWidth = 2; cx.lineCap = "round";
-    const n = Math.sin(p) * 6;
-    cx.beginPath(); cx.moveTo(6, 2); cx.lineTo(8 + n, 11); cx.moveTo(3, 2); cx.lineTo(4 + n * .7, 11);
-    cx.moveTo(-6, 2); cx.lineTo(-8 - n, 11); cx.moveTo(-9, 1); cx.lineTo(-11 - n * .7, 10); cx.stroke();
+  const nowyZaprzeg = (x, y, kat) => { let d = 0; return ODSTEPY.map(o => { d += o * s; return { x: x - Math.cos(kat) * d, y: y - Math.sin(kat) * d, kat, lustro: Math.cos(kat) < 0 }; }); };
+  const kierunek = z => { const c = Math.cos(z.kat); if (c < -.2) z.lustro = true; else if (c > .2) z.lustro = false; }; // z zapasem, żeby nie migało przy locie w pionie
+  // punkt z układu sań/renifera (przód = +x) na ekran
+  const pkt = (z, lx, ly) => { const c = Math.cos(z.kat), n = Math.sin(z.kat), y = z.lustro ? -ly : ly; return [z.x + (lx * c - y * n) * s, z.y + (lx * n + y * c) * s]; };
+
+  const krok = (tx, ty, dt, odRazu) => {
+    const g = zaprzeg[0], px = g.x, py = g.y, k = odRazu ? 1 : 1 - Math.exp(-dt * 7);
+    g.x += (tx - g.x) * k; g.y += (ty - g.y) * k;
+    ped += (Math.hypot(g.x - px, g.y - py) / Math.max(dt, .001) - ped) * Math.min(1, dt * 10);
+    for (let i = 1; i < zaprzeg.length; i++) {
+      const a = zaprzeg[i - 1], b = zaprzeg[i], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, o = ODSTEPY[i] * s;
+      b.x = a.x + dx / d * o; b.y = a.y + dy / d * o; b.kat = Math.atan2(-dy, -dx); kierunek(b);
+    }
+    g.kat = Math.atan2(g.y - zaprzeg[1].y, g.x - zaprzeg[1].x); kierunek(g);
+  };
+
+  const renifer = (z, p, amp, nos) => {
+    cx.save(); cx.translate(z.x, z.y); cx.rotate(z.kat); if (z.lustro) cx.scale(1, -1); cx.scale(s, s);
+    // galop: nogi i podskok rosną z prędkością, na postoju renifer stoi
+    const sn = Math.sin(p), n = sn * 8 * amp, n2 = Math.sin(p + .9) * 8 * amp;
+    cx.translate(0, -Math.abs(sn) * 2.2 * amp); cx.rotate(Math.cos(p) * .07 * amp);
+    cx.strokeStyle = "#6e4425"; cx.lineWidth = 2.1; cx.lineCap = "round";
+    cx.beginPath();
+    cx.moveTo(6, 2); cx.lineTo(7 + n, 11 - Math.abs(n) * .25); cx.moveTo(3, 2); cx.lineTo(4 + n2, 11 - Math.abs(n2) * .25);
+    cx.moveTo(-6, 2); cx.lineTo(-7 - n, 11 - Math.abs(n) * .25); cx.moveTo(-9, 1); cx.lineTo(-10 - n2, 10 - Math.abs(n2) * .25);
+    cx.stroke();
     cx.fillStyle = "#8a5a33";
-    cx.beginPath(); cx.ellipse(0, -2, 11, 5, 0, 0, 6.283); cx.fill();                        // tułów
-    cx.beginPath(); cx.moveTo(6, -5); cx.lineTo(12, -11); cx.lineTo(15, -9); cx.lineTo(9, -2); cx.fill(); // szyja
-    cx.beginPath(); cx.ellipse(15, -11, 5, 3, -.25, 0, 6.283); cx.fill();                   // głowa
-    cx.fillStyle = "#f3e6d4"; cx.beginPath(); cx.ellipse(-11, -4, 2.4, 1.6, -.6, 0, 6.283); cx.fill(); // ogonek
-    cx.strokeStyle = "#e2c59c"; cx.lineWidth = 1.4;                                         // poroże
+    cx.beginPath(); cx.ellipse(0, -2, 11, 5, 0, 0, 6.283); cx.fill();
+    cx.beginPath(); cx.moveTo(6, -5); cx.lineTo(12, -11); cx.lineTo(15, -9); cx.lineTo(9, -2); cx.fill();
+    cx.beginPath(); cx.ellipse(15, -11, 5, 3, -.25, 0, 6.283); cx.fill();
+    cx.fillStyle = "#f3e6d4"; cx.beginPath(); cx.ellipse(-11, -4, 2.4, 1.6, -.6, 0, 6.283); cx.fill();
+    cx.strokeStyle = "#e2c59c"; cx.lineWidth = 1.4;
     cx.beginPath(); cx.moveTo(13, -13); cx.lineTo(10, -20); cx.lineTo(6, -22); cx.moveTo(10, -20); cx.lineTo(12, -24);
     cx.moveTo(15, -13); cx.lineTo(15, -20); cx.lineTo(18, -23); cx.stroke();
-    if (nos) { cx.fillStyle = "#ff3030"; cx.shadowColor = "#ff2a2a"; cx.shadowBlur = 10; cx.beginPath(); cx.arc(20, -10, 2.2, 0, 6.283); cx.fill(); cx.shadowBlur = 0; }
+    if (nos) { cx.drawImage(nosBlask, 12, -18, 16, 16); cx.fillStyle = "#ff3030"; cx.beginPath(); cx.arc(20, -10, 2.2, 0, 6.283); cx.fill(); }
     cx.restore();
   };
 
-  const rysujSanie = (x, y, kat, wLewo, t) => {
-    cx.save(); cx.translate(x, y); cx.rotate(kat); if (wLewo) cx.scale(1, -1); cx.scale(s, s);
-    const p = t / 95;
-    cx.strokeStyle = "rgba(233,185,73,.85)"; cx.lineWidth = 1;                                // lejce
-    cx.beginPath(); cx.moveTo(-6, -12); cx.quadraticCurveTo(60, 2, 146, -6); cx.moveTo(30, -2); cx.lineTo(140, -2); cx.stroke();
-    [40, 72, 104, 136].forEach((bx, i) => renifer(bx, p + i * 1.1, i === 3));
-    cx.strokeStyle = "#e9b949"; cx.lineWidth = 2.4; cx.lineCap = "round";                     // płozy
+  const sanki = (z, p, amp) => {
+    cx.save(); cx.translate(z.x, z.y); cx.rotate(z.kat); if (z.lustro) cx.scale(1, -1); cx.scale(s, s);
+    cx.translate(0, Math.sin(p * .5) * 1.2 * amp);
+    cx.strokeStyle = "#e9b949"; cx.lineWidth = 2.4; cx.lineCap = "round";
     cx.beginPath(); cx.moveTo(-38, 15); cx.lineTo(12, 15); cx.quadraticCurveTo(24, 15, 21, 5);
     cx.moveTo(-26, 9); cx.lineTo(-26, 15); cx.moveTo(2, 9); cx.lineTo(2, 15); cx.stroke();
-    cx.fillStyle = "#7a4a24"; cx.beginPath(); cx.arc(-30, -12, 9, 0, 6.283); cx.fill();       // worek
-    cx.fillStyle = "#c81e1e"; cx.beginPath(); cx.arc(-12, -10, 8.5, 0, 6.283); cx.fill();     // Mikołaj
+    cx.fillStyle = "#7a4a24"; cx.beginPath(); cx.arc(-30, -12, 9, 0, 6.283); cx.fill();
+    cx.fillStyle = "#c81e1e"; cx.beginPath(); cx.arc(-12, -10, 8.5, 0, 6.283); cx.fill();
     cx.fillStyle = "#f6cfa8"; cx.beginPath(); cx.arc(-9, -20, 4.2, 0, 6.283); cx.fill();
     cx.fillStyle = "#fff"; cx.beginPath(); cx.ellipse(-6, -16, 4.2, 3.6, 0, 0, 6.283); cx.fill();
     cx.fillStyle = "#c81e1e"; cx.beginPath(); cx.moveTo(-14, -22); cx.lineTo(-4, -23); cx.lineTo(-16, -31); cx.fill();
     cx.fillStyle = "#fff"; cx.beginPath(); cx.arc(-16.5, -31, 2.2, 0, 6.283); cx.fill(); cx.fillRect(-14.5, -24, 11, 2.6);
-    cx.fillStyle = "#d62828"; cx.beginPath();                                                 // sanie
+    cx.fillStyle = "#d62828"; cx.beginPath();
     cx.moveTo(-40, -8); cx.lineTo(-32, 10); cx.lineTo(9, 10); cx.quadraticCurveTo(19, 8, 18, -1); cx.lineTo(-13, -1); cx.lineTo(-20, -8); cx.closePath(); cx.fill();
     cx.strokeStyle = "#f2c14e"; cx.lineWidth = 1.6; cx.beginPath(); cx.moveTo(-40, -8); cx.lineTo(-20, -8); cx.lineTo(-13, -1); cx.lineTo(18, -1); cx.stroke();
     cx.restore();
   };
 
-  // na komputerze sanie gonią kursor i krążą wokół niego; bez myszki (telefon) przelatują same co chwilę
-  let mysz = null, lot = null, biegnie = false;
-  const iskierki = (x, y, kat, dt) => {
-    const tx = x - Math.cos(kat) * 34 * s, ty = y - Math.sin(kat) * 34 * s;
-    for (let k = Math.round(130 * dt + Math.random()); k-- > 0;)
-      iskry.push({ x: tx + los(-6, 6) * s, y: ty + los(-5, 7) * s, vx: los(-8, 8), vy: los(-4, 14), z: 0, zyc: los(1, 2.4), r: los(.5, 2.1), f: Math.random() * 6.28, gw: Math.random() < .08 });
+  const rysuj = amp => {
+    const [s0, s1, s2, s3, sn] = zaprzeg;
+    // lejce od rąk Mikołaja i uprząż między reniferami
+    cx.strokeStyle = "rgba(233,185,73,.9)"; cx.lineWidth = Math.max(.8, s); cx.beginPath();
+    const [rx, ry] = pkt(sn, -6, -12), [ux, uy] = pkt(sn, 18, -1);
+    cx.moveTo(rx, ry); cx.lineTo(...pkt(s3, 0, -3)); cx.moveTo(ux, uy); cx.lineTo(...pkt(s3, -9, 0));
+    for (const [a, b] of [[s3, s2], [s2, s1], [s1, s0]]) { cx.moveTo(...pkt(a, 8, -3)); cx.lineTo(...pkt(b, -9, -2)); }
+    cx.stroke();
+    sanki(sn, faza, amp);
+    renifer(s3, faza + 3.3, amp, false); renifer(s2, faza + 2.2, amp, false); renifer(s1, faza + 1.1, amp, false); renifer(s0, faza, amp, true);
   };
+
   const klatka = t => {
     if (!on) { biegnie = false; return; }
-    biegnie = true;
     const dt = Math.min(.05, (t - last) / 1000 || 0); last = t;
     cx.clearRect(0, 0, W, H);
-    if (mysz || lot) {
-      sanie = null;
-      if (!lot) { const zLewej = mysz.x > W / 2; lot = { x: zLewej ? -160 : W + 160, y: mysz.y + los(-120, 120), vx: zLewej ? 400 : -400, vy: 0, th: Math.random() * 6.28 }; }
-      if (mysz) {
-        lot.th += dt * 2;
-        const R = 120 * s, dx = mysz.x + Math.cos(lot.th) * R - lot.x, dy = mysz.y + Math.sin(lot.th) * R * .55 - lot.y, d = Math.hypot(dx, dy) || 1;
-        const v = Math.min(1100, 260 + d * 2.6), k = Math.min(1, dt * 3.2);
-        lot.vx += (dx / d * v - lot.vx) * k; lot.vy += (dy / d * v - lot.vy) * k;
-      }
-      lot.x += lot.vx * dt; lot.y += lot.vy * dt;
-      if (!mysz && (lot.x < -320 || lot.x > W + 320 || lot.y < -320 || lot.y > H + 320)) lot = null; // kursor wyszedł — sanie odleciały
-      else { const kat = Math.atan2(lot.vy, lot.vx); iskierki(lot.x, lot.y, kat, dt); rysujSanie(lot.x, lot.y, kat, lot.vx < 0, t); }
-    } else if (sanie) {
-      const u = (t - sanie.t0) / sanie.czas;
-      if (u >= 1) sanie = null;
-      else {
-        const [x, y] = gdzie(sanie, u), [x2, y2] = gdzie(sanie, Math.min(1, u + .004));
-        const kat = Math.atan2(y2 - y, x2 - x);
-        iskierki(x, y, kat, dt); rysujSanie(x, y, kat, x2 < x, t);
+    let spoczynek = false;
+    if (mysz) {
+      if (!zaprzeg) { const zLewej = mysz.x > W / 2; zaprzeg = nowyZaprzeg(zLewej ? -40 : W + 40, mysz.y, zLewej ? 0 : Math.PI); }
+      const g = zaprzeg[0], o = 20 * s;  // nos prowadzącego dotyka kursora
+      krok(mysz.x - Math.cos(g.kat) * o, mysz.y - Math.sin(g.kat) * o, dt, false);
+      spoczynek = ped < 3 && Math.hypot(mysz.x - Math.cos(g.kat) * o - g.x, mysz.y - Math.sin(g.kat) * o - g.y) < .6;
+    } else if (przelot) {
+      const u = (t - przelot.t0) / przelot.czas;
+      if (u >= 1) { przelot = null; zaprzeg = null; }
+      else krok(bez(...przelot.x, u), bez(...przelot.y, u) + Math.sin(u * 9 + przelot.faza) * przelot.fala, dt, true);
+    }
+    const amp = Math.min(1, ped / 140);
+    faza += dt * (1.5 + Math.min(ped, 1400) * .022);
+    if (zaprzeg) {
+      const sn = zaprzeg[4];
+      if (ped > 25) for (let k = Math.round(Math.min(160, 20 + ped * .16) * dt + Math.random() * .6); k-- > 0;) {
+        const [x, y] = pkt(sn, -38 + los(-4, 4), los(-4, 10));
+        iskry.push({ x, y, vx: los(-10, 10), vy: los(-4, 16), z: 0, zyc: los(.9, 2.2), r: los(.5, 2), f: Math.random() * 6.28, gw: Math.random() < .07 });
       }
     }
+    if (iskry.length > 420) iskry.splice(0, iskry.length - 420);
     cx.globalCompositeOperation = ciemno ? "lighter" : "source-over";
     iskry = iskry.filter(p => (p.z += dt) < p.zyc);
     for (const p of iskry) {
       p.x += p.vx * dt; p.y += p.vy * dt; p.f += dt * 9;
-      const a = (1 - p.z / p.zyc) * (.55 + .45 * Math.sin(p.f));
-      cx.fillStyle = `rgba(${zloto},${a * .25})`; cx.beginPath(); cx.arc(p.x, p.y, p.r * 2.6, 0, 6.283); cx.fill();
-      cx.fillStyle = `rgba(${ciemno ? "255,255,255" : zloto},${a})`; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.283); cx.fill();
-      if (p.gw) { cx.strokeStyle = `rgba(${zloto},${a})`; cx.lineWidth = .8; const d = p.r * 4; cx.beginPath(); cx.moveTo(p.x - d, p.y); cx.lineTo(p.x + d, p.y); cx.moveTo(p.x, p.y - d); cx.lineTo(p.x, p.y + d); cx.stroke(); }
+      cx.globalAlpha = Math.max(0, (1 - p.z / p.zyc) * (.55 + .45 * Math.sin(p.f)));
+      const r = p.r * 3.2; cx.drawImage(blask, p.x - r, p.y - r, r * 2, r * 2);
+      if (p.gw) { cx.strokeStyle = `rgb(${zloto})`; cx.lineWidth = .8; const d = p.r * 4; cx.beginPath(); cx.moveTo(p.x - d, p.y); cx.lineTo(p.x + d, p.y); cx.moveTo(p.x, p.y - d); cx.lineTo(p.x, p.y + d); cx.stroke(); }
     }
-    cx.globalCompositeOperation = "source-over";
-    if (mysz || lot || sanie || iskry.length) requestAnimationFrame(klatka);
-    else { biegnie = false; zegar = setTimeout(samPrzelot, los(8000, 18000)); }
+    cx.globalAlpha = 1; cx.globalCompositeOperation = "source-over";
+    if (zaprzeg) rysuj(amp);
+    // stoi i iskierki zgasły: ostatnia klatka zostaje na ekranie, a pętla śpi do następnego ruchu myszki
+    if ((mysz && !(spoczynek && !iskry.length)) || przelot || iskry.length) requestAnimationFrame(klatka);
+    else { biegnie = false; if (!mysz) zegar = setTimeout(samPrzelot, los(8000, 18000)); }
   };
   const budz = () => { clearTimeout(zegar); if (on && !biegnie) { biegnie = true; last = performance.now(); requestAnimationFrame(klatka); } };
-  const samPrzelot = () => { if (!mysz) wylot(performance.now()); budz(); };
+  const samPrzelot = () => {
+    if (mysz) return;
+    const wPrawo = Math.random() < .5, m = 260 * s;
+    przelot = { t0: performance.now(), czas: los(5200, 7800), x: wPrawo ? [-m, W * .33, W * .66, W + m] : [W + m, W * .66, W * .33, -m],
+      y: [H * los(.15, .8), H * los(.05, .9), H * los(.05, .9), H * los(.1, .8)], fala: los(8, 18), faza: Math.random() * 6.28 };
+    zaprzeg = nowyZaprzeg(przelot.x[0], przelot.y[0], wPrawo ? 0 : Math.PI);
+    budz();
+  };
 
   if (matchMedia("(pointer: fine)").matches) {
-    addEventListener("pointermove", e => { if (e.pointerType !== "mouse") return; mysz = { x: e.clientX, y: e.clientY }; budz(); }, { passive: true });
-    document.documentElement.addEventListener("mouseleave", () => { mysz = null; });
-    addEventListener("blur", () => { mysz = null; });
+    addEventListener("pointermove", e => {
+      if (e.pointerType !== "mouse") return;
+      if (!mysz && przelot) { przelot = null; zaprzeg = null; }
+      mysz = { x: e.clientX, y: e.clientY }; budz();
+    }, { passive: true });
   }
-  rozmiar(); odczytaj(); addEventListener("resize", rozmiar);
-  matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", odczytaj);
-  new MutationObserver(odczytaj).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  rozmiar(); odczytaj();
+  addEventListener("resize", () => { rozmiar(); budz(); });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => { odczytaj(); budz(); });
+  new MutationObserver(() => { odczytaj(); budz(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   document.addEventListener("visibilitychange", () => { on = !document.hidden; clearTimeout(zegar); if (on) budz(); });
   zegar = setTimeout(samPrzelot, 2500);
 }
