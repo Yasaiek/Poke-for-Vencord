@@ -56,7 +56,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes fx2{to{transform:translate3d(-12vw,14vh,0) scale(.9)}}
 @keyframes fx3{to{transform:translate3d(-10vw,-12vh,0) scale(1.18)}}
 #snow{position:fixed;inset:0;z-index:0;pointer-events:none;width:100%;height:100%;color:light-dark(#9fb0c8,#ffffff)}
-#santa{position:fixed;inset:0;z-index:25;pointer-events:none;width:100%;height:100%;color:light-dark(#b7791f,#ffe08a)}
 .lampki{display:none;position:absolute;left:0;right:0;top:100%;height:26px;pointer-events:none;overflow:hidden;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='26'%3E%3Cpath d='M0 1Q32 14 64 1' fill='none' stroke='%23596070' stroke-width='1.3'/%3E%3C/svg%3E") repeat-x 0 0/64px 26px}
 .swieta .lampki{display:block}
 .lampki i{position:absolute;top:7px;width:7px;height:11px;margin-left:-3.5px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;background:var(--c);box-shadow:0 0 6px 1px var(--c),0 0 16px 3px color-mix(in srgb,var(--c) 45%,transparent);animation:lampka var(--d,2.4s) ease-in-out var(--o,0s) infinite alternate}
@@ -342,14 +341,13 @@ details p{padding:0 0 20px;color:var(--sub);max-width:64ch}
 footer{border-top:1px solid var(--line);padding:32px max(5vw,16px);color:var(--sub);font-size:14.5px}
 footer .in{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between;align-items:center}
 
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}#snow,#santa,.fx b{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}#snow,.fx b{display:none}}
 </style>
 </head>
 <body>
 <div id="bar"></div>
 <div class="fx" aria-hidden="true"><i></i><i></i><i></i><b id="mouseLight"></b></div>
 <canvas id="snow" aria-hidden="true"></canvas>
-<canvas id="santa" aria-hidden="true"></canvas>
 
 <nav>
   <div class="in">
@@ -1209,7 +1207,7 @@ if (!calm) {
   requestAnimationFrame(klatka);
 }
 
-// ---------- święta (1 grudnia – 6 stycznia, albo ?swieta w adresie): lampki pod paskiem i Mikołaj z reniferami
+// ---------- święta (1 grudnia – 6 stycznia, albo ?swieta w adresie): lampki pod paskiem
 const dzis = new Date();
 const swieta = dzis.getMonth() === 11 || (dzis.getMonth() === 0 && dzis.getDate() <= 6) || /[?&]swieta\b/.test(location.search);
 if (swieta) {
@@ -1222,154 +1220,6 @@ if (swieta) {
       `<i style="left:${32 + k * 64}px;--c:${KOLORY[k % KOLORY.length]};--d:${(1.4 + Math.random() * 2.4).toFixed(2)}s;--o:${(-Math.random() * 4).toFixed(2)}s"></i>`).join("");
   };
   zawies(); addEventListener("resize", zawies);
-}
-
-if (swieta && !calm) {
-  // Zaprzęg to jeden obrazek: leci za kursorem (nos prowadzącego renifera dociera do myszki i staje),
-  // przechyla się w stronę lotu, a przy zmianie kierunku lewo/prawo od razu odwraca się lustrzanie — bez krążenia.
-  // Bez myszki (telefon) co jakiś czas przelatuje sam.
-  const cv = $("santa"), cx = cv.getContext("2d");
-  let W = 0, H = 0, s = .75, on = !document.hidden, last = 0, zegar = 0, biegnie = false, zloto = "255,224,138", ciemno = true;
-  let mysz = null, przelot = null, sn = null, iskry = [], faza = 0, blask = null;
-  const NOS = 156;                                      // od środka sań do nosa prowadzącego renifera
-  const los = (a, b) => a + Math.random() * (b - a);
-  const bez = (a, b, c, d, u) => { const v = 1 - u; return v * v * v * a + 3 * v * v * u * b + 3 * v * u * u * c + u * u * u * d; };
-  // gotowa kropelka światła: drawImage kosztuje dużo mniej niż gradient albo cień liczony w każdej klatce
-  const kropla = (rgb, srodek) => {
-    const c = document.createElement("canvas"); c.width = c.height = 32;
-    const g = c.getContext("2d"), gr = g.createRadialGradient(16, 16, 0, 16, 16, 16);
-    gr.addColorStop(0, `rgba(${srodek},1)`); gr.addColorStop(.22, `rgba(${rgb},.85)`); gr.addColorStop(1, `rgba(${rgb},0)`);
-    g.fillStyle = gr; g.fillRect(0, 0, 32, 32); return c;
-  };
-  const nosBlask = kropla("255,40,40", "255,170,170");
-  const odczytaj = () => {
-    const m = getComputedStyle(cv).color.match(/\d+/g);
-    if (m) { zloto = m.slice(0, 3).join(","); ciemno = +m[0] + +m[1] + +m[2] > 520; }
-    blask = kropla(zloto, ciemno ? "255,255,255" : zloto);
-  };
-  const rozmiar = () => { const r = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * r; cv.height = H * r; cx.setTransform(r, 0, 0, r, 0, 0); s = W < 700 ? .55 : .75; };
-
-  // sn: x, y = nos prowadzącego renifera; lustro = leci w lewo; przechyl = kąt w górę/w dół (-90°…90°)
-  const nowe = (x, y, wLewo) => ({ x, y, vx: 0, vy: 0, v: 0, lustro: wLewo, przechyl: 0 });
-  const ruch = (nx, ny, dt) => {
-    const vx = (nx - sn.x) / Math.max(dt, .001), vy = (ny - sn.y) / Math.max(dt, .001);
-    sn.x = nx; sn.y = ny;
-    const k = Math.min(1, dt * 14);
-    sn.vx += (vx - sn.vx) * k; sn.vy += (vy - sn.vy) * k; sn.v = Math.hypot(sn.vx, sn.vy);
-    if (Math.abs(sn.vx) > 25) sn.lustro = sn.vx < 0;                       // lewo/prawo: od razu lustro
-    if (sn.v > 30) {
-      const cel = Math.atan2(sn.vy, sn.lustro ? -sn.vx : sn.vx);           // przechył w stronę lotu
-      sn.przechyl += (cel - sn.przechyl) * Math.min(1, dt * 12);
-    } else sn.przechyl *= 1 - Math.min(1, dt * 4);                         // na postoju wraca do poziomu
-  };
-  const pkt = (lx, ly) => {   // punkt z obrazka (przód = +x, 0 = nos) na ekran
-    const c = Math.cos(sn.przechyl), n = Math.sin(sn.przechyl), x = lx * s, y = ly * s;
-    return [sn.x + (sn.lustro ? -1 : 1) * (x * c - y * n), sn.y + x * n + y * c];
-  };
-
-  const renifer = (bx, p, amp, nos) => {
-    cx.save(); cx.translate(bx, 0);
-    // galop: nogi i podskok rosną z prędkością, na postoju renifer stoi
-    const sw = Math.sin(p), n = sw * 8 * amp, n2 = Math.sin(p + .9) * 8 * amp;
-    cx.translate(0, -Math.abs(sw) * 2.2 * amp); cx.rotate(Math.cos(p) * .07 * amp);
-    cx.strokeStyle = "#6e4425"; cx.lineWidth = 2.1; cx.lineCap = "round";
-    cx.beginPath();
-    cx.moveTo(6, 2); cx.lineTo(7 + n, 11 - Math.abs(n) * .25); cx.moveTo(3, 2); cx.lineTo(4 + n2, 11 - Math.abs(n2) * .25);
-    cx.moveTo(-6, 2); cx.lineTo(-7 - n, 11 - Math.abs(n) * .25); cx.moveTo(-9, 1); cx.lineTo(-10 - n2, 10 - Math.abs(n2) * .25);
-    cx.stroke();
-    cx.fillStyle = "#8a5a33";
-    cx.beginPath(); cx.ellipse(0, -2, 11, 5, 0, 0, 6.283); cx.fill();
-    cx.beginPath(); cx.moveTo(6, -5); cx.lineTo(12, -11); cx.lineTo(15, -9); cx.lineTo(9, -2); cx.fill();
-    cx.beginPath(); cx.ellipse(15, -11, 5, 3, -.25, 0, 6.283); cx.fill();
-    cx.fillStyle = "#f3e6d4"; cx.beginPath(); cx.ellipse(-11, -4, 2.4, 1.6, -.6, 0, 6.283); cx.fill();
-    cx.strokeStyle = "#e2c59c"; cx.lineWidth = 1.4;
-    cx.beginPath(); cx.moveTo(13, -13); cx.lineTo(10, -20); cx.lineTo(6, -22); cx.moveTo(10, -20); cx.lineTo(12, -24);
-    cx.moveTo(15, -13); cx.lineTo(15, -20); cx.lineTo(18, -23); cx.stroke();
-    if (nos) { cx.drawImage(nosBlask, 12, -18, 16, 16); cx.fillStyle = "#ff3030"; cx.beginPath(); cx.arc(20, -10, 2.2, 0, 6.283); cx.fill(); }
-    cx.restore();
-  };
-
-  const rysuj = amp => {
-    cx.save(); cx.translate(sn.x, sn.y); if (sn.lustro) cx.scale(-1, 1); cx.rotate(sn.przechyl); cx.scale(s, s); cx.translate(-NOS, 0);
-    cx.strokeStyle = "rgba(233,185,73,.85)"; cx.lineWidth = 1;                                   // lejce i uprząż
-    cx.beginPath(); cx.moveTo(-6, -12); cx.quadraticCurveTo(60, 2, 146, -6); cx.moveTo(18, -1); cx.lineTo(140, -2); cx.stroke();
-    cx.strokeStyle = "#e9b949"; cx.lineWidth = 2.4; cx.lineCap = "round";                         // płozy
-    cx.beginPath(); cx.moveTo(-38, 15); cx.lineTo(12, 15); cx.quadraticCurveTo(24, 15, 21, 5);
-    cx.moveTo(-26, 9); cx.lineTo(-26, 15); cx.moveTo(2, 9); cx.lineTo(2, 15); cx.stroke();
-    cx.fillStyle = "#7a4a24"; cx.beginPath(); cx.arc(-30, -12, 9, 0, 6.283); cx.fill();           // worek
-    cx.fillStyle = "#c81e1e"; cx.beginPath(); cx.arc(-12, -10, 8.5, 0, 6.283); cx.fill();         // Mikołaj
-    cx.fillStyle = "#f6cfa8"; cx.beginPath(); cx.arc(-9, -20, 4.2, 0, 6.283); cx.fill();
-    cx.fillStyle = "#fff"; cx.beginPath(); cx.ellipse(-6, -16, 4.2, 3.6, 0, 0, 6.283); cx.fill();
-    cx.fillStyle = "#c81e1e"; cx.beginPath(); cx.moveTo(-14, -22); cx.lineTo(-4, -23); cx.lineTo(-16, -31); cx.fill();
-    cx.fillStyle = "#fff"; cx.beginPath(); cx.arc(-16.5, -31, 2.2, 0, 6.283); cx.fill(); cx.fillRect(-14.5, -24, 11, 2.6);
-    cx.fillStyle = "#d62828"; cx.beginPath();                                                     // sanie
-    cx.moveTo(-40, -8); cx.lineTo(-32, 10); cx.lineTo(9, 10); cx.quadraticCurveTo(19, 8, 18, -1); cx.lineTo(-13, -1); cx.lineTo(-20, -8); cx.closePath(); cx.fill();
-    cx.strokeStyle = "#f2c14e"; cx.lineWidth = 1.6; cx.beginPath(); cx.moveTo(-40, -8); cx.lineTo(-20, -8); cx.lineTo(-13, -1); cx.lineTo(18, -1); cx.stroke();
-    renifer(40, faza + 3.3, amp, false); renifer(72, faza + 2.2, amp, false); renifer(104, faza + 1.1, amp, false); renifer(136, faza, amp, true);
-    cx.restore();
-  };
-
-  const klatka = t => {
-    if (!on) { biegnie = false; return; }
-    const dt = Math.min(.05, (t - last) / 1000 || 0); last = t;
-    cx.clearRect(0, 0, W, H);
-    let stoi = false;
-    if (mysz) {
-      if (!sn) { const zLewej = mysz.x > W / 2; sn = nowe(zLewej ? -20 : W + 20, mysz.y, !zLewej); }
-      const k = 1 - Math.exp(-dt * 6.5);                                    // leci za kursorem z lekkim opóźnieniem
-      let nx = sn.x + (mysz.x - sn.x) * k, ny = sn.y + (mysz.y - sn.y) * k;
-      if (Math.hypot(mysz.x - nx, mysz.y - ny) < .4) { nx = mysz.x; ny = mysz.y; }
-      ruch(nx, ny, dt);
-      stoi = nx === mysz.x && ny === mysz.y && sn.v < 2 && Math.abs(sn.przechyl) < .002;
-    } else if (przelot) {
-      const u = (t - przelot.t0) / przelot.czas;
-      if (u >= 1) { przelot = null; sn = null; }
-      else ruch(bez(...przelot.x, u), bez(...przelot.y, u) + Math.sin(u * 9 + przelot.faza) * przelot.fala, dt);
-    }
-    const amp = sn ? Math.min(1, sn.v / 140) : 0;
-    faza += dt * (1.5 + Math.min(sn ? sn.v : 0, 1400) * .022);
-    if (sn && sn.v > 25) for (let k = Math.round(Math.min(160, 20 + sn.v * .16) * dt + Math.random() * .6); k-- > 0;) {
-      const [x, y] = pkt(-NOS - 38 + los(-4, 4), los(-4, 10));
-      iskry.push({ x, y, vx: los(-10, 10), vy: los(-4, 16), z: 0, zyc: los(.9, 2.2), r: los(.5, 2), f: Math.random() * 6.28, gw: Math.random() < .07 });
-    }
-    if (iskry.length > 420) iskry.splice(0, iskry.length - 420);
-    cx.globalCompositeOperation = ciemno ? "lighter" : "source-over";
-    iskry = iskry.filter(p => (p.z += dt) < p.zyc);
-    for (const p of iskry) {
-      p.x += p.vx * dt; p.y += p.vy * dt; p.f += dt * 9;
-      cx.globalAlpha = Math.max(0, (1 - p.z / p.zyc) * (.55 + .45 * Math.sin(p.f)));
-      const r = p.r * 3.2; cx.drawImage(blask, p.x - r, p.y - r, r * 2, r * 2);
-      if (p.gw) { cx.strokeStyle = `rgb(${zloto})`; cx.lineWidth = .8; const d = p.r * 4; cx.beginPath(); cx.moveTo(p.x - d, p.y); cx.lineTo(p.x + d, p.y); cx.moveTo(p.x, p.y - d); cx.lineTo(p.x, p.y + d); cx.stroke(); }
-    }
-    cx.globalAlpha = 1; cx.globalCompositeOperation = "source-over";
-    if (sn) rysuj(amp);
-    // stoi i iskierki zgasły: ostatnia klatka zostaje na ekranie, a pętla śpi do następnego ruchu myszki
-    if ((mysz && !(stoi && !iskry.length)) || przelot || iskry.length) requestAnimationFrame(klatka);
-    else { biegnie = false; if (!mysz) zegar = setTimeout(samPrzelot, los(8000, 18000)); }
-  };
-  const budz = () => { clearTimeout(zegar); if (on && !biegnie) { biegnie = true; last = performance.now(); requestAnimationFrame(klatka); } };
-  const samPrzelot = () => {
-    if (mysz) return;
-    const wPrawo = Math.random() < .5, m = 260 * s;
-    przelot = { t0: performance.now(), czas: los(5200, 7800), x: wPrawo ? [-m, W * .33, W * .66, W + m] : [W + m, W * .66, W * .33, -m],
-      y: [H * los(.15, .8), H * los(.05, .9), H * los(.05, .9), H * los(.1, .8)], fala: los(8, 18), faza: Math.random() * 6.28 };
-    sn = nowe(przelot.x[0], przelot.y[0], !wPrawo);
-    budz();
-  };
-
-  if (matchMedia("(pointer: fine)").matches) {
-    addEventListener("pointermove", e => {
-      if (e.pointerType !== "mouse") return;
-      if (!mysz && przelot) { przelot = null; sn = null; }
-      mysz = { x: e.clientX, y: e.clientY }; budz();
-    }, { passive: true });
-  }
-  rozmiar(); odczytaj();
-  addEventListener("resize", () => { rozmiar(); budz(); });
-  matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => { odczytaj(); budz(); });
-  new MutationObserver(() => { odczytaj(); budz(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-  document.addEventListener("visibilitychange", () => { on = !document.hidden; clearTimeout(zegar); if (on) budz(); });
-  zegar = setTimeout(samPrzelot, 2500);
 }
 
 apply();
