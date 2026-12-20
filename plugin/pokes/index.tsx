@@ -39,7 +39,7 @@ const STARA_NAZWA = "Zaczepki"; // nazwa wtyczki do 1.4.0 — stąd przenosimy z
 const logger = new Logger(NAZWA, "#ff7a45");
 
 // Wersja tej wtyczki — porównywana z plugin/manifest.json w repozytorium na GitHubie (autoaktualizacja).
-export const WERSJA = "1.8.1";
+export const WERSJA = "1.8.2";
 const REPO_DOMYSLNE = "Yasaiek/Poke-for-Vencord";
 const LINK_DOMYSLNY = "https://yasaiek.github.io/Poke-for-Vencord/z/{l}.html";
 const CloudUpload: typeof TCloudUpload = findLazy(m => m.prototype?.trackUploadFinished);
@@ -142,7 +142,6 @@ const settings = definePluginSettings({
     jezykWiadomosci: wybor("s_jezykWiadomosci", "d_jezykWiadomosci", opcjeJezyka),
     domyslnaTresc: opisane({ type: OptionType.STRING, default: "" }, "s_domyslnaTresc", "d_domyslnaTresc"),
     zapraszajNaKanal: opisane({ type: OptionType.BOOLEAN, default: true }, "s_zaproszenie", "d_zaproszenie"),
-    karta: opisane({ type: OptionType.BOOLEAN, default: true }, "s_karta", "d_karta"),
     linkZaproszenia: opisane({ type: OptionType.BOOLEAN, default: true }, "s_link", "d_link"),
     adresLinku: opisane({ disabled: () => !settings.store.linkZaproszenia, type: OptionType.STRING, default: "" }, "s_adresLinku", "d_adresLinku"),
     autoAktualizacje: opisane({ type: OptionType.BOOLEAN, default: true }, "s_autoAkt", "d_autoAkt"),
@@ -181,7 +180,7 @@ function linkZaproszenia(): string {
     return /^https:\/\/[^\s<>()]+$/.test(url) ? url : "";
 }
 
-interface Dodatki { kanal?: string; kod?: string; gify?: string[]; karta?: boolean; }
+interface Dodatki { kanal?: string; kod?: string; gify?: string[]; }
 
 /** Treść zaczepki. Ostatnia linia kończy się niewidzialnym podpisem — bez niego wtyczka zaczepki nie pokaże. */
 async function zbudujWiadomosc(tekst: string, odbiorca: string, d: Dodatki = {}): Promise<string> {
@@ -194,8 +193,8 @@ async function zbudujWiadomosc(tekst: string, odbiorca: string, d: Dodatki = {})
     // zaproszenie na kanał voice; kto nie jest na serwerze, dostaje też zwykłe zaproszenie Discorda
     if (d.kanal && /^\d{15,21}$/.test(d.kanal)) linie.push(`-# 🔊 <#${d.kanal}>` + (d.kod && /^[\w-]{2,32}$/.test(d.kod) ? ` · https://discord.gg/${d.kod}` : ""));
     const link = linkZaproszenia();
-    // z kartą (obrazek) baner pod linkiem byłby drugim obrazkiem — <link> wyłącza podgląd
-    const pobierz = link ? ` · [${tl(j, "msg_pobierz")}](${d.karta ? `<${link}>` : link})` : "";
+    // <link> wyłącza podgląd: w zaczepce ma być sam tekst, bez banera
+    const pobierz = link ? ` · [${tl(j, "msg_pobierz")}](<${link}>)` : "";
     linie.push(`-# 🔔 ${tl(j, "msg_stopka")}${pobierz} ${KONCOWKA} ${ZNACZNIK}`);
     const tresc = linie.join("\n");
     return tresc + await podpisz(tresc, UserStore.getCurrentUser()?.id ?? "", odbiorca);
@@ -237,7 +236,6 @@ async function podpisOk(content: string, autor: string, odbiorca: string, kiedy:
 // które Discord sam pobrał i podaje przez swój proxy (images-ext-*.discordapp.net). Obcy adres nigdy nie
 // jest ładowany automatycznie, więc nikt nie zobaczy twojego IP przez obrazek czy GIF w zaczepce.
 const MEDIA_DISCORDA = /^https:\/\/(cdn\.discordapp\.com|media\.discordapp\.net|images-ext-\d+\.discordapp\.net)\//;
-const PLIK_KARTY = "poke-card.jpg";
 interface Medium { typ: "img" | "video"; url: string; }
 
 function mediaZaczepki(m: any): Medium[] {
@@ -282,125 +280,6 @@ function odczytajWiadomosc(content: string | undefined): Odczytana | null {
         kanal: voice.match(/<#(\d{15,21})>/)?.[1],
         kod: voice.match(/discord\.gg\/([\w-]{2,32})/)?.[1],
     };
-}
-
-// ---------- karta: obrazek z zaczepką, który widzą osoby bez wtyczki (wygląda jak okienko Poke)
-function wczytajObrazek(src: string): Promise<HTMLImageElement | null> {
-    return new Promise(ok => {
-        const img = new Image();
-        img.crossOrigin = "anonymous"; // awatary z CDN Discorda mają CORS — inaczej canvas nie dałby się zapisać
-        img.onload = () => ok(img);
-        img.onerror = () => ok(null);
-        img.src = src;
-        setTimeout(() => ok(null), 4000);
-    });
-}
-
-function prostokat(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
-    g.beginPath();
-    g.roundRect(x, y, w, h, r);
-}
-
-function zawin(g: CanvasRenderingContext2D, tekst: string, szer: number, maks: number): string[] {
-    const out: string[] = [];
-    for (const akapit of tekst.split("\n")) {
-        let linia = "";
-        for (const slowo of akapit.split(/\s+/)) {
-            const proba = linia ? linia + " " + slowo : slowo;
-            if (g.measureText(proba).width > szer && linia) { out.push(linia); linia = slowo; } else linia = proba;
-        }
-        out.push(linia);
-    }
-    if (out.length > maks) { out.length = maks; out[maks - 1] = out[maks - 1].replace(/\s*\S*$/, "") + "…"; }
-    return out;
-}
-
-/** Tekst bez znaczników Discorda (do karty): **x** → x, ||spoiler|| → █, <:emoji:id> → :emoji: */
-const goly = (t: string) => t
-    .replace(/\|\|([^|]+)\|\|/g, (_, x) => "█".repeat(Math.min(12, x.length)))
-    .replace(/<a?(:\w+:)\d+>/g, "$1").replace(/<[@#][!&]?\d+>/g, "@…")
-    .replace(/(\*\*|__|~~|`|\*|_)/g, "").replace(/^#+\s|^-#\s|^>\s?/gm, "");
-
-async function kartaZaczepki(tekst: string): Promise<File | null> {
-    const ja: any = UserStore.getCurrentUser();
-    if (!ja) return null;
-    const j = jezykWiadomosci();
-    const kolor = KOLOR_MOTYWU[motyw()];
-    const av = await wczytajObrazek(awatar(ja));
-    const rysuj = (zAwatarem: boolean) => {
-        const W = 1200, H = 600, c = document.createElement("canvas");
-        c.width = W; c.height = H;
-        const g = c.getContext("2d")!;
-        const font = "'gg sans', 'Segoe UI', 'Noto Sans', sans-serif";
-        g.fillStyle = "#15161b"; // JPG nie ma przezroczystości: tło na całość, rogi zaokrągla Discord
-        g.fillRect(0, 0, W, H);
-        const blask = g.createRadialGradient(200, 150, 0, 200, 150, 620);
-        blask.addColorStop(0, kolor + "66");
-        blask.addColorStop(1, kolor + "00");
-        g.fillStyle = blask;
-        g.fillRect(0, 0, W, H);
-        const blask2 = g.createRadialGradient(W, H, 0, W, H, 520);
-        blask2.addColorStop(0, "#ff3d7133");
-        blask2.addColorStop(1, "#ff3d7100");
-        g.fillStyle = blask2;
-        g.fillRect(0, 0, W, H);
-        // awatar z obwódką
-        const cx = 150, cy = 165, r = 86;
-        g.fillStyle = kolor;
-        g.beginPath(); g.arc(cx, cy, r + 9, 0, Math.PI * 2); g.fill();
-        g.save();
-        g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.clip();
-        if (zAwatarem && av) g.drawImage(av, cx - r, cy - r, r * 2, r * 2);
-        else {
-            g.fillStyle = "#5865f2"; g.fillRect(cx - r, cy - r, r * 2, r * 2);
-            g.fillStyle = "#fff"; g.font = `800 84px ${font}`; g.textAlign = "center"; g.textBaseline = "middle";
-            g.fillText((ja.globalName || ja.username || "?")[0].toUpperCase(), cx, cy + 4);
-        }
-        g.restore();
-        g.font = `64px 'Segoe UI Emoji', 'Apple Color Emoji', sans-serif`;
-        g.textAlign = "center"; g.textBaseline = "middle";
-        g.fillText("👉", cx + r - 2, cy + r - 6);
-        // tytuł
-        g.textAlign = "left"; g.textBaseline = "alphabetic";
-        g.fillStyle = "#fff";
-        g.font = `800 62px ${font}`;
-        const tytul = tl(j, "n_tytul", { name: ja.globalName || ja.username });
-        g.fillText(zawin(g, tytul, 880, 1)[0], 280, 160);
-        g.fillStyle = "#a9adb8";
-        g.font = `500 32px ${font}`;
-        g.fillText(tl(j, "k_podtytul"), 282, 210);
-        // dymek z treścią
-        prostokat(g, 60, 290, W - 120, 170, 28);
-        g.fillStyle = "rgba(255,255,255,.07)";
-        g.fill();
-        g.strokeStyle = "rgba(255,255,255,.10)"; g.lineWidth = 2; g.stroke();
-        g.fillStyle = "#eef0f6";
-        g.font = `500 40px ${font}`;
-        const tresc = goly(tekst.trim()) || tl(j, "n_bezTresci");
-        const linie = zawin(g, tresc, W - 200, 3);
-        const y0 = 375 - (linie.length - 1) * 25;
-        linie.forEach((l, i) => g.fillText(l, 100, y0 + i * 50));
-        // pasek „pobierz”
-        prostokat(g, 60, 492, W - 120, 72, 36);
-        const pas = g.createLinearGradient(60, 0, W - 60, 0);
-        pas.addColorStop(0, kolor); pas.addColorStop(1, "#ff3d71");
-        g.fillStyle = pas; g.fill();
-        g.fillStyle = "#fff";
-        g.font = `700 30px ${font}`;
-        g.fillText("🔔 " + zawin(g, tl(j, "k_cta"), 700, 1)[0], 96, 539);
-        g.textAlign = "right";
-        g.font = `600 26px ${font}`;
-        g.fillText("Poke for Vencord ↗", W - 96, 538);
-        return c;
-    };
-    const naPlik = (c: HTMLCanvasElement) => new Promise<Blob | null>(ok => { try { c.toBlob(ok, "image/jpeg", 0.86); } catch { ok(null); } });
-    try {
-        const blob = await naPlik(rysuj(true)) ?? await naPlik(rysuj(false));
-        return blob ? new File([blob], PLIK_KARTY, { type: "image/jpeg" }) : null;
-    } catch (e) {
-        logger.warn("Nie udało się narysować karty", e);
-        return null;
-    }
 }
 
 // ================================================================= dźwięk
@@ -986,12 +865,9 @@ async function zaczep(userId: string, tekst: string, pliki: File[] = [], opcje: 
         const zapr = kanalVoice ? await zaproszenieNa(userId, kanalVoice) : null;
         const kanal = await idDm(userId);
         const gotowy = await czekajNaKanal(kanal);
-        // karta-obrazek tylko dla kogoś, o kim nie wiemy, że ma Poke — inni dostają sam tekst, od razu
-        const zKarta = gotowy && settings.store.karta && !maPoke.has(userId);
-        if (zKarta || pliki.length) showToast({ text: T("w_wysylam", { name: nazwaUzytkownika(userId) }) });
-        const karta = zKarta ? await kartaZaczepki(tekst) : null;
-        const content = await zbudujWiadomosc(tekst, userId, { kanal: zapr?.kanal, kod: zapr?.kod, gify: opcje.gify, karta: !!karta });
-        const wszystkie = karta ? [karta, ...pliki] : pliki;
+        if (pliki.length) showToast({ text: T("w_wysylam", { name: nazwaUzytkownika(userId) }) });
+        const content = await zbudujWiadomosc(tekst, userId, { kanal: zapr?.kanal, kod: zapr?.kod, gify: opcje.gify });
+        const wszystkie = pliki;
         if (gotowy) {
             // obrazki/GIF-y lecą jako zwykłe załączniki Discorda (te same, co przy wklejaniu na czat)
             const extra: any = wszystkie.length

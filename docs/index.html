@@ -179,19 +179,6 @@ select{font:inherit;font-weight:500;font-size:16px;min-height:40px;padding:0 34p
 .themes button{padding:5px 11px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 12.5px Inter,sans-serif;cursor:pointer;transition:border-color .15s,background .15s}
 .themes button:hover{border-color:var(--sub)}
 .themes button.on{border-color:var(--acc);background:var(--acc2);color:var(--ink)}
-.cardrow{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center;margin-top:56px}
-@media(max-width:900px){.cardrow{grid-template-columns:minmax(0,1fr);gap:20px}}
-.cardrow h3{font-size:clamp(22px,2.4vw,28px)}.cardrow p{color:var(--sub);margin:10px 0 0}
-.pcard{position:relative;aspect-ratio:2/1;border-radius:20px;overflow:hidden;background:#15161b;color:#fff;padding:5% 5% 4%;display:flex;flex-direction:column;justify-content:space-between;box-shadow:var(--sh2);font-family:Inter,sans-serif;container-type:inline-size}
-.pcard::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 80% at 12% 20%,rgb(255 106 61/.4),transparent 70%),radial-gradient(50% 70% at 100% 100%,rgb(255 61 113/.2),transparent 70%)}
-.pc-top,.pc-bub,.pc-cta{position:relative}
-.pc-top{display:flex;align-items:center;gap:4.5cqw}
-.pc-av{position:relative;width:15cqw;height:15cqw;border-radius:50%;flex:none;display:grid;place-items:center;background:linear-gradient(135deg,#ff8a5c,#ff4d2e);box-shadow:0 0 0 .8cqw #ff6a3d;font:800 6.5cqw/1 "Inter Tight",Inter,sans-serif}
-.pc-av i{position:absolute;right:-2cqw;bottom:-1.5cqw;font-style:normal;font-size:5.5cqw}
-.pc-top b{display:block;font:800 5.2cqw/1.1 "Inter Tight",Inter,sans-serif}.pc-top small{display:block;color:#a9adb8;font-size:2.7cqw;margin-top:1cqw}
-.pc-bub{padding:2.6cqw 3.4cqw;border-radius:2.4cqw;background:rgb(255 255 255/.07);border:1px solid rgb(255 255 255/.1);font-size:3.4cqw;font-weight:500}
-.pc-cta{display:flex;justify-content:space-between;align-items:center;gap:2cqw;padding:2.2cqw 3.2cqw;border-radius:99px;background:linear-gradient(90deg,#ff6a3d,#ff3d71);font-weight:700;font-size:2.6cqw;white-space:nowrap}
-.pc-cta span:last-child{font-weight:600;opacity:.95}
 
 @media(max-width:640px){.app .ab{grid-template-columns:40px 150px minmax(0,1fr)}}
 .rail{background:var(--a0);display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:10px}
@@ -520,14 +507,6 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-betwe
         </div>
       </div>
     </div>
-    <div class="cardrow">
-      <div class="pcard" aria-hidden="true">
-        <div class="pc-top"><span class="pc-av">J<i>👉</i></span><div><b id="cardTitle">jpdidi cię zaczepia!</b><small data-t="card_sub">Zaczepka z Poke, jak na TeamSpeaku</small></div></div>
-        <div class="pc-bub" data-t="pop_text">wbijaj na kanał, gramy!</div>
-        <div class="pc-cta"><span>🔔 <span data-t="card_cta">Zainstaluj Poke, żeby słyszeć zaczepki</span></span><span>Poke for Vencord ↗</span></div>
-      </div>
-      <div><h3 data-t="card_t">Kto nie ma wtyczki, dostaje kartę</h3><p data-t="card_d"></p></div>
-    </div>
   </div>
 </section>
 
@@ -632,10 +611,6 @@ pl: {
   w_gifs: "Ulubione GIF-y",
   th_label: "Wygląd okienek:",
   th_min: "Minimalny",
-  card_sub: "Zaczepka z Poke, jak na TeamSpeaku",
-  card_cta: "Zainstaluj Poke, żeby słyszeć zaczepki",
-  card_t: "Kto nie ma wtyczki, dostaje kartę",
-  card_d: "Zamiast suchego tekstu dostaje obrazek, który wygląda jak okienko Poke: twój awatar, treść i link do pobrania. A zaczepkę może wysłać tylko wtyczka: każda ma niewidzialny podpis, więc przepisana albo skopiowana z czatu nie wyskoczy nikomu okienkiem.",
   w_text_label: "Treść", hint_click: "Kliknij kogoś na liście znajomych po lewej (lewym albo prawym przyciskiem) i zaczep.", toast_sent: "Zaczepka wysłana do {name}!", seen_as: "Tak zobaczy to {name}:",
   pop_title: "{name} cię zaczepia!", pop_text: "wbijaj na kanał, gramy!", pop_open: "Otwórz rozmowę", pop_back: "Zaczep w odpowiedzi", pop_ok: "OK",
   voices_title: "Jeden tekst, trzy głosy", voices_lead: "Każdy styl mówi to samo, tylko innym głosem, jak przez voice changer. Język głosu ustawiasz osobno.", phrase_pre: "Wszystkie mówią",
@@ -661,7 +636,7 @@ pl: {
   install_title: "Instalacja", install_need: "Potrzebujesz Vencorda zbudowanego ze źródeł (git, Node.js i pnpm). Jeśli już go masz, zacznij od kroku 2.", code_label: "Vencord ze źródeł", copy: "Kopiuj", copied: "Skopiowano",
   i1: "Zbuduj i zainstaluj Vencorda poleceniami obok.", i2: "Skopiuj folder pokes do Vencord/src/userplugins/.", i3: "Uruchom BUILD-AND-RESTART.cmd z folderu wtyczki. Zbuduje Vencorda i zrestartuje Discorda.", i4: "W Discordzie: Ustawienia → Vencord → Wtyczki → włącz Poke.",
   faq_title: "Pytania",
-  q1: "Czy druga osoba musi mieć wtyczkę?", a1: "Żeby dostać okienko i dźwięk, tak. Bez niej zobaczy zwykłą wiadomość z kartą zaczepki i linkiem do pobrania, więc nic nie przepada.",
+  q1: "Czy druga osoba musi mieć wtyczkę?", a1: "Żeby dostać okienko i dźwięk, tak. Bez niej zobaczy zwykłą wiadomość z tekstem zaczepki i linkiem do pobrania, więc nic nie przepada.",
   q2: "Czy ktoś może mnie zaspamować?", a2: "Raczej nie. Domyślnie zaczepiać mogą tylko znajomi, a zaczepki od jednej osoby częstsze niż ustawiony odstęp zostają zwykłą wiadomością. Zaczepkę wysyła tylko wtyczka (ma podpis), więc nikt jej nie podrobi wiadomością na czacie. Konkretne osoby możesz zablokować.",
   q3: "Czy działa na kanałach serwera?", a3: "Nie. Zaczepki działają tylko w prywatnych wiadomościach 1 na 1, więc nikt nie zaczepi całego kanału ani grupy.",
   q4: "Czy to zgodne z regulaminem Discorda?", a4: "Modyfikacje klienta, w tym Vencord, są niezgodne z warunkami korzystania z Discorda. Wtyczka wysyła zwykłe wiadomości tylko wtedy, gdy sam klikniesz, ale używasz jej na własną odpowiedzialność.",
@@ -680,10 +655,6 @@ en: {
   w_gifs: "Favorite GIFs",
   th_label: "Window style:",
   th_min: "Minimal",
-  card_sub: "A Poke, just like on TeamSpeak",
-  card_cta: "Install Poke to hear pokes",
-  card_t: "No plugin? They get a card",
-  card_d: "Instead of plain text they get a picture that looks like the Poke popup: your avatar, the message and a download link. And only the plugin can send a poke: each one carries an invisible signature, so a poke retyped or copied from chat won't pop up for anyone.",
   w_text_label: "Message", hint_click: "Click someone in the friends list on the left (left or right click) and poke them.", toast_sent: "Poke sent to {name}!", seen_as: "This is what {name} sees:",
   pop_title: "{name} is poking you!", pop_text: "hop in voice, we're playing!", pop_open: "Open chat", pop_back: "Poke back", pop_ok: "OK",
   voices_title: "One line, three voices", voices_lead: "Every style says the same thing in a different voice, like a voice changer. The voice language is set separately.", phrase_pre: "They all say",
@@ -709,7 +680,7 @@ en: {
   install_title: "Install", install_need: "You need Vencord built from source (git, Node.js and pnpm). If you already have it, start at step 2.", code_label: "Vencord from source", copy: "Copy", copied: "Copied",
   i1: "Build and install Vencord with the commands shown.", i2: "Copy the pokes folder into Vencord/src/userplugins/.", i3: "Run BUILD-AND-RESTART.cmd from the plugin folder. It builds Vencord and restarts Discord.", i4: "In Discord: Settings → Vencord → Plugins → enable Poke.",
   faq_title: "FAQ",
-  q1: "Does the other person need the plugin?", a1: "To get the popup and sound, yes. Without it they see a normal message with a poke card and a download link, so nothing gets lost.",
+  q1: "Does the other person need the plugin?", a1: "To get the popup and sound, yes. Without it they see a normal message with the poke text and a download link, so nothing gets lost.",
   q2: "Can someone spam me?", a2: "Hardly. By default only friends can poke you, and pokes from one person sent faster than your interval stay plain messages. Only the plugin can send a poke (it's signed), so nobody can fake one with a chat message. You can block specific people.",
   q3: "Does it work in server channels?", a3: "No. Pokes only work in one-on-one direct messages, so nobody can poke a whole channel or group.",
   q4: "Is it allowed by Discord's terms?", a4: "Client mods, Vencord included, break Discord's Terms of Service. The plugin only sends normal messages when you click, but you use it at your own risk.",
@@ -728,10 +699,6 @@ de: {
   w_gifs: "Lieblings-GIFs",
   th_label: "Fensterstil:",
   th_min: "Minimal",
-  card_sub: "Ein Anstupser mit Poke, wie auf TeamSpeak",
-  card_cta: "Installier Poke, um Anstupser zu hören",
-  card_t: "Ohne Plugin gibt's eine Karte",
-  card_d: "Statt nacktem Text kommt ein Bild, das wie das Poke-Fenster aussieht: dein Avatar, die Nachricht und ein Download-Link. Und nur das Plugin kann anstupsen: jeder Anstupser trägt eine unsichtbare Signatur, abgetippt oder aus dem Chat kopiert öffnet er bei niemandem ein Fenster.",
   w_text_label: "Text", hint_click: "Klick jemanden in der Freundesliste links an (links oder rechts) und stups ihn an.", toast_sent: "Anstupser an {name} gesendet!", seen_as: "So sieht es {name}:",
   pop_title: "{name} stupst dich an!", pop_text: "komm in den Voice, wir zocken!", pop_open: "Chat öffnen", pop_back: "Zurückstupsen", pop_ok: "OK",
   voices_title: "Ein Satz, drei Stimmen", voices_lead: "Jeder Stil sagt dasselbe mit einer anderen Stimme, wie ein Voice Changer. Die Stimmsprache stellst du separat ein.", phrase_pre: "Alle sagen",
@@ -757,7 +724,7 @@ de: {
   install_title: "Installation", install_need: "Du brauchst Vencord aus dem Quellcode gebaut (git, Node.js und pnpm). Wenn du es schon hast, fang bei Schritt 2 an.", code_label: "Vencord aus dem Quellcode", copy: "Kopieren", copied: "Kopiert",
   i1: "Baue und installiere Vencord mit den gezeigten Befehlen.", i2: "Kopiere den Ordner pokes nach Vencord/src/userplugins/.", i3: "Starte BUILD-AND-RESTART.cmd im Plugin-Ordner. Es baut Vencord und startet Discord neu.", i4: "In Discord: Einstellungen → Vencord → Plugins → Poke aktivieren.",
   faq_title: "Fragen",
-  q1: "Braucht die andere Person das Plugin?", a1: "Für Fenster und Ton ja. Ohne Plugin sieht sie eine normale Nachricht mit Anstupser-Karte und Download-Link, es geht also nichts verloren.",
+  q1: "Braucht die andere Person das Plugin?", a1: "Für Fenster und Ton ja. Ohne Plugin sieht sie eine normale Nachricht mit dem Anstupser-Text und Download-Link, es geht also nichts verloren.",
   q2: "Kann mich jemand zuspammen?", a2: "Kaum. Standardmäßig dürfen nur Freunde anstupsen, und Anstupser einer Person schneller als dein Abstand bleiben normale Nachrichten. Nur das Plugin kann anstupsen (signiert), niemand fälscht das mit einer Chatnachricht. Einzelne Leute kannst du blockieren.",
   q3: "Funktioniert es in Serverkanälen?", a3: "Nein. Anstupser funktionieren nur in Direktnachrichten zu zweit, niemand kann einen ganzen Kanal oder eine Gruppe anstupsen.",
   q4: "Ist das nach Discords Regeln erlaubt?", a4: "Client-Mods, auch Vencord, verstoßen gegen die Nutzungsbedingungen von Discord. Das Plugin sendet nur normale Nachrichten, wenn du klickst, aber die Nutzung erfolgt auf eigenes Risiko.",
@@ -776,10 +743,6 @@ es: {
   w_gifs: "GIFs favoritos",
   th_label: "Estilo de ventanas:",
   th_min: "Minimalista",
-  card_sub: "Un toque de Poke, como en TeamSpeak",
-  card_cta: "Instala Poke para oír los toques",
-  card_t: "Sin plugin, recibe una tarjeta",
-  card_d: "En vez de texto seco recibe una imagen que parece la ventana de Poke: tu avatar, el mensaje y un enlace de descarga. Y solo el plugin puede dar toques: cada uno lleva una firma invisible, así que uno reescrito o copiado del chat no le salta a nadie.",
   w_text_label: "Texto", hint_click: "Haz clic en alguien de la lista de amigos de la izquierda (clic izquierdo o derecho) y dale un toque.", toast_sent: "¡Toque enviado a {name}!", seen_as: "Así lo verá {name}:",
   pop_title: "¡{name} te da un toque!", pop_text: "¡entra al canal de voz, estamos jugando!", pop_open: "Abrir chat", pop_back: "Devolver el toque", pop_ok: "OK",
   voices_title: "Una frase, tres voces", voices_lead: "Cada estilo dice lo mismo con otra voz, como un cambiador de voz. El idioma de la voz se elige aparte.", phrase_pre: "Todas dicen",
@@ -805,7 +768,7 @@ es: {
   install_title: "Instalación", install_need: "Necesitas Vencord compilado desde el código fuente (git, Node.js y pnpm). Si ya lo tienes, empieza por el paso 2.", code_label: "Vencord desde el código", copy: "Copiar", copied: "Copiado",
   i1: "Compila e instala Vencord con los comandos mostrados.", i2: "Copia la carpeta pokes a Vencord/src/userplugins/.", i3: "Ejecuta BUILD-AND-RESTART.cmd en la carpeta del plugin. Compila Vencord y reinicia Discord.", i4: "En Discord: Ajustes → Vencord → Plugins → activa Poke.",
   faq_title: "Preguntas",
-  q1: "¿La otra persona necesita el plugin?", a1: "Para la ventana y el sonido, sí. Sin él verá un mensaje normal con la tarjeta del toque y un enlace de descarga, así que no se pierde nada.",
+  q1: "¿La otra persona necesita el plugin?", a1: "Para la ventana y el sonido, sí. Sin él verá un mensaje normal con el texto del toque y un enlace de descarga, así que no se pierde nada.",
   q2: "¿Alguien puede llenarme de toques?", a2: "Difícil. Por defecto solo los amigos pueden darte toques, y los de una persona más rápidos que tu intervalo se quedan en mensaje normal. Solo el plugin puede dar toques (van firmados), nadie los falsifica con un mensaje. Puedes bloquear a personas concretas.",
   q3: "¿Funciona en canales de servidor?", a3: "No. Los toques solo funcionan en mensajes directos entre dos personas, así que nadie puede dar un toque a todo un canal o grupo.",
   q4: "¿Lo permiten las condiciones de Discord?", a4: "Los mods del cliente, incluido Vencord, incumplen las condiciones de servicio de Discord. El plugin solo envía mensajes normales cuando haces clic, pero lo usas bajo tu responsabilidad.",
@@ -824,10 +787,6 @@ fr: {
   w_gifs: "GIF favoris",
   th_label: "Style des fenêtres :",
   th_min: "Minimal",
-  card_sub: "Un poke avec Poke, comme sur TeamSpeak",
-  card_cta: "Installe Poke pour entendre les pokes",
-  card_t: "Sans plugin, on reçoit une carte",
-  card_d: "Au lieu d'un texte sec, on reçoit une image qui ressemble à la fenêtre Poke : ton avatar, le message et un lien de téléchargement. Et seul le plugin peut poker : chaque poke porte une signature invisible, donc recopié ou copié du chat, il n'ouvre de fenêtre chez personne.",
   w_text_label: "Texte", hint_click: "Clique sur quelqu'un dans la liste d'amis à gauche (clic gauche ou droit) et poke-le.", toast_sent: "Poke envoyé à {name} !", seen_as: "Voilà ce que verra {name} :",
   pop_title: "{name} te poke !", pop_text: "viens en vocal, on joue !", pop_open: "Ouvrir la conversation", pop_back: "Poker en retour", pop_ok: "OK",
   voices_title: "Une phrase, trois voix", voices_lead: "Chaque style dit la même chose avec une autre voix, comme un modificateur de voix. La langue de la voix se règle à part.", phrase_pre: "Toutes disent",
@@ -853,7 +812,7 @@ fr: {
   install_title: "Installation", install_need: "Il te faut Vencord compilé depuis les sources (git, Node.js et pnpm). Si tu l'as déjà, commence à l'étape 2.", code_label: "Vencord depuis les sources", copy: "Copier", copied: "Copié",
   i1: "Compile et installe Vencord avec les commandes affichées.", i2: "Copie le dossier pokes dans Vencord/src/userplugins/.", i3: "Lance BUILD-AND-RESTART.cmd depuis le dossier du plugin. Il compile Vencord et redémarre Discord.", i4: "Dans Discord : Paramètres → Vencord → Plugins → active Poke.",
   faq_title: "Questions",
-  q1: "L'autre personne doit-elle avoir le plugin ?", a1: "Pour la fenêtre et le son, oui. Sans lui, il voit un message normal avec la carte du poke et un lien de téléchargement, rien n'est perdu.",
+  q1: "L'autre personne doit-elle avoir le plugin ?", a1: "Pour la fenêtre et le son, oui. Sans lui, il voit un message normal avec le texte du poke et un lien de téléchargement, rien n'est perdu.",
   q2: "Quelqu'un peut-il me spammer ?", a2: "Peu probable. Par défaut seuls les amis peuvent te poker, et les pokes d'une personne plus rapides que ton intervalle restent des messages normaux. Seul le plugin peut poker (c'est signé), personne ne peut en imiter un par message. Tu peux bloquer des personnes.",
   q3: "Ça marche dans les salons d'un serveur ?", a3: "Non. Les pokes ne marchent qu'en message privé à deux, personne ne peut poker tout un salon ou un groupe.",
   q4: "Est-ce permis par les conditions de Discord ?", a4: "Les mods de client, Vencord compris, enfreignent les conditions d'utilisation de Discord. Le plugin n'envoie des messages normaux que quand tu cliques, mais tu l'utilises à tes risques.",
@@ -872,10 +831,6 @@ uk: {
   w_gifs: "Улюблені GIF",
   th_label: "Вигляд вікон:",
   th_min: "Мінімалістичний",
-  card_sub: "Тичок із Poke, як у TeamSpeak",
-  card_cta: "Встанови Poke, щоб чути тички",
-  card_t: "Без плагіна приходить картка",
-  card_d: "Замість сухого тексту приходить зображення, схоже на вікно Poke: твій аватар, текст і посилання на завантаження. А тичок може надіслати тільки плагін: кожен має невидимий підпис, тож переписаний чи скопійований з чату ні в кого не вискочить.",
   w_text_label: "Текст", hint_click: "Клацни когось у списку друзів ліворуч (лівою або правою кнопкою) і тицьни.", toast_sent: "Тичок надіслано: {name}!", seen_as: "Так це побачить {name}:",
   pop_title: "{name} тицяє тебе!", pop_text: "заходь у войс, граємо!", pop_open: "Відкрити чат", pop_back: "Тицьнути у відповідь", pop_ok: "OK",
   voices_title: "Одна фраза, три голоси", voices_lead: "Кожен стиль каже те саме іншим голосом, як через зміну голосу. Мову голосу задаєш окремо.", phrase_pre: "Усі кажуть",
@@ -901,7 +856,7 @@ uk: {
   install_title: "Встановлення", install_need: "Потрібен Vencord, зібраний із вихідного коду (git, Node.js і pnpm). Якщо він уже є, почни з кроку 2.", code_label: "Vencord із вихідного коду", copy: "Копіювати", copied: "Скопійовано",
   i1: "Збери і встанови Vencord показаними командами.", i2: "Скопіюй теку pokes у Vencord/src/userplugins/.", i3: "Запусти BUILD-AND-RESTART.cmd у теці плагіна. Він збере Vencord і перезапустить Discord.", i4: "У Discord: Налаштування → Vencord → Плагіни → увімкни Poke.",
   faq_title: "Питання",
-  q1: "Чи потрібен плагін іншій людині?", a1: "Щоб отримати вікно і звук — так. Без нього побачить звичайне повідомлення з карткою тичка і посиланням на завантаження, тож нічого не пропаде.",
+  q1: "Чи потрібен плагін іншій людині?", a1: "Щоб отримати вікно і звук — так. Без нього побачить звичайне повідомлення з текстом тичка і посиланням на завантаження, тож нічого не пропаде.",
   q2: "Чи можуть мене заспамити?", a2: "Навряд. За замовчуванням тицяти можуть лише друзі, а тички від однієї людини частіші за інтервал лишаються звичайними повідомленнями. Тичок надсилає тільки плагін (з підписом), тож ніхто не підробить його повідомленням. Окремих людей можна блокувати.",
   q3: "Чи працює в каналах сервера?", a3: "Ні. Тички працюють лише в особистих повідомленнях один на один, тож ніхто не тицьне весь канал чи групу.",
   q4: "Чи дозволено це правилами Discord?", a4: "Модифікації клієнта, зокрема Vencord, порушують умови використання Discord. Плагін надсилає звичайні повідомлення лише тоді, коли ти натискаєш, але ти користуєшся ним на власний ризик.",
@@ -920,10 +875,6 @@ ja: {
   w_gifs: "お気に入り GIF",
   th_label: "ウィンドウのスタイル：",
   th_min: "ミニマル",
-  card_sub: "Poke のつんつん、TeamSpeak みたいに",
-  card_cta: "Poke を入れるとつんつんが聞こえます",
-  card_t: "プラグインがない人にはカード",
-  card_d: "ただのテキストではなく、Poke のポップアップのような画像（アバター、メッセージ、ダウンロードリンク）が届きます。つんつんを送れるのはプラグインだけ：見えない署名付きなので、打ち直したりチャットからコピーしたりしたものはポップアップになりません。",
   w_text_label: "内容", hint_click: "左のフレンド一覧の誰かをクリック（左でも右でも）して、つんつんしよう。", toast_sent: "{name} につんつんしました！", seen_as: "{name} にはこう見えます：",
   pop_title: "{name} がつんつんしています！", pop_text: "ボイチャ来て、ゲームしよ！", pop_open: "チャットを開く", pop_back: "つんつんし返す", pop_ok: "OK",
   voices_title: "ひとつのセリフ、3つの声", voices_lead: "どのスタイルも同じセリフを、ボイスチェンジャーのように別の声で話します。声の言語は別に設定できます。", phrase_pre: "全員のセリフ",
@@ -949,7 +900,7 @@ ja: {
   install_title: "インストール", install_need: "ソースからビルドしたVencord（git、Node.js、pnpm）が必要です。すでにあれば手順2から。", code_label: "ソースからVencord", copy: "コピー", copied: "コピーしました",
   i1: "表示されたコマンドでVencordをビルドしてインストール。", i2: "pokes フォルダを Vencord/src/userplugins/ にコピー。", i3: "プラグインのフォルダで BUILD-AND-RESTART.cmd を実行。Vencordをビルドし、Discordを再起動します。", i4: "Discordで：設定 → Vencord → プラグイン → Poke をオン。",
   faq_title: "よくある質問",
-  q1: "相手にもプラグインが必要？", a1: "ポップアップと音には必要です。なくても、つんつんカードとダウンロードリンク付きの普通のメッセージが届くので、何も失われません。",
+  q1: "相手にもプラグインが必要？", a1: "ポップアップと音には必要です。なくても、つんつんのテキストとダウンロードリンク付きの普通のメッセージが届くので、何も失われません。",
   q2: "スパムされない？", a2: "まずありません。初期設定ではフレンドだけがつんつんでき、同じ人からの間隔より早いつんつんは普通のメッセージのままです。つんつんはプラグインだけが送れる（署名付き）ので、チャットで偽造できません。特定の人をブロックすることもできます。",
   q3: "サーバーのチャンネルで使える？", a3: "いいえ。つんつんは1対1のDMだけで動くので、チャンネルやグループ全体をつんつんすることはできません。",
   q4: "Discordの規約的に大丈夫？", a4: "Vencordを含むクライアント改造はDiscordの利用規約に反します。プラグインはクリックしたときに普通のメッセージを送るだけですが、使用は自己責任です。",
@@ -1079,7 +1030,6 @@ function apply() {
   renderWho();
   renderMembers();
   renderThemes();
-  $("cardTitle").textContent = t("pop_title").replace("{name}", "jpdidi");
   if ($("pop").hidden) hintCap();
   if (!$("ctx").hidden) otworzMenu({ dataset: { u: target } });
 }

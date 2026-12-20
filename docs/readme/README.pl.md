@@ -25,7 +25,7 @@
 - **Zaczepki jak na TeamSpeaku** – PPM na osobie → Zaczep… albo Szybka zaczepka, albo komenda `/poke`. Druga osoba dostaje okienko z twoim tekstem, głos i trzęsienie okna.
 - **Tekst, obrazki i GIF-y** – formatowanie Discorda z podglądem; obrazek wklejasz Ctrl+V, przeciągasz plik albo wklejasz link do GIF-a z Tenora/Giphy. Pliki idą jako zwykłe załączniki Discorda.
 - **Bez IP loggerów** – okienko ładuje obrazki i GIF-y wyłącznie z serwerów Discorda. Nic z innego adresu nie wczytuje się samo.
-- **Zaproszenie dla reszty** – kto nie ma wtyczki, zobaczy link „Pobierz Poke” z banerem w swoim języku. Chcesz swoje imię w tytule banera? Wdróż opcjonalny Cloudflare Worker z [`worker/`](../../worker/worker.js).
+- **Zaproszenie dla reszty** – kto nie ma wtyczki, zobaczy zaczepkę jako zwykły tekst z linkiem „Pobierz Poke” (bez podglądu i bez wysyłania obrazków).
 - **Jeden tekst, trzy głosy** – Kobieta, Kobieta 2 i Mężczyzna, do tego sam dzwonek albo losowy głos.
 - **Własne dźwięki** – podmienisz każdy głos i dzwonek na swój plik (mp3, ogg, wav, m4a, opus, do 3 MB) prosto w ustawieniach wtyczki. Plik zostaje tylko u ciebie.
 - **7 języków, każdy osobno** – polski, angielski, niemiecki, hiszpański, francuski, ukraiński i japoński, osobno dla menu, okienka, głosu i wysyłanych zaczepek.

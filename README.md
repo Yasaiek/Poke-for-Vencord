@@ -25,7 +25,7 @@
 - **Pokes like on TeamSpeak** – Right-click a person → Poke… or Quick poke, or type `/poke`. They get a popup with your text, a voice and a shaking window.
 - **Text, images and GIFs** – Discord formatting with a live preview; paste an image with Ctrl+V, drag a file in or paste a Tenor/Giphy link. Files go as normal Discord attachments.
 - **No IP loggers** – The popup only loads images and GIFs from Discord's own servers. Nothing from any other address is ever loaded by itself.
-- **An invite for everyone else** – People without the plugin see a “Get Poke” link with a banner in their language. Want your name in the banner title? Deploy the optional Cloudflare Worker from [`worker/`](worker/worker.js).
+- **An invite for everyone else** – People without the plugin see the poke as plain text with a “Get Poke” link (no preview, nothing to upload).
 - **One line, three voices** – Woman, Woman 2 and Man, plus a chime-only option or a random pick.
 - **Your own sounds** – Swap any voice or the chime for your own file (mp3, ogg, wav, m4a, opus, up to 3 MB) right in the plugin settings. It stays on your computer.
 - **7 languages, each set on its own** – Polish, English, German, Spanish, French, Ukrainian and Japanese, separately for the menus, the popup, the voice and the pokes you send.

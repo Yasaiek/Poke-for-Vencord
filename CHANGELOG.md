@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.8.2
+- **Pokes are plain text now.** No picture card and no link preview banner – nothing gets uploaded, so pokes go out instantly to everyone. The “Download Poke” link is still there.
+
 ## 1.8.1
 - **New voices made with ElevenLabs** in all 7 languages (Woman = Lily, Woman 2 = Matilda, Man = Liam, plus the Japanese anime girl), all at the same, calmer volume – clearer and pronounced properly. Voices: elevenlabs.io.
 
