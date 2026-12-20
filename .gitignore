@@ -7,3 +7,5 @@ __pycache__/
 !plugin/**/*.wav
 # the plugin copy built into Poke-Setup.exe (tools/package_release.py makes it)
 installer/plugin/
+# samples of every ElevenLabs voice (tools/generate_voices_elevenlabs.py --wszystkie)
+plugin/pokes/tools/elevenlabs_all/

@@ -5,7 +5,7 @@
  * więc kto nie ma wtyczki, zobaczy normalną wiadomość. Kto ma, dostanie okienko, głos „Hej, obudź się!”
  * w wybranym stylu i języku, trzęsienie okna i powiadomienie.
  *
- * Głosy: voices/*.ogg (tools/generate_voices.py) są wklejane do wtyczki przy buildzie.
+ * Głosy: voices/*.ogg (tools/generate_voices_elevenlabs.py, ElevenLabs — źródło: elevenlabs.io) są wklejane do wtyczki przy buildzie.
  */
 
 import { ApplicationCommandInputType, ApplicationCommandOptionType, findOption } from "@api/Commands";
@@ -39,7 +39,7 @@ const STARA_NAZWA = "Zaczepki"; // nazwa wtyczki do 1.4.0 — stąd przenosimy z
 const logger = new Logger(NAZWA, "#ff7a45");
 
 // Wersja tej wtyczki — porównywana z plugin/manifest.json w repozytorium na GitHubie (autoaktualizacja).
-export const WERSJA = "1.8.0";
+export const WERSJA = "1.8.1";
 const REPO_DOMYSLNE = "Yasaiek/Poke-for-Vencord";
 const LINK_DOMYSLNY = "https://yasaiek.github.io/Poke-for-Vencord/z/{l}.html";
 const CloudUpload: typeof TCloudUpload = findLazy(m => m.prototype?.trackUploadFinished);

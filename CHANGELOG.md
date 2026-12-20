@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.8.1
+- **New voices made with ElevenLabs** in all 7 languages (Woman = Lily, Woman 2 = Matilda, Man = Liam, plus the Japanese anime girl), all at the same, calmer volume – clearer and pronounced properly. Voices: elevenlabs.io.
+
 ## 1.8.0
 - **Pokes to people with Poke go out instantly.** The picture card is only for people the plugin doesn't know to have Poke; everyone else gets just the text – no waiting for an upload.
 - **👀 delivery confirmation:** when a poke reaches someone with Poke, their plugin adds a 👀 reaction and you get “👀 kuba_99 got your poke”. That's also how the plugin learns who has Poke (plus anyone who poked you). Can be switched off (“Confirm received pokes”).

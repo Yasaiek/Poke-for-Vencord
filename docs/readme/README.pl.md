@@ -70,7 +70,7 @@ Raczej nie. Domyślnie zaczepiać mogą tylko znajomi, a zaczepki od jednej osob
 Nie. Zaczepki działają tylko w prywatnych wiadomościach 1 na 1, więc nikt nie zaczepi całego kanału ani grupy.
 
 **Skąd są głosy?**  
-Wygenerowane przez [Chatterbox Multilingual](https://github.com/resemble-ai/chatterbox) (ukraiński przez [Kokoro](https://github.com/hexgrad/kokoro)) i wbudowane we wtyczkę. Chatterbox oznacza swój dźwięk niesłyszalnym znakiem wodnym, że zrobiło go AI.
+Nagrane syntezą mowy [ElevenLabs](https://elevenlabs.io) – ta sama kwestia w każdym języku, wbudowane we wtyczkę, więc nic nie pobiera się w trakcie. Głosy: elevenlabs.io.
 
 **Czy to dozwolone?**  
 Modyfikacje klienta, w tym Vencord, są niezgodne z warunkami korzystania z Discorda. Wtyczka wysyła zwykłe wiadomości tylko wtedy, gdy klikniesz, ale używasz jej na własną odpowiedzialność.
@@ -82,7 +82,7 @@ Modyfikacje klienta, w tym Vencord, są niezgodne z warunkami korzystania z Disc
 
 Wtyczka leży w [`plugin/pokes`](../../plugin/pokes); [`plugin/manifest.json`](../../plugin/manifest.json) czyta autoaktualizacja i instalator.
 
-- **Głosy** – `tools/generate_voices.py` (Python 3.11, karta NVIDIA, `chatterbox-tts`) robi klipy z wzorów w `tools/references`; `tools/generate_voices_kokoro.py` robi ukraiński przez Kokoro.
+- **Głosy** – `tools/generate_voices_elevenlabs.py` (zwykły Python i klucz API ElevenLabs z uprawnieniami Text to Speech + Voices) robi wszystkie klipy, zostawia kopię starych w `tools/old_voices` i przepisuje `voices.ts`. Starsze lokalne generatory (`generate_voices.py` z Chatterboxem, `generate_voices_kokoro.py`) dalej są.
 - **Wydanie** – podbij `WERSJA` w `index.tsx`, odpal `py tools/package_release.py` i zrób commit. Każdy z włączonymi aktualizacjami dostanie nową wersję przy następnym starcie Discorda.
 
 <h2 id="support">☕ Wesprzyj autora</h2>

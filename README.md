@@ -70,7 +70,7 @@ Hardly. By default only friends can poke you, and pokes from one person that com
 No. Pokes only work in one-on-one direct messages, so nobody can poke a whole channel or group.
 
 **Where do the voices come from?**  
-They're generated with [Chatterbox Multilingual](https://github.com/resemble-ai/chatterbox) (Ukrainian with [Kokoro](https://github.com/hexgrad/kokoro)) and built into the plugin. Chatterbox marks its audio with an inaudible watermark that says it was made by AI.
+They're made with [ElevenLabs](https://elevenlabs.io) text-to-speech – the same line in every language, built into the plugin, so nothing is downloaded while it runs. Voices: elevenlabs.io.
 
 **Is it allowed?**  
 Client mods, Vencord included, are against Discord's Terms of Service. The plugin only sends normal messages when you click, but you use it at your own risk.
@@ -82,7 +82,7 @@ Client mods, Vencord included, are against Discord's Terms of Service. The plugi
 
 The plugin lives in [`plugin/pokes`](plugin/pokes); [`plugin/manifest.json`](plugin/manifest.json) is what the auto-updater and the installer read.
 
-- **Voices** – `tools/generate_voices.py` (Python 3.11, NVIDIA GPU, `chatterbox-tts`) makes the clips from the reference voices in `tools/references`; `tools/generate_voices_kokoro.py` does Ukrainian with Kokoro.
+- **Voices** – `tools/generate_voices_elevenlabs.py` (plain Python, an ElevenLabs API key with Text to Speech + Voices) makes all clips, keeps a backup of the old ones in `tools/old_voices` and rewrites `voices.ts`. The older local generators (`generate_voices.py` with Chatterbox, `generate_voices_kokoro.py`) are still there.
 - **Invite banners** – `docs/img/banner-<lang>.png` and the pages `docs/z/<lang>.html` (built by `py tools/invite_pages.py`). The Worker in `worker/` is optional: `npx wrangler deploy` in that folder, then set the plugin's “Link address” to `https://<your-worker>.workers.dev/?l={l}&n={n}`.
 - **Release** – Raise `WERSJA` in `index.tsx`, run `py tools/package_release.py`, then commit. Everyone with auto-updates on gets the new version on their next Discord start.
 
