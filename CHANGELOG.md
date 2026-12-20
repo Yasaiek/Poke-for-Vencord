@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8.0
+- **Pokes to people with Poke go out instantly.** The picture card is only for people the plugin doesn't know to have Poke; everyone else gets just the text – no waiting for an upload.
+- **👀 delivery confirmation:** when a poke reaches someone with Poke, their plugin adds a 👀 reaction and you get “👀 kuba_99 got your poke”. That's also how the plugin learns who has Poke (plus anyone who poked you). Can be switched off (“Confirm received pokes”).
+- The Poke… window closes right away and the poke is sent in the background.
+- The card is a JPG now – several times smaller than the PNG, so it uploads faster.
+
 ## 1.7.3
 - Fixed: opening Favorites (or a category) in the GIF browser could freeze Discord – every GIF played at once. Now only the GIFs you can see play, and the list loads 24 at a time as you scroll.
 

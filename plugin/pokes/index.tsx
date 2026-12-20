@@ -39,7 +39,7 @@ const STARA_NAZWA = "Zaczepki"; // nazwa wtyczki do 1.4.0 — stąd przenosimy z
 const logger = new Logger(NAZWA, "#ff7a45");
 
 // Wersja tej wtyczki — porównywana z plugin/manifest.json w repozytorium na GitHubie (autoaktualizacja).
-export const WERSJA = "1.7.3";
+export const WERSJA = "1.8.0";
 const REPO_DOMYSLNE = "Yasaiek/Poke-for-Vencord";
 const LINK_DOMYSLNY = "https://yasaiek.github.io/Poke-for-Vencord/z/{l}.html";
 const CloudUpload: typeof TCloudUpload = findLazy(m => m.prototype?.trackUploadFinished);
@@ -111,6 +111,7 @@ const settings = definePluginSettings({
     podgladMotywu: { type: OptionType.COMPONENT, component: () => <PodgladMotywu /> },
     trzesienie: opisane({ disabled: () => !settings.store.odbieranie, type: OptionType.BOOLEAN, default: true }, "s_trzesienie", "d_trzesienie"),
     powiadomienie: opisane({ disabled: () => !settings.store.odbieranie, type: OptionType.BOOLEAN, default: true }, "s_powiadomienie", "d_powiadomienie"),
+    potwierdzaj: opisane({ disabled: () => !settings.store.odbieranie, type: OptionType.BOOLEAN, default: true }, "s_potwierdzaj", "d_potwierdzaj"),
     dnd: Object.assign(wybor("s_dnd", "d_dnd", () => [
         { label: T("o_dndNormalnie"), value: "normalnie" },
         { label: T("o_dndCicho"), value: "cicho", default: true },
@@ -236,13 +237,13 @@ async function podpisOk(content: string, autor: string, odbiorca: string, kiedy:
 // które Discord sam pobrał i podaje przez swój proxy (images-ext-*.discordapp.net). Obcy adres nigdy nie
 // jest ładowany automatycznie, więc nikt nie zobaczy twojego IP przez obrazek czy GIF w zaczepce.
 const MEDIA_DISCORDA = /^https:\/\/(cdn\.discordapp\.com|media\.discordapp\.net|images-ext-\d+\.discordapp\.net)\//;
-const PLIK_KARTY = "poke-card.png";
+const PLIK_KARTY = "poke-card.jpg";
 interface Medium { typ: "img" | "video"; url: string; }
 
 function mediaZaczepki(m: any): Medium[] {
     const out: Medium[] = [];
     for (const a of m?.attachments ?? []) {
-        if (a.filename === PLIK_KARTY) continue; // karta jest dla osób bez wtyczki
+        if (/^poke-card\.(png|jpg)$/.test(a.filename ?? "")) continue; // karta jest dla osób bez wtyczki
         const url = a.proxy_url ?? a.proxyURL ?? a.url;
         const ct = String(a.content_type ?? a.contentType ?? "");
         if (!url || !MEDIA_DISCORDA.test(url)) continue;
@@ -331,9 +332,7 @@ async function kartaZaczepki(tekst: string): Promise<File | null> {
         c.width = W; c.height = H;
         const g = c.getContext("2d")!;
         const font = "'gg sans', 'Segoe UI', 'Noto Sans', sans-serif";
-        prostokat(g, 0, 0, W, H, 40);
-        g.clip();
-        g.fillStyle = "#15161b";
+        g.fillStyle = "#15161b"; // JPG nie ma przezroczystości: tło na całość, rogi zaokrągla Discord
         g.fillRect(0, 0, W, H);
         const blask = g.createRadialGradient(200, 150, 0, 200, 150, 620);
         blask.addColorStop(0, kolor + "66");
@@ -394,10 +393,10 @@ async function kartaZaczepki(tekst: string): Promise<File | null> {
         g.fillText("Poke for Vencord ↗", W - 96, 538);
         return c;
     };
-    const naPlik = (c: HTMLCanvasElement) => new Promise<Blob | null>(ok => { try { c.toBlob(ok, "image/png"); } catch { ok(null); } });
+    const naPlik = (c: HTMLCanvasElement) => new Promise<Blob | null>(ok => { try { c.toBlob(ok, "image/jpeg", 0.86); } catch { ok(null); } });
     try {
         const blob = await naPlik(rysuj(true)) ?? await naPlik(rysuj(false));
-        return blob ? new File([blob], PLIK_KARTY, { type: "image/png" }) : null;
+        return blob ? new File([blob], PLIK_KARTY, { type: "image/jpeg" }) : null;
     } catch (e) {
         logger.warn("Nie udało się narysować karty", e);
         return null;
@@ -662,6 +661,36 @@ async function sprawdzAktualizacje(reczne = false): Promise<string> {
     }
 }
 
+// ================================================================= kto ma Poke (żeby nie wysyłać mu karty-obrazka)
+// Wiemy to, gdy ktoś przysłał nam podpisaną zaczepkę albo potwierdził naszą reakcją 👀. Zapisane lokalnie.
+const REAKCJA = "👀";
+const KLUCZ_MA_POKE = "Poke_maPoke";
+const maPoke = new Map<string, number>();
+const mojeZaczepki = new Map<string, string>(); // id wiadomości → komu ją wysłałem (do potwierdzeń)
+
+function oznaczPoke(id: string) {
+    const bylo = maPoke.has(id);
+    maPoke.set(id, Date.now());
+    if (!bylo) DataStore.set(KLUCZ_MA_POKE, Object.fromEntries(maPoke)).catch(() => { });
+}
+
+/** Moja wysłana zaczepka (MESSAGE_CREATE): zapamiętujemy, żeby rozpoznać 👀 od odbiorcy. */
+function zapamietajMoja(message: any) {
+    if (message?.author?.id !== UserStore.getCurrentUser()?.id || !odczytajWiadomosc(message.content)) return;
+    const kanal: any = ChannelStore.getChannel(message.channel_id);
+    const do_ = kanal?.type === 1 ? (kanal.getRecipientId?.() ?? kanal.recipients?.[0]) : null;
+    if (!do_) return;
+    mojeZaczepki.set(message.id, do_);
+    if (mojeZaczepki.size > 200) mojeZaczepki.delete(mojeZaczepki.keys().next().value!);
+}
+
+function potwierdzenie({ messageId, userId, emoji }: { messageId: string; userId: string; emoji?: { name?: string; }; }) {
+    if (emoji?.name !== REAKCJA || mojeZaczepki.get(messageId) !== userId) return;
+    mojeZaczepki.delete(messageId);
+    oznaczPoke(userId);
+    showToast({ text: T("w_odebral", { name: nazwaUzytkownika(userId) }), variant: "success" });
+}
+
 // ================================================================= odbieranie
 const ostatnioOdebrane = new Map<string, number>();
 const ostatnioWyslane = new Map<string, number>();
@@ -688,6 +717,7 @@ async function odbierz(message: any) {
         logger.info("Wiadomość wygląda jak zaczepka, ale nie ma ważnego podpisu — pomijam", autor.id);
         return;
     }
+    oznaczPoke(autor.id); // podpisana zaczepka = ta osoba ma Poke
 
     // tylko prywatne DM-ki 1 na 1 — żadnych zaczepek przez kanały serwera ani grupy
     const kanal: any = ChannelStore.getChannel(message.channel_id);
@@ -704,6 +734,12 @@ async function odbierz(message: any) {
     const j = jezykPowiadomien();
     const nazwa = autor.global_name || autor.globalName || autor.username;
     const tytul = tl(j, "n_tytul", { name: nazwa });
+
+    // 👀 pod zaczepką: nadawca wie, że dotarła (i że mam Poke)
+    if (s.potwierdzaj) {
+        RestAPI.put({ url: `/channels/${message.channel_id}/messages/${message.id}/reactions/${encodeURIComponent(REAKCJA)}/@me` })
+            .catch(e => logger.warn("Nie udało się potwierdzić zaczepki", e));
+    }
 
     if (s.dzwiek && !(dnd && s.dnd === "cicho")) zagraj(zaczepka.tekst);
     if (s.trzesienie) trzes();
@@ -950,7 +986,10 @@ async function zaczep(userId: string, tekst: string, pliki: File[] = [], opcje: 
         const zapr = kanalVoice ? await zaproszenieNa(userId, kanalVoice) : null;
         const kanal = await idDm(userId);
         const gotowy = await czekajNaKanal(kanal);
-        const karta = gotowy && settings.store.karta ? await kartaZaczepki(tekst) : null;
+        // karta-obrazek tylko dla kogoś, o kim nie wiemy, że ma Poke — inni dostają sam tekst, od razu
+        const zKarta = gotowy && settings.store.karta && !maPoke.has(userId);
+        if (zKarta || pliki.length) showToast({ text: T("w_wysylam", { name: nazwaUzytkownika(userId) }) });
+        const karta = zKarta ? await kartaZaczepki(tekst) : null;
         const content = await zbudujWiadomosc(tekst, userId, { kanal: zapr?.kanal, kod: zapr?.kod, gify: opcje.gify, karta: !!karta });
         const wszystkie = karta ? [karta, ...pliki] : pliki;
         if (gotowy) {
@@ -1149,12 +1188,12 @@ function OknoWysylania({ modalProps, userId }: { modalProps: RenderModalProps; u
     const [zapros, setZapros] = useState<boolean>(settings.store.zapraszajNaKanal);
 
     const zostalo = pozostalo(userId);
-    const wyslij = async () => {
+    // okienko zamyka się od razu, zaczepka leci w tle (wynik pokazuje komunikat)
+    const wyslij = () => {
         if (zostalo > 0 || wysylanie) return;
         setWysylanie(true);
-        const ok = await zaczep(userId, tekst, pliki.map(p => p.plik), { kanal: zapros && kanalVoice ? kanalVoice.id : null, gify: gify.map(g => g.url) });
-        setWysylanie(false);
-        if (ok) modalProps.onClose();
+        modalProps.onClose();
+        void zaczep(userId, tekst, pliki.map(p => p.plik), { kanal: zapros && kanalVoice ? kanalVoice.id : null, gify: gify.map(g => g.url) });
     };
     const u: any = UserStore.getUser(userId);
     const { motyw: m } = settings.use(["motyw"]);
@@ -1304,7 +1343,11 @@ export default definePlugin({
     flux: {
         MESSAGE_CREATE({ message, optimistic }: { message: any; optimistic: boolean; }) {
             if (optimistic) return;
+            zapamietajMoja(message);
             odbierz(message).catch(e => logger.error("Błąd przy odbieraniu zaczepki", e));
+        },
+        MESSAGE_REACTION_ADD(e: any) {
+            potwierdzenie(e);
         },
         MESSAGE_UPDATE({ message }: { message: any; }) {
             if (message?.id) sluchaczeAktualizacji.get(message.id)?.(message);
@@ -1313,6 +1356,7 @@ export default definePlugin({
 
     start() {
         przeniesStareUstawienia();
+        DataStore.get<Record<string, number>>(KLUCZ_MA_POKE).then(z => { for (const [id, t] of Object.entries(z ?? {})) maPoke.set(id, t); }).catch(() => { });
         if (settings.store.autoAktualizacje) {
             czasAktualizacji = setTimeout(() => sprawdzAktualizacje(false), 20_000);
         }
