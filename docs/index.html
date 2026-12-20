@@ -1225,12 +1225,13 @@ if (swieta) {
 }
 
 if (swieta && !calm) {
-  // Zaprzęg leci za kursorem jak łańcuch: prowadzący renifer goni myszkę, każdy następny trzyma się poprzedniego,
-  // a sanie są na końcu — dzięki temu cały zaprzęg wygina się i obraca na zakrętach. Bez myszki (telefon) przelatuje sam.
+  // Zaprzęg to jeden obrazek: leci za kursorem (nos prowadzącego renifera dociera do myszki i staje),
+  // przechyla się w stronę lotu, a przy zmianie kierunku lewo/prawo od razu odwraca się lustrzanie — bez krążenia.
+  // Bez myszki (telefon) co jakiś czas przelatuje sam.
   const cv = $("santa"), cx = cv.getContext("2d");
   let W = 0, H = 0, s = .75, on = !document.hidden, last = 0, zegar = 0, biegnie = false, zloto = "255,224,138", ciemno = true;
-  let mysz = null, przelot = null, zaprzeg = null, iskry = [], ped = 0, faza = 0, blask = null;
-  const ODSTEPY = [0, 30, 30, 30, 46];       // prowadzący renifer, 3 kolejne, sanie — odległość od poprzednika
+  let mysz = null, przelot = null, sn = null, iskry = [], faza = 0, blask = null;
+  const NOS = 156;                                      // od środka sań do nosa prowadzącego renifera
   const los = (a, b) => a + Math.random() * (b - a);
   const bez = (a, b, c, d, u) => { const v = 1 - u; return v * v * v * a + 3 * v * v * u * b + 3 * v * u * u * c + u * u * u * d; };
   // gotowa kropelka światła: drawImage kosztuje dużo mniej niż gradient albo cień liczony w każdej klatce
@@ -1248,27 +1249,29 @@ if (swieta && !calm) {
   };
   const rozmiar = () => { const r = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * r; cv.height = H * r; cx.setTransform(r, 0, 0, r, 0, 0); s = W < 700 ? .55 : .75; };
 
-  const nowyZaprzeg = (x, y, kat) => { let d = 0; return ODSTEPY.map(o => { d += o * s; return { x: x - Math.cos(kat) * d, y: y - Math.sin(kat) * d, kat, lustro: Math.cos(kat) < 0 }; }); };
-  const kierunek = z => { const c = Math.cos(z.kat); if (c < -.2) z.lustro = true; else if (c > .2) z.lustro = false; }; // z zapasem, żeby nie migało przy locie w pionie
-  // punkt z układu sań/renifera (przód = +x) na ekran
-  const pkt = (z, lx, ly) => { const c = Math.cos(z.kat), n = Math.sin(z.kat), y = z.lustro ? -ly : ly; return [z.x + (lx * c - y * n) * s, z.y + (lx * n + y * c) * s]; };
-
-  const krok = (tx, ty, dt, odRazu) => {
-    const g = zaprzeg[0], px = g.x, py = g.y, k = odRazu ? 1 : 1 - Math.exp(-dt * 7);
-    g.x += (tx - g.x) * k; g.y += (ty - g.y) * k;
-    ped += (Math.hypot(g.x - px, g.y - py) / Math.max(dt, .001) - ped) * Math.min(1, dt * 10);
-    for (let i = 1; i < zaprzeg.length; i++) {
-      const a = zaprzeg[i - 1], b = zaprzeg[i], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, o = ODSTEPY[i] * s;
-      b.x = a.x + dx / d * o; b.y = a.y + dy / d * o; b.kat = Math.atan2(-dy, -dx); kierunek(b);
-    }
-    g.kat = Math.atan2(g.y - zaprzeg[1].y, g.x - zaprzeg[1].x); kierunek(g);
+  // sn: x, y = nos prowadzącego renifera; lustro = leci w lewo; przechyl = kąt w górę/w dół (-90°…90°)
+  const nowe = (x, y, wLewo) => ({ x, y, vx: 0, vy: 0, v: 0, lustro: wLewo, przechyl: 0 });
+  const ruch = (nx, ny, dt) => {
+    const vx = (nx - sn.x) / Math.max(dt, .001), vy = (ny - sn.y) / Math.max(dt, .001);
+    sn.x = nx; sn.y = ny;
+    const k = Math.min(1, dt * 14);
+    sn.vx += (vx - sn.vx) * k; sn.vy += (vy - sn.vy) * k; sn.v = Math.hypot(sn.vx, sn.vy);
+    if (Math.abs(sn.vx) > 25) sn.lustro = sn.vx < 0;                       // lewo/prawo: od razu lustro
+    if (sn.v > 30) {
+      const cel = Math.atan2(sn.vy, sn.lustro ? -sn.vx : sn.vx);           // przechył w stronę lotu
+      sn.przechyl += (cel - sn.przechyl) * Math.min(1, dt * 12);
+    } else sn.przechyl *= 1 - Math.min(1, dt * 4);                         // na postoju wraca do poziomu
+  };
+  const pkt = (lx, ly) => {   // punkt z obrazka (przód = +x, 0 = nos) na ekran
+    const c = Math.cos(sn.przechyl), n = Math.sin(sn.przechyl), x = lx * s, y = ly * s;
+    return [sn.x + (sn.lustro ? -1 : 1) * (x * c - y * n), sn.y + x * n + y * c];
   };
 
-  const renifer = (z, p, amp, nos) => {
-    cx.save(); cx.translate(z.x, z.y); cx.rotate(z.kat); if (z.lustro) cx.scale(1, -1); cx.scale(s, s);
+  const renifer = (bx, p, amp, nos) => {
+    cx.save(); cx.translate(bx, 0);
     // galop: nogi i podskok rosną z prędkością, na postoju renifer stoi
-    const sn = Math.sin(p), n = sn * 8 * amp, n2 = Math.sin(p + .9) * 8 * amp;
-    cx.translate(0, -Math.abs(sn) * 2.2 * amp); cx.rotate(Math.cos(p) * .07 * amp);
+    const sw = Math.sin(p), n = sw * 8 * amp, n2 = Math.sin(p + .9) * 8 * amp;
+    cx.translate(0, -Math.abs(sw) * 2.2 * amp); cx.rotate(Math.cos(p) * .07 * amp);
     cx.strokeStyle = "#6e4425"; cx.lineWidth = 2.1; cx.lineCap = "round";
     cx.beginPath();
     cx.moveTo(6, 2); cx.lineTo(7 + n, 11 - Math.abs(n) * .25); cx.moveTo(3, 2); cx.lineTo(4 + n2, 11 - Math.abs(n2) * .25);
@@ -1286,59 +1289,48 @@ if (swieta && !calm) {
     cx.restore();
   };
 
-  const sanki = (z, p, amp) => {
-    cx.save(); cx.translate(z.x, z.y); cx.rotate(z.kat); if (z.lustro) cx.scale(1, -1); cx.scale(s, s);
-    cx.translate(0, Math.sin(p * .5) * 1.2 * amp);
-    cx.strokeStyle = "#e9b949"; cx.lineWidth = 2.4; cx.lineCap = "round";
+  const rysuj = amp => {
+    cx.save(); cx.translate(sn.x, sn.y); if (sn.lustro) cx.scale(-1, 1); cx.rotate(sn.przechyl); cx.scale(s, s); cx.translate(-NOS, 0);
+    cx.strokeStyle = "rgba(233,185,73,.85)"; cx.lineWidth = 1;                                   // lejce i uprząż
+    cx.beginPath(); cx.moveTo(-6, -12); cx.quadraticCurveTo(60, 2, 146, -6); cx.moveTo(18, -1); cx.lineTo(140, -2); cx.stroke();
+    cx.strokeStyle = "#e9b949"; cx.lineWidth = 2.4; cx.lineCap = "round";                         // płozy
     cx.beginPath(); cx.moveTo(-38, 15); cx.lineTo(12, 15); cx.quadraticCurveTo(24, 15, 21, 5);
     cx.moveTo(-26, 9); cx.lineTo(-26, 15); cx.moveTo(2, 9); cx.lineTo(2, 15); cx.stroke();
-    cx.fillStyle = "#7a4a24"; cx.beginPath(); cx.arc(-30, -12, 9, 0, 6.283); cx.fill();
-    cx.fillStyle = "#c81e1e"; cx.beginPath(); cx.arc(-12, -10, 8.5, 0, 6.283); cx.fill();
+    cx.fillStyle = "#7a4a24"; cx.beginPath(); cx.arc(-30, -12, 9, 0, 6.283); cx.fill();           // worek
+    cx.fillStyle = "#c81e1e"; cx.beginPath(); cx.arc(-12, -10, 8.5, 0, 6.283); cx.fill();         // Mikołaj
     cx.fillStyle = "#f6cfa8"; cx.beginPath(); cx.arc(-9, -20, 4.2, 0, 6.283); cx.fill();
     cx.fillStyle = "#fff"; cx.beginPath(); cx.ellipse(-6, -16, 4.2, 3.6, 0, 0, 6.283); cx.fill();
     cx.fillStyle = "#c81e1e"; cx.beginPath(); cx.moveTo(-14, -22); cx.lineTo(-4, -23); cx.lineTo(-16, -31); cx.fill();
     cx.fillStyle = "#fff"; cx.beginPath(); cx.arc(-16.5, -31, 2.2, 0, 6.283); cx.fill(); cx.fillRect(-14.5, -24, 11, 2.6);
-    cx.fillStyle = "#d62828"; cx.beginPath();
+    cx.fillStyle = "#d62828"; cx.beginPath();                                                     // sanie
     cx.moveTo(-40, -8); cx.lineTo(-32, 10); cx.lineTo(9, 10); cx.quadraticCurveTo(19, 8, 18, -1); cx.lineTo(-13, -1); cx.lineTo(-20, -8); cx.closePath(); cx.fill();
     cx.strokeStyle = "#f2c14e"; cx.lineWidth = 1.6; cx.beginPath(); cx.moveTo(-40, -8); cx.lineTo(-20, -8); cx.lineTo(-13, -1); cx.lineTo(18, -1); cx.stroke();
+    renifer(40, faza + 3.3, amp, false); renifer(72, faza + 2.2, amp, false); renifer(104, faza + 1.1, amp, false); renifer(136, faza, amp, true);
     cx.restore();
-  };
-
-  const rysuj = amp => {
-    const [s0, s1, s2, s3, sn] = zaprzeg;
-    // lejce od rąk Mikołaja i uprząż między reniferami
-    cx.strokeStyle = "rgba(233,185,73,.9)"; cx.lineWidth = Math.max(.8, s); cx.beginPath();
-    const [rx, ry] = pkt(sn, -6, -12), [ux, uy] = pkt(sn, 18, -1);
-    cx.moveTo(rx, ry); cx.lineTo(...pkt(s3, 0, -3)); cx.moveTo(ux, uy); cx.lineTo(...pkt(s3, -9, 0));
-    for (const [a, b] of [[s3, s2], [s2, s1], [s1, s0]]) { cx.moveTo(...pkt(a, 8, -3)); cx.lineTo(...pkt(b, -9, -2)); }
-    cx.stroke();
-    sanki(sn, faza, amp);
-    renifer(s3, faza + 3.3, amp, false); renifer(s2, faza + 2.2, amp, false); renifer(s1, faza + 1.1, amp, false); renifer(s0, faza, amp, true);
   };
 
   const klatka = t => {
     if (!on) { biegnie = false; return; }
     const dt = Math.min(.05, (t - last) / 1000 || 0); last = t;
     cx.clearRect(0, 0, W, H);
-    let spoczynek = false;
+    let stoi = false;
     if (mysz) {
-      if (!zaprzeg) { const zLewej = mysz.x > W / 2; zaprzeg = nowyZaprzeg(zLewej ? -40 : W + 40, mysz.y, zLewej ? 0 : Math.PI); }
-      const g = zaprzeg[0], o = 20 * s;  // nos prowadzącego dotyka kursora
-      krok(mysz.x - Math.cos(g.kat) * o, mysz.y - Math.sin(g.kat) * o, dt, false);
-      spoczynek = ped < 3 && Math.hypot(mysz.x - Math.cos(g.kat) * o - g.x, mysz.y - Math.sin(g.kat) * o - g.y) < .6;
+      if (!sn) { const zLewej = mysz.x > W / 2; sn = nowe(zLewej ? -20 : W + 20, mysz.y, !zLewej); }
+      const k = 1 - Math.exp(-dt * 6.5);                                    // leci za kursorem z lekkim opóźnieniem
+      let nx = sn.x + (mysz.x - sn.x) * k, ny = sn.y + (mysz.y - sn.y) * k;
+      if (Math.hypot(mysz.x - nx, mysz.y - ny) < .4) { nx = mysz.x; ny = mysz.y; }
+      ruch(nx, ny, dt);
+      stoi = nx === mysz.x && ny === mysz.y && sn.v < 2 && Math.abs(sn.przechyl) < .002;
     } else if (przelot) {
       const u = (t - przelot.t0) / przelot.czas;
-      if (u >= 1) { przelot = null; zaprzeg = null; }
-      else krok(bez(...przelot.x, u), bez(...przelot.y, u) + Math.sin(u * 9 + przelot.faza) * przelot.fala, dt, true);
+      if (u >= 1) { przelot = null; sn = null; }
+      else ruch(bez(...przelot.x, u), bez(...przelot.y, u) + Math.sin(u * 9 + przelot.faza) * przelot.fala, dt);
     }
-    const amp = Math.min(1, ped / 140);
-    faza += dt * (1.5 + Math.min(ped, 1400) * .022);
-    if (zaprzeg) {
-      const sn = zaprzeg[4];
-      if (ped > 25) for (let k = Math.round(Math.min(160, 20 + ped * .16) * dt + Math.random() * .6); k-- > 0;) {
-        const [x, y] = pkt(sn, -38 + los(-4, 4), los(-4, 10));
-        iskry.push({ x, y, vx: los(-10, 10), vy: los(-4, 16), z: 0, zyc: los(.9, 2.2), r: los(.5, 2), f: Math.random() * 6.28, gw: Math.random() < .07 });
-      }
+    const amp = sn ? Math.min(1, sn.v / 140) : 0;
+    faza += dt * (1.5 + Math.min(sn ? sn.v : 0, 1400) * .022);
+    if (sn && sn.v > 25) for (let k = Math.round(Math.min(160, 20 + sn.v * .16) * dt + Math.random() * .6); k-- > 0;) {
+      const [x, y] = pkt(-NOS - 38 + los(-4, 4), los(-4, 10));
+      iskry.push({ x, y, vx: los(-10, 10), vy: los(-4, 16), z: 0, zyc: los(.9, 2.2), r: los(.5, 2), f: Math.random() * 6.28, gw: Math.random() < .07 });
     }
     if (iskry.length > 420) iskry.splice(0, iskry.length - 420);
     cx.globalCompositeOperation = ciemno ? "lighter" : "source-over";
@@ -1350,9 +1342,9 @@ if (swieta && !calm) {
       if (p.gw) { cx.strokeStyle = `rgb(${zloto})`; cx.lineWidth = .8; const d = p.r * 4; cx.beginPath(); cx.moveTo(p.x - d, p.y); cx.lineTo(p.x + d, p.y); cx.moveTo(p.x, p.y - d); cx.lineTo(p.x, p.y + d); cx.stroke(); }
     }
     cx.globalAlpha = 1; cx.globalCompositeOperation = "source-over";
-    if (zaprzeg) rysuj(amp);
+    if (sn) rysuj(amp);
     // stoi i iskierki zgasły: ostatnia klatka zostaje na ekranie, a pętla śpi do następnego ruchu myszki
-    if ((mysz && !(spoczynek && !iskry.length)) || przelot || iskry.length) requestAnimationFrame(klatka);
+    if ((mysz && !(stoi && !iskry.length)) || przelot || iskry.length) requestAnimationFrame(klatka);
     else { biegnie = false; if (!mysz) zegar = setTimeout(samPrzelot, los(8000, 18000)); }
   };
   const budz = () => { clearTimeout(zegar); if (on && !biegnie) { biegnie = true; last = performance.now(); requestAnimationFrame(klatka); } };
@@ -1361,14 +1353,14 @@ if (swieta && !calm) {
     const wPrawo = Math.random() < .5, m = 260 * s;
     przelot = { t0: performance.now(), czas: los(5200, 7800), x: wPrawo ? [-m, W * .33, W * .66, W + m] : [W + m, W * .66, W * .33, -m],
       y: [H * los(.15, .8), H * los(.05, .9), H * los(.05, .9), H * los(.1, .8)], fala: los(8, 18), faza: Math.random() * 6.28 };
-    zaprzeg = nowyZaprzeg(przelot.x[0], przelot.y[0], wPrawo ? 0 : Math.PI);
+    sn = nowe(przelot.x[0], przelot.y[0], !wPrawo);
     budz();
   };
 
   if (matchMedia("(pointer: fine)").matches) {
     addEventListener("pointermove", e => {
       if (e.pointerType !== "mouse") return;
-      if (!mysz && przelot) { przelot = null; zaprzeg = null; }
+      if (!mysz && przelot) { przelot = null; sn = null; }
       mysz = { x: e.clientX, y: e.clientY }; budz();
     }, { passive: true });
   }
