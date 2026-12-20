@@ -768,3 +768,6 @@
 }
 
 .vc-zaczepki-select option { background: var(--background-secondary, #2b2d31); color: var(--text-default, #dbdee1); }
+
+.vc-poke-gifmedia { position: absolute; inset: 0; }
+.vc-poke-gifmedia img, .vc-poke-gifmedia video { width: 100%; height: 100%; object-fit: cover; display: block; }

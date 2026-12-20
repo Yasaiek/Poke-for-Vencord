@@ -39,7 +39,7 @@ const STARA_NAZWA = "Zaczepki"; // nazwa wtyczki do 1.4.0 — stąd przenosimy z
 const logger = new Logger(NAZWA, "#ff7a45");
 
 // Wersja tej wtyczki — porównywana z plugin/manifest.json w repozytorium na GitHubie (autoaktualizacja).
-export const WERSJA = "1.7.2";
+export const WERSJA = "1.7.3";
 const REPO_DOMYSLNE = "Yasaiek/Poke-for-Vencord";
 const LINK_DOMYSLNY = "https://yasaiek.github.io/Poke-for-Vencord/z/{l}.html";
 const CloudUpload: typeof TCloudUpload = findLazy(m => m.prototype?.trackUploadFinished);
@@ -1002,6 +1002,29 @@ async function gifyZApi(sciezka: string, q: Record<string, string> = {}): Promis
     return body;
 }
 
+/** Podgląd GIF-a, który gra tylko wtedy, gdy jest widać — poza widokiem wideo jest usuwane (inaczej dziesiątki
+ *  naraz odtwarzanych GIF-ów zatykają Discorda, tak jak robi to też jego własny wybór GIF-ów). */
+function PodgladGifa({ src }: { src?: string; }) {
+    const ref = useRef<HTMLDivElement>(null);
+    const [widac, setWidac] = useState(false);
+    useEffect(() => {
+        const el = ref.current;
+        if (!el) return;
+        const io = new IntersectionObserver(([w]) => setWidac(w.isIntersecting), { rootMargin: "40px" });
+        io.observe(el);
+        return () => io.disconnect();
+    }, []);
+    return (
+        <div ref={ref} className="vc-poke-gifmedia">
+            {widac && src && (/\.(mp4|webm)(\?|$)/i.test(src)
+                ? <video src={src} autoPlay loop muted playsInline disablePictureInPicture />
+                : <img src={src} alt="" decoding="async" />)}
+        </div>
+    );
+}
+
+const NA_RAZ = 24; // tyle GIF-ów na start, kolejne doładowują się przy przewijaniu
+
 type Widok = { typ: "start"; } | { typ: "ulubione"; } | { typ: "trendy"; } | { typ: "szukaj"; fraza: string; };
 
 function PrzegladarkaGifow({ wybrane, przelacz }: { wybrane: Gif[]; przelacz: (g: Gif) => void; }) {
@@ -1012,6 +1035,7 @@ function PrzegladarkaGifow({ wybrane, przelacz }: { wybrane: Gif[]; przelacz: (g
     const [pierwszyTrend, setPierwszyTrend] = useState("");
     const [laduje, setLaduje] = useState(false);
     const [ulubione] = useState(ulubioneGify);
+    const [ile, setIle] = useState(NA_RAZ);
 
     useEffect(() => {
         gifyZApi("/gifs/trending").then(b => {
@@ -1030,6 +1054,7 @@ function PrzegladarkaGifow({ wybrane, przelacz }: { wybrane: Gif[]; przelacz: (g
 
     useEffect(() => {
         let wazne = true;
+        setIle(NA_RAZ);
         if (widok.typ === "ulubione") { setLista(ulubione); return; }
         if (widok.typ === "start") return;
         setLaduje(true);
@@ -1043,12 +1068,12 @@ function PrzegladarkaGifow({ wybrane, przelacz }: { wybrane: Gif[]; przelacz: (g
 
     const Kafel = ({ g }: { g: Gif; }) => (
         <button type="button" className={"vc-poke-gif" + (wybrane.some(x => x.url === g.url) ? " on" : "")} onClick={() => przelacz(g)}>
-            {g.wideo ? <video src={g.src} autoPlay loop muted playsInline /> : <img src={g.src} alt="" loading="lazy" />}
+            <PodgladGifa src={g.src} />
         </button>
     );
     const Kategoria = ({ nazwa, src, ikona, onClick }: { nazwa: string; src?: string; ikona?: string; onClick: () => void; }) => (
         <button type="button" className="vc-poke-gif vc-poke-gifcat" onClick={onClick}>
-            {src && (/\.(mp4|webm)(\?|$)/i.test(src) ? <video src={src} autoPlay loop muted playsInline /> : <img src={src} alt="" loading="lazy" />)}
+            <PodgladGifa src={src} />
             <span>{ikona && <b>{ikona}</b>}{nazwa}</span>
         </button>
     );
@@ -1064,14 +1089,17 @@ function PrzegladarkaGifow({ wybrane, przelacz }: { wybrane: Gif[]; przelacz: (g
                     ? <b className="vc-poke-giftitle">{tytul}</b>
                     : <input className="vc-poke-gifsearch" value={fraza} placeholder={T("w_gifSzukaj")} onChange={e => setFraza(e.currentTarget.value)} />}
             </div>
-            <div className="vc-poke-gifs">
+            <div className="vc-poke-gifs" onScroll={e => {
+                const el = e.currentTarget;
+                if (el.scrollTop + el.clientHeight > el.scrollHeight - 160) setIle(x => x + NA_RAZ);
+            }}>
                 {widok.typ === "start" ? (
                     <>
                         <Kategoria nazwa={T("w_gifUlubione")} ikona="★" src={ulubione[0]?.src} onClick={() => setWidok({ typ: "ulubione" })} />
                         <Kategoria nazwa={T("w_gifTrendy")} ikona="📈" src={pierwszyTrend} onClick={() => setWidok({ typ: "trendy" })} />
                         {kategorie.map(k => <Kategoria key={k.nazwa} nazwa={k.nazwa} src={k.src} onClick={() => { setFraza(k.nazwa); setWidok({ typ: "szukaj", fraza: k.nazwa }); }} />)}
                     </>
-                ) : lista.length ? lista.map(g => <Kafel key={g.url} g={g} />)
+                ) : lista.length ? lista.slice(0, ile).map(g => <Kafel key={g.url} g={g} />)
                     : <div className="vc-poke-empty">{laduje ? "…" : widok.typ === "ulubione" ? T("w_brakGifow") : T("w_gifBrak")}</div>}
             </div>
         </div>

@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.7.3
+- Fixed: opening Favorites (or a category) in the GIF browser could freeze Discord – every GIF played at once. Now only the GIFs you can see play, and the list loads 24 at a time as you scroll.
+
 ## 1.7.2
 - The plugin's author in Vencord's plugin list is now Yasaiek.
 
