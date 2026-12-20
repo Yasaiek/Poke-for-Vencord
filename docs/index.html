@@ -1279,21 +1279,37 @@ if (swieta && !calm) {
     cx.restore();
   };
 
+  // na komputerze sanie gonią kursor i krążą wokół niego; bez myszki (telefon) przelatują same co chwilę
+  let mysz = null, lot = null, biegnie = false;
+  const iskierki = (x, y, kat, dt) => {
+    const tx = x - Math.cos(kat) * 34 * s, ty = y - Math.sin(kat) * 34 * s;
+    for (let k = Math.round(130 * dt + Math.random()); k-- > 0;)
+      iskry.push({ x: tx + los(-6, 6) * s, y: ty + los(-5, 7) * s, vx: los(-8, 8), vy: los(-4, 14), z: 0, zyc: los(1, 2.4), r: los(.5, 2.1), f: Math.random() * 6.28, gw: Math.random() < .08 });
+  };
   const klatka = t => {
-    if (!on) return;
+    if (!on) { biegnie = false; return; }
+    biegnie = true;
     const dt = Math.min(.05, (t - last) / 1000 || 0); last = t;
     cx.clearRect(0, 0, W, H);
-    if (sanie) {
+    if (mysz || lot) {
+      sanie = null;
+      if (!lot) { const zLewej = mysz.x > W / 2; lot = { x: zLewej ? -160 : W + 160, y: mysz.y + los(-120, 120), vx: zLewej ? 400 : -400, vy: 0, th: Math.random() * 6.28 }; }
+      if (mysz) {
+        lot.th += dt * 2;
+        const R = 120 * s, dx = mysz.x + Math.cos(lot.th) * R - lot.x, dy = mysz.y + Math.sin(lot.th) * R * .55 - lot.y, d = Math.hypot(dx, dy) || 1;
+        const v = Math.min(1100, 260 + d * 2.6), k = Math.min(1, dt * 3.2);
+        lot.vx += (dx / d * v - lot.vx) * k; lot.vy += (dy / d * v - lot.vy) * k;
+      }
+      lot.x += lot.vx * dt; lot.y += lot.vy * dt;
+      if (!mysz && (lot.x < -320 || lot.x > W + 320 || lot.y < -320 || lot.y > H + 320)) lot = null; // kursor wyszedł — sanie odleciały
+      else { const kat = Math.atan2(lot.vy, lot.vx); iskierki(lot.x, lot.y, kat, dt); rysujSanie(lot.x, lot.y, kat, lot.vx < 0, t); }
+    } else if (sanie) {
       const u = (t - sanie.t0) / sanie.czas;
       if (u >= 1) sanie = null;
       else {
         const [x, y] = gdzie(sanie, u), [x2, y2] = gdzie(sanie, Math.min(1, u + .004));
-        let kat = Math.atan2(y2 - y, x2 - x); const wLewo = x2 < x;
-        // ogon z iskierek leci zza sań
-        const tx = x - Math.cos(kat) * 34 * s, ty = y - Math.sin(kat) * 34 * s;
-        for (let k = Math.round(130 * dt + Math.random()); k-- > 0;)
-          iskry.push({ x: tx + los(-6, 6) * s, y: ty + los(-5, 7) * s, vx: los(-8, 8), vy: los(-4, 14), z: 0, zyc: los(1, 2.4), r: los(.5, 2.1), f: Math.random() * 6.28, gw: Math.random() < .08 });
-        rysujSanie(x, y, kat, wLewo, t);
+        const kat = Math.atan2(y2 - y, x2 - x);
+        iskierki(x, y, kat, dt); rysujSanie(x, y, kat, x2 < x, t);
       }
     }
     cx.globalCompositeOperation = ciemno ? "lighter" : "source-over";
@@ -1306,18 +1322,22 @@ if (swieta && !calm) {
       if (p.gw) { cx.strokeStyle = `rgba(${zloto},${a})`; cx.lineWidth = .8; const d = p.r * 4; cx.beginPath(); cx.moveTo(p.x - d, p.y); cx.lineTo(p.x + d, p.y); cx.moveTo(p.x, p.y - d); cx.lineTo(p.x, p.y + d); cx.stroke(); }
     }
     cx.globalCompositeOperation = "source-over";
-    if (sanie || iskry.length) requestAnimationFrame(klatka);
-    else zegar = setTimeout(() => { if (on) { wylot(performance.now()); last = performance.now(); requestAnimationFrame(klatka); } }, los(8000, 18000));
+    if (mysz || lot || sanie || iskry.length) requestAnimationFrame(klatka);
+    else { biegnie = false; zegar = setTimeout(samPrzelot, los(8000, 18000)); }
   };
+  const budz = () => { clearTimeout(zegar); if (on && !biegnie) { biegnie = true; last = performance.now(); requestAnimationFrame(klatka); } };
+  const samPrzelot = () => { if (!mysz) wylot(performance.now()); budz(); };
 
+  if (matchMedia("(pointer: fine)").matches) {
+    addEventListener("pointermove", e => { if (e.pointerType !== "mouse") return; mysz = { x: e.clientX, y: e.clientY }; budz(); }, { passive: true });
+    document.documentElement.addEventListener("mouseleave", () => { mysz = null; });
+    addEventListener("blur", () => { mysz = null; });
+  }
   rozmiar(); odczytaj(); addEventListener("resize", rozmiar);
   matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", odczytaj);
   new MutationObserver(odczytaj).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-  document.addEventListener("visibilitychange", () => {
-    on = !document.hidden; clearTimeout(zegar);
-    if (on) { last = performance.now(); requestAnimationFrame(klatka); }
-  });
-  zegar = setTimeout(() => { wylot(performance.now()); last = performance.now(); requestAnimationFrame(klatka); }, 2500);
+  document.addEventListener("visibilitychange", () => { on = !document.hidden; clearTimeout(zegar); if (on) budz(); });
+  zegar = setTimeout(samPrzelot, 2500);
 }
 
 apply();
