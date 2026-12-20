@@ -39,7 +39,7 @@ const STARA_NAZWA = "Zaczepki"; // nazwa wtyczki do 1.4.0 — stąd przenosimy z
 const logger = new Logger(NAZWA, "#ff7a45");
 
 // Wersja tej wtyczki — porównywana z plugin/manifest.json w repozytorium na GitHubie (autoaktualizacja).
-export const WERSJA = "1.8.3";
+export const WERSJA = "1.8.4";
 const REPO_DOMYSLNE = "Yasaiek/Poke-for-Vencord";
 const LINK_DOMYSLNY = "https://yasaiek.github.io/Poke-for-Vencord/z/{l}.html";
 const CloudUpload: typeof TCloudUpload = findLazy(m => m.prototype?.trackUploadFinished);
@@ -142,6 +142,7 @@ const settings = definePluginSettings({
     jezykWiadomosci: wybor("s_jezykWiadomosci", "d_jezykWiadomosci", opcjeJezyka),
     domyslnaTresc: opisane({ type: OptionType.STRING, default: "" }, "s_domyslnaTresc", "d_domyslnaTresc"),
     zapraszajNaKanal: opisane({ type: OptionType.BOOLEAN, default: true }, "s_zaproszenie", "d_zaproszenie"),
+    banerDlaNowych: opisane({ type: OptionType.BOOLEAN, default: true }, "s_baner", "d_baner"),
     linkZaproszenia: opisane({ type: OptionType.BOOLEAN, default: true }, "s_link", "d_link"),
     adresLinku: opisane({ disabled: () => !settings.store.linkZaproszenia, type: OptionType.STRING, default: "" }, "s_adresLinku", "d_adresLinku"),
     autoAktualizacje: opisane({ type: OptionType.BOOLEAN, default: true }, "s_autoAkt", "d_autoAkt"),
@@ -236,6 +237,7 @@ async function podpisOk(content: string, autor: string, odbiorca: string, kiedy:
 // które Discord sam pobrał i podaje przez swój proxy (images-ext-*.discordapp.net). Obcy adres nigdy nie
 // jest ładowany automatycznie, więc nikt nie zobaczy twojego IP przez obrazek czy GIF w zaczepce.
 const MEDIA_DISCORDA = /^https:\/\/(cdn\.discordapp\.com|media\.discordapp\.net|images-ext-\d+\.discordapp\.net)\//;
+const PLIK_KARTY = "poke-card.jpg";
 interface Medium { typ: "img" | "video"; url: string; }
 
 function mediaZaczepki(m: any): Medium[] {
@@ -280,6 +282,233 @@ function odczytajWiadomosc(content: string | undefined): Odczytana | null {
         kanal: voice.match(/<#(\d{15,21})>/)?.[1],
         kod: voice.match(/discord\.gg\/([\w-]{2,32})/)?.[1],
     };
+}
+
+// ---------- baner: obrazek z zaczepką dla osób bez Poke (wygląda jak okienko Poke, ma link do GitHuba)
+function wczytajObrazek(src: string): Promise<HTMLImageElement | null> {
+    return new Promise(ok => {
+        const img = new Image();
+        img.crossOrigin = "anonymous"; // awatary z CDN Discorda mają CORS — inaczej canvas nie dałby się zapisać
+        img.onload = () => ok(img);
+        img.onerror = () => ok(null);
+        img.src = src;
+        setTimeout(() => ok(null), 4000);
+    });
+}
+
+function prostokat(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+    g.beginPath();
+    g.roundRect(x, y, w, h, r);
+}
+
+function zawin(g: CanvasRenderingContext2D, tekst: string, szer: number, maks: number): string[] {
+    const out: string[] = [];
+    for (const akapit of tekst.split("\n")) {
+        let linia = "";
+        for (const slowo of akapit.split(/\s+/)) {
+            const proba = linia ? linia + " " + slowo : slowo;
+            if (g.measureText(proba).width > szer && linia) { out.push(linia); linia = slowo; } else linia = proba;
+        }
+        out.push(linia);
+    }
+    if (out.length > maks) { out.length = maks; out[maks - 1] = out[maks - 1].replace(/\s*\S*$/, "") + "…"; }
+    return out;
+}
+
+/** Zmniejsza czcionkę, aż tekst zmieści się w szerokości (nie niżej niż `min` px). */
+function dopasuj(g: CanvasRenderingContext2D, tekst: string, szer: number, waga: number, px: number, min: number, font: string) {
+    for (; px > min; px -= 1) {
+        g.font = `${waga} ${px}px ${font}`;
+        if (g.measureText(tekst).width <= szer) return tekst;
+    }
+    g.font = `${waga} ${min}px ${font}`;
+    return zawin(g, tekst, szer, 1)[0];
+}
+
+/** Tekst bez znaczników Discorda (do banera): **x** → x, ||spoiler|| → █, <:emoji:id> → :emoji: */
+const goly = (t: string) => t
+    .replace(/\|\|([^|]+)\|\|/g, (_, x) => "█".repeat(Math.min(12, x.length)))
+    .replace(/<a?(:\w+:)\d+>/g, "$1").replace(/<[@#][!&]?\d+>/g, "@…")
+    .replace(/(\*\*|__|~~|`|\*|_)/g, "").replace(/^#+\s|^-#\s|^>\s?/gm, "");
+
+/** Adres repozytorium do pokazania na banerze (tylko poprawne „właściciel/nazwa”). */
+function adresGithuba(): string {
+    const r = settings.store.repo.trim();
+    return "github.com/" + (/^[\w.-]{1,39}\/[\w.-]{1,100}$/.test(r) ? r : REPO_DOMYSLNE);
+}
+
+/** Wygląd banera dla każdego stylu — te same kolory i charakter co okienko zaczepki (style.css, .vc-poke-t-*). */
+interface StylBanera {
+    tlo: string; acc: string; acc2: string; tekst: string; szary: string; naPasku: string;
+    dymek: string | [string, string]; ramka: string; r: number; mono?: boolean;
+    blaski: [number, number, number, string][]; // x, y, promień, kolor
+    linie?: [string, "poziome" | "pionowe"]; pasekPelny?: boolean; kwadrat?: boolean; lewaKreska?: boolean;
+    przed?: string; po?: string; dymekPrzed?: string; neon?: boolean; tytulTeczowy?: boolean; sciete?: boolean;
+}
+const SANS = "'gg sans', 'Segoe UI', 'Noto Sans', sans-serif";
+const MONO = "'Cascadia Code', 'Cascadia Mono', 'JetBrains Mono', Consolas, monospace";
+const STYL_BANERA: Record<Motyw, StylBanera> = {
+    poke: {
+        tlo: "#17181d", acc: "#ff6a3d", acc2: "#ff3d71", tekst: "#eef0f6", szary: "#a9adb8", naPasku: "#fff",
+        dymek: "rgba(255,255,255,.07)", ramka: "rgba(255,255,255,.10)", r: 28,
+        blaski: [[200, 150, 620, "rgba(255,106,61,.40)"], [1200, 620, 520, "rgba(255,61,113,.20)"]],
+    },
+    discord: {
+        tlo: "#313338", acc: "#5865f2", acc2: "#5865f2", tekst: "#dbdee1", szary: "#949ba4", naPasku: "#fff",
+        dymek: "#2b2d31", ramka: "rgba(255,255,255,.06)", r: 16, pasekPelny: true, blaski: [],
+    },
+    cyber: {
+        tlo: "#070b12", acc: "#00e5ff", acc2: "#ff2bd6", tekst: "#d8fbff", szary: "#6fb7c4", naPasku: "#031015",
+        dymek: ["rgba(0,229,255,.10)", "rgba(255,43,214,.08)"], ramka: "rgba(0,229,255,.35)", r: 0, mono: true,
+        blaski: [[0, 0, 560, "rgba(0,229,255,.22)"], [1200, 620, 480, "rgba(255,43,214,.16)"]],
+        linie: ["rgba(255,255,255,.035)", "poziome"], kwadrat: true, neon: true, sciete: true,
+    },
+    anime: {
+        tlo: "#241a2c", acc: "#ff5fa2", acc2: "#a78bfa", tekst: "#fff0f7", szary: "#f0a8cc", naPasku: "#fff",
+        dymek: ["rgba(255,95,162,.18)", "rgba(167,139,250,.18)"], ramka: "rgba(255,95,162,.35)", r: 44,
+        blaski: [[1200, 0, 560, "rgba(255,95,162,.35)"], [0, 620, 560, "rgba(167,139,250,.32)"]], po: " ✨",
+    },
+    terminal: {
+        tlo: "#050805", acc: "#33ff66", acc2: "#1fbf4a", tekst: "#b6ffb6", szary: "#2fbf55", naPasku: "#021006",
+        dymek: "#081008", ramka: "#1f5f2f", r: 4, mono: true, blaski: [[150, 165, 520, "rgba(51,255,102,.10)"]],
+        linie: ["rgba(51,255,102,.05)", "poziome"], pasekPelny: true, kwadrat: true, przed: "> ", dymekPrzed: "$ ",
+    },
+    vapor: {
+        tlo: "#1a1033", acc: "#ff71ce", acc2: "#01cdfe", tekst: "#fbeaff", szary: "#c9a8ff", naPasku: "#fff",
+        dymek: ["rgba(185,103,255,.25)", "rgba(1,205,254,.14)"], ramka: "rgba(185,103,255,.45)", r: 22,
+        blaski: [[600, -200, 760, "rgba(255,113,206,.30)"]], linie: ["rgba(1,205,254,.07)", "pionowe"], tytulTeczowy: true,
+    },
+    minimal: {
+        tlo: "#313338", acc: "#dbdee1", acc2: "#dbdee1", tekst: "#dbdee1", szary: "#949ba4", naPasku: "#313338",
+        dymek: "rgba(0,0,0,0)", ramka: "rgba(255,255,255,.12)", r: 8, pasekPelny: true, lewaKreska: true, blaski: [],
+    },
+};
+
+async function kartaZaczepki(tekst: string): Promise<File | null> {
+    const ja: any = UserStore.getCurrentUser();
+    if (!ja) return null;
+    const j = jezykWiadomosci();
+    const s = STYL_BANERA[motyw()];
+    const av = await wczytajObrazek(awatar(ja));
+    const rysuj = (zAwatarem: boolean) => {
+        const W = 1200, H = 620, c = document.createElement("canvas");
+        c.width = W; c.height = H;
+        const g = c.getContext("2d")!;
+        const font = s.mono ? MONO : SANS;
+        const gradient = (x0: number, x1: number, a: string, b: string) => {
+            const gr = g.createLinearGradient(x0, 0, x1, 0);
+            gr.addColorStop(0, a); gr.addColorStop(1, b);
+            return gr;
+        };
+        // tło (JPG nie ma przezroczystości: tło na całość, rogi zaokrągla Discord)
+        g.fillStyle = s.tlo;
+        g.fillRect(0, 0, W, H);
+        for (const [x, y, r, k] of s.blaski) {
+            const bl = g.createRadialGradient(x, y, 0, x, y, r);
+            bl.addColorStop(0, k); bl.addColorStop(1, "rgba(0,0,0,0)");
+            g.fillStyle = bl; g.fillRect(0, 0, W, H);
+        }
+        if (s.linie) {
+            g.fillStyle = s.linie[0];
+            if (s.linie[1] === "poziome") for (let y = 0; y < H; y += 4) g.fillRect(0, y, W, 1);
+            else for (let x = 0; x < W; x += 40) g.fillRect(x, 0, 1, H);
+        }
+        if (s.sciete) { // ścięte rogi jak okienko cyber
+            const m = 14, k = 34;
+            g.beginPath();
+            g.moveTo(m, m); g.lineTo(W - m - k, m); g.lineTo(W - m, m + k); g.lineTo(W - m, H - m);
+            g.lineTo(m + k, H - m); g.lineTo(m, H - m - k); g.closePath();
+            g.strokeStyle = gradient(0, W, s.acc, s.acc2); g.lineWidth = 2; g.stroke();
+        }
+        // awatar z obwódką
+        const cx = 150, cy = 165, r = 86;
+        const ksztalt = (pr: number) => {
+            g.beginPath();
+            if (s.kwadrat) g.roundRect(cx - pr, cy - pr, pr * 2, pr * 2, s.mono ? 4 : 12);
+            else g.arc(cx, cy, pr, 0, Math.PI * 2);
+        };
+        if (s.neon) { g.shadowColor = s.acc; g.shadowBlur = 30; }
+        g.fillStyle = gradient(cx - r, cx + r, s.acc, s.acc2);
+        ksztalt(r + 9); g.fill();
+        g.shadowBlur = 0;
+        g.save();
+        ksztalt(r); g.clip();
+        if (zAwatarem && av) g.drawImage(av, cx - r, cy - r, r * 2, r * 2);
+        else {
+            g.fillStyle = "#5865f2"; g.fillRect(cx - r, cy - r, r * 2, r * 2);
+            g.fillStyle = "#fff"; g.font = `800 84px ${SANS}`; g.textAlign = "center"; g.textBaseline = "middle";
+            g.fillText((ja.globalName || ja.username || "?")[0].toUpperCase(), cx, cy + 4);
+        }
+        g.restore();
+        g.font = `64px 'Segoe UI Emoji', 'Apple Color Emoji', sans-serif`;
+        g.textAlign = "center"; g.textBaseline = "middle";
+        g.fillText("👉", cx + r - 2, cy + r - 6);
+        // tytuł
+        g.textAlign = "left"; g.textBaseline = "alphabetic";
+        let tytul = tl(j, "n_tytul", { name: ja.globalName || ja.username });
+        if (s.neon) tytul = tytul.toUpperCase();
+        tytul = dopasuj(g, (s.przed ?? "") + tytul + (s.po ?? ""), 870, 800, s.mono ? 52 : 62, 34, font);
+        if (s.tytulTeczowy) g.fillStyle = gradient(280, 280 + g.measureText(tytul).width, s.acc, s.acc2);
+        else g.fillStyle = s.neon ? s.tekst : "#fff";
+        if (s.neon) { g.shadowColor = s.acc; g.shadowBlur = 18; }
+        if (s.przed) { // „> ” w kolorze akcentu, reszta zwykłym
+            const p = s.przed;
+            g.fillStyle = s.acc; g.fillText(p, 280, 160);
+            g.fillStyle = s.tekst; g.fillText(tytul.slice(p.length), 280 + g.measureText(p).width, 160);
+        } else g.fillText(tytul, 280, 160);
+        g.shadowBlur = 0;
+        g.fillStyle = s.szary;
+        g.font = `500 ${s.mono ? 28 : 32}px ${font}`;
+        g.fillText(tl(j, "k_podtytul"), 282, 210);
+        // dymek z treścią
+        const dy = 280, dh = 170;
+        if (s.lewaKreska) {
+            g.fillStyle = s.ramka; g.fillRect(60, dy, 5, dh);
+        } else {
+            prostokat(g, 60, dy, W - 120, dh, s.r);
+            g.fillStyle = typeof s.dymek === "string" ? s.dymek : gradient(60, W - 60, s.dymek[0], s.dymek[1]);
+            g.fill();
+            g.strokeStyle = s.ramka; g.lineWidth = 2; g.stroke();
+        }
+        g.font = `500 ${s.mono ? 36 : 40}px ${font}`;
+        const tresc = goly(tekst.trim()) || tl(j, "n_bezTresci");
+        const pocz = s.dymekPrzed ? g.measureText(s.dymekPrzed).width : 0;
+        const linie = zawin(g, tresc, W - 200 - pocz, 3);
+        const y0 = dy + 85 - (linie.length - 1) * 25;
+        if (s.dymekPrzed) { g.fillStyle = s.acc; g.fillText(s.dymekPrzed, 100, y0); }
+        g.fillStyle = s.tekst;
+        linie.forEach((l, i) => g.fillText(l, 100 + pocz, y0 + i * 50));
+        // pasek „pobierz” z adresem na GitHubie
+        const py = 484, ph = 96, pr = Math.min(s.r * 1.7, ph / 2);
+        prostokat(g, 60, py, W - 120, ph, pr);
+        g.fillStyle = s.pasekPelny ? s.acc : gradient(60, W - 60, s.acc, s.acc2);
+        if (s.neon) { g.shadowColor = s.acc; g.shadowBlur = 26; }
+        g.fill();
+        g.shadowBlur = 0;
+        g.textBaseline = "middle";
+        g.font = `600 ${s.mono ? 21 : 24}px ${font}`;
+        const adres = adresGithuba() + " ↗";
+        const szerAdresu = Math.min(g.measureText(adres).width, 560);
+        // adres w ciemniejszej „pigułce” po prawej, jak przycisk
+        const bx = W - 60 - 16 - szerAdresu - 44, bw = szerAdresu + 44;
+        prostokat(g, bx, py + 16, bw, ph - 32, Math.min(pr, (ph - 32) / 2));
+        g.fillStyle = s.naPasku === "#fff" ? "rgba(0,0,0,.28)" : "rgba(0,0,0,.14)"; g.fill();
+        g.fillStyle = s.naPasku;
+        g.textAlign = "center";
+        g.fillText(zawin(g, adres, 560, 1)[0], bx + bw / 2, py + ph / 2 + 1);
+        g.textAlign = "left";
+        const cta = dopasuj(g, (s.mono ? "" : "🔔 ") + tl(j, "k_cta"), bx - 60 - 36 - 24, 700, s.mono ? 30 : 32, 20, font);
+        g.fillText(cta, 96, py + ph / 2 + 1);
+        return c;
+    };
+    const naPlik = (c: HTMLCanvasElement) => new Promise<Blob | null>(ok => { try { c.toBlob(ok, "image/jpeg", 0.88); } catch { ok(null); } });
+    try {
+        const blob = await naPlik(rysuj(true)) ?? await naPlik(rysuj(false));
+        return blob ? new File([blob], PLIK_KARTY, { type: "image/jpeg" }) : null;
+    } catch (e) {
+        logger.warn("Nie udało się narysować banera", e);
+        return null;
+    }
 }
 
 // ================================================================= dźwięk
@@ -865,9 +1094,12 @@ async function zaczep(userId: string, tekst: string, pliki: File[] = [], opcje: 
         const zapr = kanalVoice ? await zaproszenieNa(userId, kanalVoice) : null;
         const kanal = await idDm(userId);
         const gotowy = await czekajNaKanal(kanal);
-        if (pliki.length) showToast({ text: T("w_wysylam", { name: nazwaUzytkownika(userId) }) });
+        // baner-obrazek tylko dla kogoś, o kim nie wiemy, że ma Poke — kto ma, dostaje sam tekst, od razu
+        const zBanerem = gotowy && settings.store.banerDlaNowych && !maPoke.has(userId);
+        if (zBanerem || pliki.length) showToast({ text: T("w_wysylam", { name: nazwaUzytkownika(userId) }) });
+        const baner = zBanerem ? await kartaZaczepki(tekst) : null;
         const content = await zbudujWiadomosc(tekst, userId, { kanal: zapr?.kanal, kod: zapr?.kod, gify: opcje.gify });
-        const wszystkie = pliki;
+        const wszystkie = baner ? [baner, ...pliki] : pliki;
         if (gotowy) {
             // obrazki/GIF-y lecą jako zwykłe załączniki Discorda (te same, co przy wklejaniu na czat)
             const extra: any = wszystkie.length

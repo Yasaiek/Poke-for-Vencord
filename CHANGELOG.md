@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.4
+- **The banner is back, but only for people without Poke.** They get a picture that looks like the Poke popup in your style (all 7 styles: Poke, Discord, Cyber, Anime, Terminal, Vapor, Minimal) with your avatar, the message and a GitHub download link, plus the “Get it here” text link. People who have Poke get just the text, instantly.
+- New setting: **Banner for people without Poke** (on by default).
+
 ## 1.8.3
 - People without Poke get one extra line under the poke: “Don't have Poke? Get it here”, with the link on “here” (no preview). People who have Poke don't see it.
 
