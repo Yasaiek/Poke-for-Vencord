@@ -39,7 +39,7 @@ const STARA_NAZWA = "Zaczepki"; // nazwa wtyczki do 1.4.0 — stąd przenosimy z
 const logger = new Logger(NAZWA, "#ff7a45");
 
 // Wersja tej wtyczki — porównywana z plugin/manifest.json w repozytorium na GitHubie (autoaktualizacja).
-export const WERSJA = "1.7.1";
+export const WERSJA = "1.7.2";
 const REPO_DOMYSLNE = "Yasaiek/Poke-for-Vencord";
 const LINK_DOMYSLNY = "https://yasaiek.github.io/Poke-for-Vencord/z/{l}.html";
 const CloudUpload: typeof TCloudUpload = findLazy(m => m.prototype?.trackUploadFinished);
@@ -1250,7 +1250,7 @@ export default definePlugin({
     name: "Poke", // musi być wpisane wprost (build szuka tu nazwy dla native.ts)
     enabledByDefault: true, // kto wrzucił wtyczkę, chce jej używać — nie trzeba jej szukać na liście
     description: "TeamSpeak-style pokes: a popup, a shaking window and a “Hey, wake up!” voice in 7 languages and 3 voices. Right-click a person → Poke…, or /poke.",
-    authors: [{ name: "Sówka", id: 0n }],
+    authors: [{ name: "Yasaiek", id: 0n }],
     settings,
     managedStyle,
 

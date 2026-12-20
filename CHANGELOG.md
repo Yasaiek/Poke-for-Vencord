@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.7.2
+- The plugin's author in Vencord's plugin list is now Yasaiek.
+
 ## 1.7.1
 - **GIF browser like Discord's** in the Poke… window: search Tenor, ★ Favorites, Trending and the categories – click a GIF to add it (up to 4).
 - **Fixed: “Invite to my channel” didn't show** even when you were in a voice channel. Discord's voice state has no server in it, so the plugin now takes the server from the channel. The same fix makes “Only from another voice channel” work.
