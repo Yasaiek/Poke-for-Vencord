@@ -363,7 +363,8 @@ async function refresh() {
   $("#ver").textContent = info.version ? "· v" + info.version : "";
   let saved = ""; try { saved = localStorage.lang; } catch {}
   setLang(new URLSearchParams(location.search).get("lang") || saved || info.lang || "en");
-  setInterval(() => api("ping").catch(() => {}), 10000);
+  setInterval(() => api("ping").catch(() => {}), 4000);
+  addEventListener("pagehide", () => navigator.sendBeacon("/api/bye?k=" + encodeURIComponent(KEY)));
 })();
 </script>
 </body>

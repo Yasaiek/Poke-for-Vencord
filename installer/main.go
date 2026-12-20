@@ -61,17 +61,15 @@ func main() {
 		fmt.Println(url)
 		select {}
 	}
-	if win := openWindow(url); win != nil {
-		win.Wait()
-		for s.setup.busy() { // closed in the middle of the work: finish it, then quit
-			time.Sleep(time.Second)
-		}
-		os.Exit(0)
-	}
-	// no Edge/Chrome: the page runs in the default browser and pings; quit when it is gone
+	// The installer lives as long as its page: the page pings every few seconds and says goodbye when it is
+	// closed. The browser's process is not a good sign of that – Edge often hands the window to another
+	// process and the one we started exits at once (the installer then quit before the page loaded).
+	s.lastPing.Store(time.Now().Unix() + 90) // time for the browser to start
+	fmt.Println(url) // for tests (the exe has no console, so normally nobody sees it)
+	openWindow(url)
 	for {
-		time.Sleep(5 * time.Second)
-		if time.Since(time.Unix(s.lastPing.Load(), 0)) > 30*time.Second && !s.setup.busy() {
+		time.Sleep(2 * time.Second)
+		if time.Since(time.Unix(s.lastPing.Load(), 0)) > 25*time.Second && !s.setup.busy() {
 			os.Exit(0)
 		}
 	}
@@ -114,6 +112,16 @@ func (s *server) routes() http.Handler {
 		}, nil
 	})
 	api("/api/ping", func(r *http.Request) (any, error) { return true, nil })
+	// the window is closing (sendBeacon can't send headers, so the key comes in the address):
+	// quit in a few seconds unless the page pings again (it was only reloaded)
+	mux.HandleFunc("/api/bye", func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Query().Get("k") != s.key {
+			http.Error(w, "forbidden", 403)
+			return
+		}
+		s.lastPing.Store(time.Now().Unix() - 21)
+		w.WriteHeader(204)
+	})
 	api("/api/pick", func(r *http.Request) (any, error) {
 		home, _ := os.UserHomeDir()
 		p := pickFolder("Vencord", filepath.Join(home, "Documents"))
