@@ -17,15 +17,17 @@ import { Button } from "@components/Button";
 import { Heading } from "@components/Heading";
 import { Margins } from "@components/margins";
 import { Paragraph } from "@components/Paragraph";
-import { fetchUserProfile, openPrivateChannel, sendMessage } from "@utils/discord";
+import { fetchUserProfile, openInviteModal, openPrivateChannel, sendMessage } from "@utils/discord";
 import { Logger } from "@utils/Logger";
+import { ModalRoot as StaryModalRoot, ModalSize } from "@utils/modal";
 import definePlugin, { OptionType, PluginNative } from "@utils/types";
 import type { CloudUpload as TCloudUpload, RenderModalProps } from "@vencord/discord-types";
 import { CloudUploadPlatform } from "@vencord/discord-types/enums";
 import { findByPropsLazy, findLazy } from "@webpack";
 import {
-    ChannelStore, closeModal, Constants, GuildMemberStore, GuildStore, Menu, Modal, openModal, Parser, PresenceStore,
-    RelationshipStore, RestAPI, showToast, TextArea, UserProfileStore, UserStore, useEffect, useState, VoiceStateStore
+    ChannelStore, closeModal, Constants, GuildMemberStore, GuildStore, Menu, openModal, Parser, PresenceStore,
+    RelationshipStore, RestAPI, showToast, UserProfileStore, UserSettingsActionCreators, UserSettingsProtoStore, UserStore,
+    useEffect, useRef, useState, VoiceStateStore
 } from "@webpack/common";
 
 import { GLOSY } from "./voices";
@@ -37,7 +39,7 @@ const STARA_NAZWA = "Zaczepki"; // nazwa wtyczki do 1.4.0 — stąd przenosimy z
 const logger = new Logger(NAZWA, "#ff7a45");
 
 // Wersja tej wtyczki — porównywana z plugin/manifest.json w repozytorium na GitHubie (autoaktualizacja).
-export const WERSJA = "1.6.0";
+export const WERSJA = "1.7.0";
 const REPO_DOMYSLNE = "Yasaiek/Poke-for-Vencord";
 const LINK_DOMYSLNY = "https://yasaiek.github.io/Poke-for-Vencord/z/{l}.html";
 const CloudUpload: typeof TCloudUpload = findLazy(m => m.prototype?.trackUploadFinished);
@@ -48,7 +50,13 @@ const Native = VencordNative.pluginHelpers.Poke as PluginNative<typeof import(".
 // Niewidzialny znacznik na końcu wiadomości (+ stała końcówka „· Poke”, gdyby Discord go zjadł).
 const ZNACZNIK = "\u2063\u2062\u2063";
 const KONCOWKA = "· Poke";
-const STARA_KONCOWKA = "· Zaczepki"; // zaczepki wysłane wersjami do 1.4.0
+
+// ================================================================= motywy okienek (jak w DMLoggerze)
+export const MOTYWY = ["poke", "discord", "cyber", "anime", "terminal", "vapor", "minimal"] as const;
+type Motyw = typeof MOTYWY[number];
+const KOLOR_MOTYWU: Record<Motyw, string> = {
+    poke: "#ff6a3d", discord: "#5865f2", cyber: "#00e5ff", anime: "#ff5fa2", terminal: "#33ff66", vapor: "#ff71ce", minimal: "#b5bac1"
+};
 
 // ================================================================= języki
 // Uwaga: tylko PlainSettings (bez proxy) — opisy ustawień są czytane w trakcie liczenia wartości domyślnych.
@@ -58,6 +66,8 @@ const jezykPowiadomien = (): Jezyk => rozwiaz(plain().jezykPowiadomien);
 const jezykGlosu = (): Jezyk => rozwiaz(plain().jezykGlosu);
 const jezykWiadomosci = (): Jezyk => rozwiaz(plain().jezykWiadomosci);
 const T = (k: Klucz, v?: Record<string, string | number>) => tl(jezykUI(), k, v);
+const motyw = (m: unknown = plain().motyw): Motyw => (MOTYWY as readonly unknown[]).includes(m) ? m as Motyw : "poke";
+const klasaOkna = (m?: unknown) => `vc-poke vc-poke-t-${motyw(m)}`;
 
 /** Ustawienie z nazwą i opisem tłumaczonym na żywo (getter, czytany przy każdym renderze ustawień). */
 function opisane<D extends object>(def: D, nazwa: Klucz, opis: Klucz): D & { displayName: string; description: string; } {
@@ -97,6 +107,8 @@ const settings = definePluginSettings({
         type: OptionType.SLIDER, default: 15, markers: [0, 5, 15, 30, 60, 120, 300], stickToMarkers: false
     }, "s_odstepWysylania", "d_odstepWysylania"),
     okno: opisane({ disabled: () => !settings.store.odbieranie, type: OptionType.BOOLEAN, default: true }, "s_okno", "d_okno"),
+    motyw: wybor("s_motyw", "d_motyw", () => MOTYWY.map(m => ({ label: T(`mt_${m}` as Klucz), value: m, default: m === "poke" }))),
+    podgladMotywu: { type: OptionType.COMPONENT, component: () => <PodgladMotywu /> },
     trzesienie: opisane({ disabled: () => !settings.store.odbieranie, type: OptionType.BOOLEAN, default: true }, "s_trzesienie", "d_trzesienie"),
     powiadomienie: opisane({ disabled: () => !settings.store.odbieranie, type: OptionType.BOOLEAN, default: true }, "s_powiadomienie", "d_powiadomienie"),
     dnd: Object.assign(wybor("s_dnd", "d_dnd", () => [
@@ -129,6 +141,7 @@ const settings = definePluginSettings({
     jezykWiadomosci: wybor("s_jezykWiadomosci", "d_jezykWiadomosci", opcjeJezyka),
     domyslnaTresc: opisane({ type: OptionType.STRING, default: "" }, "s_domyslnaTresc", "d_domyslnaTresc"),
     zapraszajNaKanal: opisane({ type: OptionType.BOOLEAN, default: true }, "s_zaproszenie", "d_zaproszenie"),
+    karta: opisane({ type: OptionType.BOOLEAN, default: true }, "s_karta", "d_karta"),
     linkZaproszenia: opisane({ type: OptionType.BOOLEAN, default: true }, "s_link", "d_link"),
     adresLinku: opisane({ disabled: () => !settings.store.linkZaproszenia, type: OptionType.STRING, default: "" }, "s_adresLinku", "d_adresLinku"),
     autoAktualizacje: opisane({ type: OptionType.BOOLEAN, default: true }, "s_autoAkt", "d_autoAkt"),
@@ -158,8 +171,7 @@ function przelacz(pole: PoleListy, id: string) {
 }
 
 // ================================================================= format wiadomości
-/** Link z banerem dla osób bez wtyczki: Discord sam robi z niego podgląd (baner, tytuł, opis).
- *  {l} = język wiadomości, {n} = twoja nazwa (przydaje się dla własnego Workera, który robi tytuł „X cię zaczepia!”). */
+/** Link „Pobierz Poke” dla osób bez wtyczki. {l} = język wiadomości, {n} = twoja nazwa (dla własnego Workera). */
 function linkZaproszenia(): string {
     if (!settings.store.linkZaproszenia) return "";
     const ja: any = UserStore.getCurrentUser();
@@ -168,17 +180,55 @@ function linkZaproszenia(): string {
     return /^https:\/\/[^\s<>()]+$/.test(url) ? url : "";
 }
 
-function zbudujWiadomosc(tekst: string, kanal?: string): string {
+interface Dodatki { kanal?: string; kod?: string; gify?: string[]; karta?: boolean; }
+
+/** Treść zaczepki. Ostatnia linia kończy się niewidzialnym podpisem — bez niego wtyczka zaczepki nie pokaże. */
+async function zbudujWiadomosc(tekst: string, odbiorca: string, d: Dodatki = {}): Promise<string> {
     const j = jezykWiadomosci();
     const linie = [`👉 **${tl(j, "msg_tytul")}**`];
     const czysty = tekst.trim().slice(0, 500);
     if (czysty) linie.push(...czysty.split("\n").map(l => "> " + l));
-    // zaproszenie na kanał voice: wzmianka kanału — klikalna też dla osób bez wtyczki
-    if (kanal && /^\d{15,21}$/.test(kanal)) linie.push(`-# 🔊 <#${kanal}>`);
+    // GIF-y z ulubionych: same linki, Discord robi z nich animację (u odbiorcy przez swój proxy)
+    for (const g of d.gify ?? []) if (/^https:\/\/\S+$/.test(g)) linie.push(g);
+    // zaproszenie na kanał voice; kto nie jest na serwerze, dostaje też zwykłe zaproszenie Discorda
+    if (d.kanal && /^\d{15,21}$/.test(d.kanal)) linie.push(`-# 🔊 <#${d.kanal}>` + (d.kod && /^[\w-]{2,32}$/.test(d.kod) ? ` · https://discord.gg/${d.kod}` : ""));
     const link = linkZaproszenia();
-    const pobierz = link ? ` · [${tl(j, "msg_pobierz")}](${link})` : "";
+    // z kartą (obrazek) baner pod linkiem byłby drugim obrazkiem — <link> wyłącza podgląd
+    const pobierz = link ? ` · [${tl(j, "msg_pobierz")}](${d.karta ? `<${link}>` : link})` : "";
     linie.push(`-# 🔔 ${tl(j, "msg_stopka")}${pobierz} ${KONCOWKA} ${ZNACZNIK}`);
-    return linie.join("\n");
+    const tresc = linie.join("\n");
+    return tresc + await podpisz(tresc, UserStore.getCurrentUser()?.id ?? "", odbiorca);
+}
+
+// ---------- podpis: zaczepkę może wysłać tylko wtyczka (nie da się jej przepisać ani skopiować na czacie)
+// Na końcu wiadomości: 16 niewidzialnych znaków = minuta wysłania, 32 = skrót z nadawcy, odbiorcy, minuty i treści.
+// Skopiowana cudza zaczepka nie przejdzie (inny nadawca/odbiorca), przepisana ręcznie też nie (brak podpisu),
+// a stara po kwadransie wygasa.
+const CYFRY = ["\u200b", "\u200c", "\u200d", "\u2060"];
+const SOL = "Poke-for-Vencord|zaczepka|1";
+const PODPIS = /[\u200b\u200c\u200d\u2060]{48}$/;
+const norm = (t: string) => t.replace(/[\s\u200b-\u200f\u2060-\u2064\ufeff]/g, "");
+
+async function skrot(autor: string, odbiorca: string, minuta: number, tresc: string): Promise<string> {
+    const h = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${SOL}|${autor}|${odbiorca}|${minuta}|${norm(tresc)}`)));
+    let out = "";
+    for (let i = 0; i < 8; i++) for (let k = 6; k >= 0; k -= 2) out += CYFRY[(h[i] >> k) & 3];
+    return out;
+}
+
+async function podpisz(tresc: string, autor: string, odbiorca: string): Promise<string> {
+    const minuta = Math.floor(Date.now() / 60000);
+    let czas = "";
+    for (let i = 15; i >= 0; i--) czas += CYFRY[Math.floor(minuta / 4 ** i) % 4];
+    return czas + await skrot(autor, odbiorca, minuta, tresc);
+}
+
+async function podpisOk(content: string, autor: string, odbiorca: string, kiedy: number): Promise<boolean> {
+    const p = content.match(PODPIS)?.[0];
+    if (!p) return false;
+    const minuta = [...p.slice(0, 16)].reduce((n, c) => n * 4 + CYFRY.indexOf(c), 0);
+    if (Math.abs(minuta - kiedy / 60000) > 15) return false;
+    return p.slice(16) === await skrot(autor, odbiorca, minuta, content.slice(0, -48));
 }
 
 // ================================================================= media w zaczepce (bez IP loggerów)
@@ -186,11 +236,13 @@ function zbudujWiadomosc(tekst: string, kanal?: string): string {
 // które Discord sam pobrał i podaje przez swój proxy (images-ext-*.discordapp.net). Obcy adres nigdy nie
 // jest ładowany automatycznie, więc nikt nie zobaczy twojego IP przez obrazek czy GIF w zaczepce.
 const MEDIA_DISCORDA = /^https:\/\/(cdn\.discordapp\.com|media\.discordapp\.net|images-ext-\d+\.discordapp\.net)\//;
+const PLIK_KARTY = "poke-card.png";
 interface Medium { typ: "img" | "video"; url: string; }
 
 function mediaZaczepki(m: any): Medium[] {
     const out: Medium[] = [];
     for (const a of m?.attachments ?? []) {
+        if (a.filename === PLIK_KARTY) continue; // karta jest dla osób bez wtyczki
         const url = a.proxy_url ?? a.proxyURL ?? a.url;
         const ct = String(a.content_type ?? a.contentType ?? "");
         if (!url || !MEDIA_DISCORDA.test(url)) continue;
@@ -214,17 +266,142 @@ function mediaZaczepki(m: any): Medium[] {
 // Discord dorabia podglądy GIF-ów po chwili (MESSAGE_UPDATE) — otwarte okienko zaczepki je dociąga.
 const sluchaczeAktualizacji = new Map<string, (m: any) => void>();
 
-function odczytajWiadomosc(content: string | undefined): { tekst: string; kanal?: string; } | null {
+interface Odczytana { tekst: string; kanal?: string; kod?: string; }
+
+function odczytajWiadomosc(content: string | undefined): Odczytana | null {
     if (!content) return null;
     const linie = content.split("\n");
     const ostatnia = linie[linie.length - 1];
-    if (!ostatnia.startsWith("-# 🔔") || !(ostatnia.includes(ZNACZNIK) || ostatnia.trimEnd().endsWith(KONCOWKA) || ostatnia.trimEnd().endsWith(STARA_KONCOWKA))) return null;
+    if (!linie[0].startsWith("👉") || !ostatnia.startsWith("-# 🔔") || !ostatnia.includes(ZNACZNIK)) return null;
     const srodek = linie.slice(1, -1);
-    const zaproszenie = srodek.find(l => l.startsWith("-# 🔊 <#"))?.match(/<#(\d{15,21})>/)?.[1];
+    const voice = srodek.find(l => l.startsWith("-# 🔊 <#")) ?? "";
     return {
-        tekst: srodek.filter(l => !l.startsWith("-# 🔊 <#")).map(l => l.replace(/^> ?/, "")).join("\n").trim(),
-        kanal: zaproszenie
+        // w okienku: sam tekst — bez linii z zaproszeniem i bez gołych linków do GIF-ów (te są w galerii)
+        tekst: srodek.filter(l => l.startsWith(">")).map(l => l.replace(/^> ?/, "")).join("\n").trim(),
+        kanal: voice.match(/<#(\d{15,21})>/)?.[1],
+        kod: voice.match(/discord\.gg\/([\w-]{2,32})/)?.[1],
     };
+}
+
+// ---------- karta: obrazek z zaczepką, który widzą osoby bez wtyczki (wygląda jak okienko Poke)
+function wczytajObrazek(src: string): Promise<HTMLImageElement | null> {
+    return new Promise(ok => {
+        const img = new Image();
+        img.crossOrigin = "anonymous"; // awatary z CDN Discorda mają CORS — inaczej canvas nie dałby się zapisać
+        img.onload = () => ok(img);
+        img.onerror = () => ok(null);
+        img.src = src;
+        setTimeout(() => ok(null), 4000);
+    });
+}
+
+function prostokat(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+    g.beginPath();
+    g.roundRect(x, y, w, h, r);
+}
+
+function zawin(g: CanvasRenderingContext2D, tekst: string, szer: number, maks: number): string[] {
+    const out: string[] = [];
+    for (const akapit of tekst.split("\n")) {
+        let linia = "";
+        for (const slowo of akapit.split(/\s+/)) {
+            const proba = linia ? linia + " " + slowo : slowo;
+            if (g.measureText(proba).width > szer && linia) { out.push(linia); linia = slowo; } else linia = proba;
+        }
+        out.push(linia);
+    }
+    if (out.length > maks) { out.length = maks; out[maks - 1] = out[maks - 1].replace(/\s*\S*$/, "") + "…"; }
+    return out;
+}
+
+/** Tekst bez znaczników Discorda (do karty): **x** → x, ||spoiler|| → █, <:emoji:id> → :emoji: */
+const goly = (t: string) => t
+    .replace(/\|\|([^|]+)\|\|/g, (_, x) => "█".repeat(Math.min(12, x.length)))
+    .replace(/<a?(:\w+:)\d+>/g, "$1").replace(/<[@#][!&]?\d+>/g, "@…")
+    .replace(/(\*\*|__|~~|`|\*|_)/g, "").replace(/^#+\s|^-#\s|^>\s?/gm, "");
+
+async function kartaZaczepki(tekst: string): Promise<File | null> {
+    const ja: any = UserStore.getCurrentUser();
+    if (!ja) return null;
+    const j = jezykWiadomosci();
+    const kolor = KOLOR_MOTYWU[motyw()];
+    const av = await wczytajObrazek(awatar(ja));
+    const rysuj = (zAwatarem: boolean) => {
+        const W = 1200, H = 600, c = document.createElement("canvas");
+        c.width = W; c.height = H;
+        const g = c.getContext("2d")!;
+        const font = "'gg sans', 'Segoe UI', 'Noto Sans', sans-serif";
+        prostokat(g, 0, 0, W, H, 40);
+        g.clip();
+        g.fillStyle = "#15161b";
+        g.fillRect(0, 0, W, H);
+        const blask = g.createRadialGradient(200, 150, 0, 200, 150, 620);
+        blask.addColorStop(0, kolor + "66");
+        blask.addColorStop(1, kolor + "00");
+        g.fillStyle = blask;
+        g.fillRect(0, 0, W, H);
+        const blask2 = g.createRadialGradient(W, H, 0, W, H, 520);
+        blask2.addColorStop(0, "#ff3d7133");
+        blask2.addColorStop(1, "#ff3d7100");
+        g.fillStyle = blask2;
+        g.fillRect(0, 0, W, H);
+        // awatar z obwódką
+        const cx = 150, cy = 165, r = 86;
+        g.fillStyle = kolor;
+        g.beginPath(); g.arc(cx, cy, r + 9, 0, Math.PI * 2); g.fill();
+        g.save();
+        g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.clip();
+        if (zAwatarem && av) g.drawImage(av, cx - r, cy - r, r * 2, r * 2);
+        else {
+            g.fillStyle = "#5865f2"; g.fillRect(cx - r, cy - r, r * 2, r * 2);
+            g.fillStyle = "#fff"; g.font = `800 84px ${font}`; g.textAlign = "center"; g.textBaseline = "middle";
+            g.fillText((ja.globalName || ja.username || "?")[0].toUpperCase(), cx, cy + 4);
+        }
+        g.restore();
+        g.font = `64px 'Segoe UI Emoji', 'Apple Color Emoji', sans-serif`;
+        g.textAlign = "center"; g.textBaseline = "middle";
+        g.fillText("👉", cx + r - 2, cy + r - 6);
+        // tytuł
+        g.textAlign = "left"; g.textBaseline = "alphabetic";
+        g.fillStyle = "#fff";
+        g.font = `800 62px ${font}`;
+        const tytul = tl(j, "n_tytul", { name: ja.globalName || ja.username });
+        g.fillText(zawin(g, tytul, 880, 1)[0], 280, 160);
+        g.fillStyle = "#a9adb8";
+        g.font = `500 32px ${font}`;
+        g.fillText(tl(j, "k_podtytul"), 282, 210);
+        // dymek z treścią
+        prostokat(g, 60, 290, W - 120, 170, 28);
+        g.fillStyle = "rgba(255,255,255,.07)";
+        g.fill();
+        g.strokeStyle = "rgba(255,255,255,.10)"; g.lineWidth = 2; g.stroke();
+        g.fillStyle = "#eef0f6";
+        g.font = `500 40px ${font}`;
+        const tresc = goly(tekst.trim()) || tl(j, "n_bezTresci");
+        const linie = zawin(g, tresc, W - 200, 3);
+        const y0 = 375 - (linie.length - 1) * 25;
+        linie.forEach((l, i) => g.fillText(l, 100, y0 + i * 50));
+        // pasek „pobierz”
+        prostokat(g, 60, 492, W - 120, 72, 36);
+        const pas = g.createLinearGradient(60, 0, W - 60, 0);
+        pas.addColorStop(0, kolor); pas.addColorStop(1, "#ff3d71");
+        g.fillStyle = pas; g.fill();
+        g.fillStyle = "#fff";
+        g.font = `700 30px ${font}`;
+        g.fillText("🔔 " + zawin(g, tl(j, "k_cta"), 700, 1)[0], 96, 539);
+        g.textAlign = "right";
+        g.font = `600 26px ${font}`;
+        g.fillText("Poke for Vencord ↗", W - 96, 538);
+        return c;
+    };
+    const naPlik = (c: HTMLCanvasElement) => new Promise<Blob | null>(ok => { try { c.toBlob(ok, "image/png"); } catch { ok(null); } });
+    try {
+        const blob = await naPlik(rysuj(true)) ?? await naPlik(rysuj(false));
+        return blob ? new File([blob], PLIK_KARTY, { type: "image/png" }) : null;
+    } catch (e) {
+        logger.warn("Nie udało się narysować karty", e);
+        return null;
+    }
 }
 
 // ================================================================= dźwięk
@@ -485,6 +662,11 @@ async function odbierz(message: any) {
     const ja = UserStore.getCurrentUser();
     const autor = message.author;
     if (!ja || !autor || autor.id === ja.id || autor.bot) return;
+    // tylko zaczepki wysłane wtyczką: przepisana albo skopiowana wiadomość nie ma ważnego podpisu
+    if (!await podpisOk(message.content, autor.id, ja.id, Date.parse(message.timestamp) || Date.now())) {
+        logger.info("Wiadomość wygląda jak zaczepka, ale nie ma ważnego podpisu — pomijam", autor.id);
+        return;
+    }
 
     // tylko prywatne DM-ki 1 na 1 — żadnych zaczepek przez kanały serwera ani grupy
     const kanal: any = ChannelStore.getChannel(message.channel_id);
@@ -504,7 +686,7 @@ async function odbierz(message: any) {
 
     if (s.dzwiek && !(dnd && s.dnd === "cicho")) zagraj(zaczepka.tekst);
     if (s.trzesienie) trzes();
-    if (s.okno) pokazOdebrana(autor, nazwa, zaczepka.tekst, message, zaczepka.kanal);
+    if (s.okno) pokazOdebrana(autor, nazwa, zaczepka, message);
     if (s.powiadomienie && !document.hasFocus()) {
         showNotification({
             title: tytul,
@@ -516,10 +698,10 @@ async function odbierz(message: any) {
     }
 }
 
-function pokazOdebrana(autor: any, nazwa: string, tekst: string, message: any, kanal?: string) {
+function pokazOdebrana(autor: any, nazwa: string, z: Odczytana, message: any) {
     const klucz = "vc-zaczepka-" + autor.id;
     closeModal(klucz);
-    openModal(props => <OknoOdebranej modalProps={props} autor={autor} nazwa={nazwa} tekst={tekst} message={message} kanal={kanal} />, { modalKey: klucz });
+    openModal(props => <OknoOdebranej modalProps={props} autor={autor} nazwa={nazwa} z={z} message={message} />, { modalKey: klucz });
 }
 
 /** Tekst zaczepki z formatowaniem Discorda (pogrubienia, emoji, spoilery…). Linki są tylko do kliknięcia. */
@@ -529,7 +711,7 @@ const sformatuj = (tekst: string, message?: any) =>
 function Galeria({ media }: { media: Medium[]; }) {
     if (!media.length) return null;
     return (
-        <div className={"vc-zaczepki-media vc-zaczepki-media-" + Math.min(media.length, 2)}>
+        <div className={"vc-poke-media vc-poke-media-" + Math.min(media.length, 2)}>
             {media.map(m => m.typ === "video"
                 ? <video key={m.url} src={m.url} autoPlay loop muted playsInline />
                 : <img key={m.url} src={m.url} alt="" loading="lazy" />)}
@@ -537,17 +719,74 @@ function Galeria({ media }: { media: Medium[]; }) {
     );
 }
 
+/** Pasek motywów pod nagłówkiem (ikonka 🎨 w rogu okienka) — zmiana od razu, bez wchodzenia w ustawienia. */
+function PasekMotywow() {
+    const { motyw: m } = settings.use(["motyw"]);
+    return (
+        <div className="vc-poke-pal">
+            {MOTYWY.map(x => (
+                <button key={x} type="button" className={x === motyw(m) ? "on" : ""} onClick={() => { settings.store.motyw = x; }}>
+                    <i style={{ background: KOLOR_MOTYWU[x] }} />{T(`mt_${x}` as Klucz)}
+                </button>
+            ))}
+        </div>
+    );
+}
+
+function Naglowek({ obrazek, tytul, podtytul, zamknij, reka }: { obrazek?: string; tytul: string; podtytul?: string; zamknij?: () => void; reka?: boolean; }) {
+    const [paleta, setPaleta] = useState(false);
+    return (
+        <>
+        <div className="vc-poke-head">
+            <div className="vc-poke-av">
+                {obrazek ? <img src={obrazek} alt="" /> : <span className="vc-poke-av-x">👉</span>}
+                {reka && <span className="vc-poke-hand">👉</span>}
+            </div>
+            <div className="vc-poke-ht">
+                <b>{tytul}</b>
+                {podtytul && <span>{podtytul}</span>}
+            </div>
+            {zamknij && <button type="button" className={"vc-poke-x" + (paleta ? " on" : "")} title={T("s_motyw")} aria-label={T("s_motyw")} onClick={() => setPaleta(x => !x)}>🎨</button>}
+            {zamknij && <button type="button" className="vc-poke-x" aria-label="Close" onClick={zamknij}>✕</button>}
+        </div>
+        {paleta && <PasekMotywow />}
+        </>
+    );
+}
+
+interface Przycisk { text: string; onClick: () => void; glowny?: boolean; wylaczony?: boolean; }
+const Przyciski = ({ lista, lewo }: { lista: Przycisk[]; lewo?: any; }) => (
+    <div className="vc-poke-foot">
+        {lewo && <span className="vc-poke-foot-hint">{lewo}</span>}
+        {lista.map(p => (
+            <button key={p.text} type="button" disabled={p.wylaczony} className={"vc-poke-btn" + (p.glowny ? " pri" : "")} onClick={p.onClick}>{p.text}</button>
+        ))}
+    </div>
+);
+
+// stare okienko Discorda (jak w DMLoggerze): samo tło i animacja, w środku wszystko nasze
+const ModalRoot = StaryModalRoot as unknown as (p: any) => any;
+
 // wejście na kanał voice tak, jakby się go kliknęło (ta sama funkcja, której używa Discord)
 const AkcjeVoice = findByPropsLazy("selectVoiceChannel");
 
-function OknoOdebranej({ modalProps, autor, nazwa, tekst, message, kanal }: { modalProps: RenderModalProps; autor: any; nazwa: string; tekst: string; message: any; kanal?: string; }) {
+function OknoOdebranej({ modalProps, autor, nazwa, z, message }: { modalProps: RenderModalProps; autor: any; nazwa: string; z: Odczytana; message: any; }) {
     const j = jezykPowiadomien();
-    // zaproszenie pokazujemy tylko na kanał, który widzisz (jesteś na tym serwerze i masz dostęp)
-    const kanalVoice: any = kanal ? ChannelStore.getChannel(kanal) : null;
-    const zaproszenie = kanalVoice && kanalVoice.guild_id ? { id: kanalVoice.id, nazwa: "#" + kanalVoice.name, serwer: GuildStore.getGuild(kanalVoice.guild_id)?.name ?? "" } : null;
-    const dolacz = () => {
-        modalProps.onClose();
-        try { AkcjeVoice.selectVoiceChannel(zaproszenie!.id); } catch (e) { logger.error("Nie udało się wejść na kanał", e); }
+    const zamknij = modalProps.onClose;
+    const { motyw: m } = settings.use(["motyw"]);
+    // zaproszenie: na kanał, który już widzisz (jesteś na serwerze) albo przez zaproszenie na serwer
+    const kanalVoice: any = z.kanal ? ChannelStore.getChannel(z.kanal) : null;
+    const naKanal = kanalVoice?.guild_id ? { nazwa: "#" + kanalVoice.name, serwer: GuildStore.getGuild(kanalVoice.guild_id)?.name ?? "" } : null;
+    const naSerwer = !naKanal && z.kod ? z.kod : null;
+    const dolacz = async () => {
+        zamknij();
+        try {
+            if (naKanal) return AkcjeVoice.selectVoiceChannel(z.kanal);
+            if (naSerwer && await openInviteModal(naSerwer) && z.kanal && await czekajNaKanal(z.kanal)) AkcjeVoice.selectVoiceChannel(z.kanal);
+        } catch (e) {
+            logger.error("Nie udało się wejść na kanał", e);
+            showToast({ text: T("w_blad"), variant: "critical" });
+        }
     };
     const [media, setMedia] = useState<Medium[]>(() => mediaZaczepki(message));
     useEffect(() => {
@@ -558,36 +797,68 @@ function OknoOdebranej({ modalProps, autor, nazwa, tekst, message, kanal }: { mo
         }));
         return () => void sluchaczeAktualizacji.delete(message.id);
     }, [message?.id]);
+    const otworz = { text: tl(j, "n_otworz"), onClick: () => { zamknij(); openPrivateChannel(autor.id); } };
     return (
-        <Modal
-            {...modalProps}
-            size={media.length ? "md" : "sm"}
-            title={tl(j, "n_tytul", { name: nazwa })}
-            subtitle={new Date().toLocaleTimeString(j, { hour: "2-digit", minute: "2-digit" })}
-            actions={zaproszenie ? [
-                { text: tl(j, "n_otworz"), variant: "secondary", onClick: () => { modalProps.onClose(); openPrivateChannel(autor.id); } },
-                { text: tl(j, "n_nieTeraz"), variant: "secondary", onClick: modalProps.onClose },
-                { text: "🔊 " + tl(j, "n_dolacz"), variant: "primary", onClick: dolacz },
-            ] : [
-                { text: tl(j, "n_otworz"), variant: "secondary", onClick: () => { modalProps.onClose(); openPrivateChannel(autor.id); } },
-                { text: tl(j, "n_oddaj"), variant: "secondary", onClick: () => { modalProps.onClose(); otworzWysylanie(autor.id); } },
-                { text: tl(j, "n_ok"), variant: "primary", onClick: modalProps.onClose },
-            ]}
-        >
-            <div className="vc-zaczepki-odebrana">
-                <img className="vc-zaczepki-awatar" src={awatar(autor)} alt="" />
-                <div className="vc-zaczepki-dymek">
-                    {tekst ? sformatuj(tekst, message) : !media.length && <span className="vc-zaczepki-pusto">{tl(j, "n_bezTresci")}</span>}
-                    <Galeria media={media} />
-                    {zaproszenie && (
-                        <div className="vc-zaczepki-zaproszenie">
-                            🔊 {tl(j, "n_zaprasza", { name: nazwa, kanal: zaproszenie.nazwa })}
-                            {zaproszenie.serwer && <small> · {zaproszenie.serwer}</small>}
+        <ModalRoot {...modalProps} size={media.length ? ModalSize.MEDIUM : ModalSize.SMALL} className={"vc-poke-root " + klasaOkna(m)}>
+            <div className="vc-poke-shine" />
+            <Naglowek obrazek={awatar(autor)} tytul={tl(j, "n_tytul", { name: nazwa })} podtytul={new Date().toLocaleTimeString(j, { hour: "2-digit", minute: "2-digit" })} zamknij={zamknij} reka />
+            <div className="vc-poke-body">
+                {(z.tekst || !media.length) && (
+                    <div className="vc-poke-bubble">{z.tekst ? sformatuj(z.tekst, message) : <span className="vc-poke-empty">{tl(j, "n_bezTresci")}</span>}</div>
+                )}
+                <Galeria media={media} />
+                {(naKanal || naSerwer) && (
+                    <div className="vc-poke-invite">
+                        <span className="vc-poke-invite-ic">🔊</span>
+                        <div>
+                            <b>{naKanal ? tl(j, "n_zaprasza", { name: nazwa, kanal: naKanal.nazwa }) : tl(j, "n_zaprosSerwer", { name: nazwa })}</b>
+                            <small>{naKanal ? naKanal.serwer : "discord.gg/" + naSerwer}</small>
                         </div>
-                    )}
-                </div>
+                    </div>
+                )}
             </div>
-        </Modal>
+            <Przyciski lista={naKanal || naSerwer ? [
+                otworz,
+                { text: tl(j, "n_nieTeraz"), onClick: zamknij },
+                { text: "🔊 " + tl(j, "n_dolacz"), onClick: dolacz, glowny: true },
+            ] : [
+                otworz,
+                { text: tl(j, "n_oddaj"), onClick: () => { zamknij(); otworzWysylanie(autor.id); } },
+                { text: tl(j, "n_ok"), onClick: zamknij, glowny: true },
+            ]} />
+        </ModalRoot>
+    );
+}
+
+/** Podgląd wyglądu w ustawieniach — zmienia się od razu razem z wybranym motywem. */
+function PodgladMotywu() {
+    const { motyw: m } = settings.use(["motyw"]);
+    const j = jezykPowiadomien();
+    const ja: any = UserStore.getCurrentUser();
+    return (
+        <section>
+            <Heading className={Margins.bottom8}>{T("s_podgladMotywu")}</Heading>
+            <div className={klasaOkna(m) + " vc-poke-mini"}>
+                <div className="vc-poke-shine" />
+                <Naglowek obrazek={ja ? awatar(ja) : undefined} tytul={tl(j, "n_tytul", { name: "jpdidi" })} podtytul="21:37" reka />
+                <div className="vc-poke-body">
+                    <div className="vc-poke-bubble">{T("p_przyklad")}</div>
+                    <div className="vc-poke-invite">
+                        <span className="vc-poke-invite-ic">🔊</span>
+                        <div><b>{tl(j, "n_zaprasza", { name: "jpdidi", kanal: "#granie" })}</b><small>Poke</small></div>
+                    </div>
+                </div>
+                <Przyciski lista={[
+                    { text: tl(j, "n_nieTeraz"), onClick: () => { } },
+                    { text: "🔊 " + tl(j, "n_dolacz"), onClick: () => { }, glowny: true },
+                ]} />
+            </div>
+            <Button size="small" className={Margins.top8} onClick={() => {
+                if (!ja) return;
+                pokazOdebrana({ id: ja.id, avatar: ja.avatar, username: "jpdidi" }, "jpdidi", { tekst: T("p_przyklad") }, null);
+                if (settings.store.trzesienie) trzes();
+            }}>{T("b_pokazPrzyklad")}</Button>
+        </section>
     );
 }
 
@@ -607,16 +878,32 @@ async function idDm(userId: string): Promise<string> {
     return body.id;
 }
 
-/** Mój kanał voice — tylko jeśli osoba, którą zaczepiam, jest na tym samym serwerze (inaczej i tak by nie weszła). */
-function mojKanalDla(userId: string): { id: string; nazwa: string; } | null {
+/** Kanał voice na serwerze, na którym teraz jestem (rozmowy w DM się nie liczą). */
+function mojKanal(): { id: string; nazwa: string; serwerId: string; serwer: string; } | null {
     const ja = UserStore.getCurrentUser()?.id;
     const v = ja ? VoiceStateStore.getVoiceStateForUser(ja) : undefined;
     if (!v?.channelId || !v.guildId) return null;
-    const naSerwerze = GuildMemberStore.isMember(v.guildId, userId)
-        || !!UserProfileStore.getMutualGuilds(userId)?.some(m => m.guild.id === v.guildId);
-    if (!naSerwerze) return null;
     const kanal: any = ChannelStore.getChannel(v.channelId);
-    return { id: v.channelId, nazwa: "#" + (kanal?.name ?? v.channelId) };
+    return { id: v.channelId, nazwa: "#" + (kanal?.name ?? v.channelId), serwerId: v.guildId, serwer: GuildStore.getGuild(v.guildId)?.name ?? "" };
+}
+
+const jestNaSerwerze = (userId: string, serwer: string) =>
+    GuildMemberStore.isMember(serwer, userId) || !!UserProfileStore.getMutualGuilds(userId)?.some(m => m.guild.id === serwer);
+
+/** Zaproszenie do wysłania: sam kanał, a gdy tej osoby nie ma na serwerze — także zaproszenie Discorda (24 h). */
+async function zaproszenieNa(userId: string, kanalId: string): Promise<{ kanal: string; kod?: string; } | null> {
+    const k: any = ChannelStore.getChannel(kanalId);
+    if (!k?.guild_id) return null;
+    if (!jestNaSerwerze(userId, k.guild_id)) await fetchUserProfile(userId).catch(() => { });
+    if (jestNaSerwerze(userId, k.guild_id)) return { kanal: kanalId };
+    try {
+        const { body } = await RestAPI.post({ url: `/channels/${kanalId}/invites`, body: { max_age: 86400, max_uses: 0, temporary: false } });
+        return body?.code ? { kanal: kanalId, kod: body.code } : null;
+    } catch (e) {
+        logger.warn("Nie udało się utworzyć zaproszenia", e);
+        showToast({ text: T("w_bladZapr"), variant: "critical" });
+        return null;
+    }
 }
 
 async function czekajNaKanal(id: string): Promise<boolean> {
@@ -624,9 +911,8 @@ async function czekajNaKanal(id: string): Promise<boolean> {
     return !!ChannelStore.getChannel(id);
 }
 
-async function zaczep(userId: string, tekst: string, pliki: File[] = [], kanalVoice?: string | null): Promise<boolean> {
-    // szybka zaczepka (kanalVoice === undefined): zaproszenie według ustawienia
-    if (kanalVoice === undefined) kanalVoice = settings.store.zapraszajNaKanal ? mojKanalDla(userId)?.id : null;
+/** kanal: undefined = według ustawienia (szybka zaczepka, /poke), null = bez zaproszenia. */
+async function zaczep(userId: string, tekst: string, pliki: File[] = [], opcje: { kanal?: string | null; gify?: string[]; } = {}): Promise<boolean> {
     if (userId === UserStore.getCurrentUser()?.id) {
         showToast({ text: T("w_siebie"), variant: "critical" });
         return false;
@@ -639,14 +925,19 @@ async function zaczep(userId: string, tekst: string, pliki: File[] = [], kanalVo
 
     ostatnioWyslane.set(userId, Date.now());
     try {
+        const kanalVoice = opcje.kanal === undefined ? (settings.store.zapraszajNaKanal ? mojKanal()?.id : null) : opcje.kanal;
+        const zapr = kanalVoice ? await zaproszenieNa(userId, kanalVoice) : null;
         const kanal = await idDm(userId);
-        const content = zbudujWiadomosc(tekst, kanalVoice ?? undefined);
-        if (await czekajNaKanal(kanal)) {
+        const gotowy = await czekajNaKanal(kanal);
+        const karta = gotowy && settings.store.karta ? await kartaZaczepki(tekst) : null;
+        const content = await zbudujWiadomosc(tekst, userId, { kanal: zapr?.kanal, kod: zapr?.kod, gify: opcje.gify, karta: !!karta });
+        const wszystkie = karta ? [karta, ...pliki] : pliki;
+        if (gotowy) {
             // obrazki/GIF-y lecą jako zwykłe załączniki Discorda (te same, co przy wklejaniu na czat)
-            const opcje: any = pliki.length
-                ? { attachmentsToUpload: pliki.map(f => new CloudUpload({ file: f, platform: CloudUploadPlatform.WEB } as any, kanal)) }
+            const extra: any = wszystkie.length
+                ? { attachmentsToUpload: wszystkie.map(f => new CloudUpload({ file: f, platform: CloudUploadPlatform.WEB } as any, kanal)) }
                 : {};
-            await sendMessage(kanal, { content }, true, opcje);
+            await sendMessage(kanal, { content }, true, extra);
         } else if (!pliki.length) {
             await RestAPI.post({ url: Constants.Endpoints.MESSAGES(kanal), body: { content } });
         } else throw new Error("DM channel not ready");
@@ -664,19 +955,37 @@ function otworzWysylanie(userId: string) {
     openModal(props => <OknoWysylania modalProps={props} userId={userId} />);
 }
 
+// ---------- ulubione GIF-y z Discorda (te z gwiazdką w wyborze GIF-ów na czacie)
+interface Gif { url: string; src: string; wideo: boolean; }
+function ulubioneGify(): Gif[] {
+    try { UserSettingsActionCreators.FrecencyUserSettingsActionCreators?.loadIfNecessary?.(); } catch { /* jeszcze nie wczytane */ }
+    const gify = (UserSettingsProtoStore as any)?.frecencyWithoutFetchingLatest?.favoriteGifs?.gifs ?? {};
+    return Object.entries<any>(gify)
+        .map(([url, g]) => ({ url, src: g?.src || url, wideo: g?.format === 2 || /\.(mp4|webm)(\?|$)/i.test(g?.src ?? ""), kolejnosc: Number(g?.order ?? 0) }))
+        .filter(g => /^https:\/\//.test(g.url) && /^https:\/\//.test(g.src))
+        .sort((a, b) => b.kolejnosc - a.kolejnosc)
+        .slice(0, 80);
+}
+
 function OknoWysylania({ modalProps, userId }: { modalProps: RenderModalProps; userId: string; }) {
     const [tekst, setTekst] = useState<string>(settings.store.domyslnaTresc);
     const [pliki, setPliki] = useState<{ plik: File; url: string; }[]>([]);
+    const [gify, setGify] = useState<Gif[]>([]);
+    const [panelGifow, setPanelGifow] = useState(false);
+    const [listaGifow, setListaGifow] = useState<Gif[]>([]);
     const [wysylanie, setWysylanie] = useState(false);
     const [, odswiez] = useState(0);
+    const pole = useRef<HTMLTextAreaElement>(null);
 
     useEffect(() => {
         const i = setInterval(() => odswiez(x => x + 1), 1000);
+        setTimeout(() => pole.current?.focus(), 50);
         return () => clearInterval(i);
     }, []);
     const [wszystkieUrl] = useState<string[]>([]); // do sprzątnięcia podglądów po zamknięciu okienka
     useEffect(() => () => wszystkieUrl.forEach(u => URL.revokeObjectURL(u)), []);
 
+    const miejsca = MAKS_PLIKOW - pliki.length - gify.length;
     const dodaj = (lista: FileList | File[] | null | undefined) => {
         const nowe: { plik: File; url: string; }[] = [];
         for (const f of Array.from(lista ?? [])) {
@@ -686,95 +995,127 @@ function OknoWysylania({ modalProps, userId }: { modalProps: RenderModalProps; u
             wszystkieUrl.push(url);
             nowe.push({ plik: f, url });
         }
-        if (nowe.length) setPliki(stare => [...stare, ...nowe].slice(0, MAKS_PLIKOW));
+        if (nowe.length) setPliki(stare => [...stare, ...nowe].slice(0, Math.max(0, MAKS_PLIKOW - gify.length)));
     };
-    const usun = (i: number) => setPliki(stare => stare.filter((_, k) => k !== i));
+    const przelaczGif = (g: Gif) => setGify(stare => stare.some(x => x.url === g.url)
+        ? stare.filter(x => x.url !== g.url)
+        : stare.length + pliki.length >= MAKS_PLIKOW ? stare : [...stare, g]);
 
-    const kanalVoice = mojKanalDla(userId);
+    // zaproszenie na mój kanał voice — jeśli tej osoby nie ma na serwerze, dostanie też zaproszenie na serwer
+    const [kanalVoice] = useState(mojKanal);
+    const [naSerwerze, setNaSerwerze] = useState(() => !!kanalVoice && jestNaSerwerze(userId, kanalVoice.serwerId));
+    useEffect(() => {
+        if (!kanalVoice || naSerwerze) return;
+        fetchUserProfile(userId).then(() => setNaSerwerze(jestNaSerwerze(userId, kanalVoice.serwerId))).catch(() => { });
+    }, []);
     const [zapros, setZapros] = useState<boolean>(settings.store.zapraszajNaKanal);
+
     const zostalo = pozostalo(userId);
     const wyslij = async () => {
         if (zostalo > 0 || wysylanie) return;
         setWysylanie(true);
-        const ok = await zaczep(userId, tekst, pliki.map(p => p.plik), zapros && kanalVoice ? kanalVoice.id : null);
+        const ok = await zaczep(userId, tekst, pliki.map(p => p.plik), { kanal: zapros && kanalVoice ? kanalVoice.id : null, gify: gify.map(g => g.url) });
         setWysylanie(false);
         if (ok) modalProps.onClose();
     };
+    const u: any = UserStore.getUser(userId);
+    const { motyw: m } = settings.use(["motyw"]);
 
     return (
-        <Modal
-            {...modalProps}
-            size="sm"
-            title={T("w_tytul", { name: nazwaUzytkownika(userId) })}
-            subtitle={T("w_podtytul")}
-            notice={zostalo > 0 ? { message: T("w_odczekaj", { s: zostalo }), type: "warning" } : undefined}
-            actions={[
-                { text: T("w_anuluj"), variant: "secondary", onClick: modalProps.onClose },
-                { text: T("w_wyslij"), variant: "primary", onClick: wyslij, loading: wysylanie, disabled: zostalo > 0 },
-            ]}
-        >
+        <ModalRoot {...modalProps} size={ModalSize.SMALL} className={"vc-poke-root " + klasaOkna(m)}>
+            <div className="vc-poke-shine" />
+            <Naglowek obrazek={u ? awatar(u) : undefined} tytul={T("w_tytul", { name: nazwaUzytkownika(userId) })} podtytul={T("w_podtytul")} zamknij={modalProps.onClose} />
             <div
-                className="vc-zaczepki-wysylanie"
+                className="vc-poke-body"
                 onDragOver={e => e.preventDefault()}
                 onDrop={e => { e.preventDefault(); dodaj(e.dataTransfer?.files); }}
             >
-                <Heading className={Margins.bottom8}>{T("w_tresc")}</Heading>
-                <TextArea
-                    value={tekst}
-                    onChange={setTekst}
-                    placeholder={T("w_placeholder")}
-                    maxLength={500}
-                    autosize
-                    autoFocus
-                    onPaste={e => { if (e.clipboardData?.files?.length) { e.preventDefault(); dodaj(e.clipboardData.files); } }}
-                    onKeyDown={e => {
-                        if (e.key === "Enter" && !e.shiftKey) {
-                            e.preventDefault();
-                            wyslij();
-                        }
-                    }}
-                />
-                <div className="vc-zaczepki-pasek">
-                    <label className="vc-zaczepki-zalacz">
-                        📎 {T("w_zalacz")}
-                        <input type="file" accept="image/*,video/*" multiple hidden onChange={e => { dodaj(e.currentTarget.files); e.currentTarget.value = ""; }} />
-                    </label>
-                    <span>Enter = {T("w_wyslij")} · Shift+Enter = ↵</span>
+                <div className="vc-poke-field">
+                    <textarea
+                        ref={pole}
+                        className="vc-poke-input"
+                        value={tekst}
+                        rows={3}
+                        maxLength={500}
+                        placeholder={T("w_placeholder")}
+                        onChange={e => setTekst(e.currentTarget.value)}
+                        onPaste={e => { if (e.clipboardData?.files?.length) { e.preventDefault(); dodaj(e.clipboardData.files); } }}
+                        onKeyDown={e => {
+                            if (e.key === "Enter" && !e.shiftKey) {
+                                e.preventDefault();
+                                wyslij();
+                            }
+                        }}
+                    />
+                    <div className="vc-poke-tools">
+                        <label className="vc-poke-tool" title={T("w_mediaPodpowiedz")}>
+                            📎 {T("w_zalacz")}
+                            <input type="file" accept="image/*,video/*" multiple hidden onChange={e => { dodaj(e.currentTarget.files); e.currentTarget.value = ""; }} />
+                        </label>
+                        <button type="button" className={"vc-poke-tool" + (panelGifow ? " on" : "")} onClick={() => { setListaGifow(ulubioneGify()); setPanelGifow(x => !x); }}>
+                            ★ {T("w_gify")}
+                        </button>
+                        <span className="vc-poke-count">{tekst.length}/500</span>
+                    </div>
                 </div>
-                <Paragraph className={Margins.top8} size="sm">{T("w_mediaPodpowiedz")}</Paragraph>
-                {kanalVoice && (
-                    <label className="vc-zaczepki-zapros">
-                        <input type="checkbox" checked={zapros} onChange={e => setZapros(e.currentTarget.checked)} />
-                        🔊 {T("w_zapros", { kanal: kanalVoice.nazwa })}
-                    </label>
-                )}
-                {pliki.length > 0 && (
-                    <div className="vc-zaczepki-miniatury">
-                        {pliki.map((p, i) => (
-                            <div key={p.url} className="vc-zaczepki-miniatura">
-                                {p.plik.type.startsWith("video/") ? <video src={p.url} muted /> : <img src={p.url} alt="" />}
-                                <button type="button" aria-label={T("w_usun")} onClick={() => usun(i)}>✕</button>
-                            </div>
-                        ))}
+                {panelGifow && (
+                    <div className="vc-poke-gifs">
+                        {listaGifow.length ? listaGifow.map(g => (
+                            <button key={g.url} type="button" className={"vc-poke-gif" + (gify.some(x => x.url === g.url) ? " on" : "")} onClick={() => przelaczGif(g)}>
+                                {g.wideo ? <video src={g.src} autoPlay loop muted playsInline /> : <img src={g.src} alt="" loading="lazy" />}
+                            </button>
+                        )) : <div className="vc-poke-empty">{T("w_brakGifow")}</div>}
                     </div>
                 )}
-                {tekst.trim() && (
-                    <>
-                        <Heading className={Margins.top16 + " " + Margins.bottom8}>{T("w_podglad")}</Heading>
-                        <div className="vc-zaczepki-dymek vc-zaczepki-podglad">{sformatuj(tekst.trim())}</div>
-                    </>
+                {(pliki.length > 0 || gify.length > 0) && (
+                    <div className="vc-poke-thumbs">
+                        {pliki.map((p, i) => (
+                            <div key={p.url} className="vc-poke-thumb">
+                                {p.plik.type.startsWith("video/") ? <video src={p.url} muted /> : <img src={p.url} alt="" />}
+                                <button type="button" aria-label={T("w_usun")} onClick={() => setPliki(st => st.filter((_, k) => k !== i))}>✕</button>
+                            </div>
+                        ))}
+                        {gify.map(g => (
+                            <div key={g.url} className="vc-poke-thumb">
+                                {g.wideo ? <video src={g.src} autoPlay loop muted playsInline /> : <img src={g.src} alt="" />}
+                                <button type="button" aria-label={T("w_usun")} onClick={() => przelaczGif(g)}>✕</button>
+                            </div>
+                        ))}
+                        {miejsca <= 0 && <span className="vc-poke-empty">max {MAKS_PLIKOW}</span>}
+                    </div>
                 )}
+                {kanalVoice && (
+                    <button type="button" className={"vc-poke-switch" + (zapros ? " on" : "")} onClick={() => setZapros(x => !x)}>
+                        <span className="vc-poke-switch-ic">🔊</span>
+                        <span className="vc-poke-switch-t">
+                            <b>{T("w_zapros", { kanal: kanalVoice.nazwa })}</b>
+                            <small>{naSerwerze ? kanalVoice.serwer : T("w_zaprosSerwer", { serwer: kanalVoice.serwer })}</small>
+                        </span>
+                        <span className="vc-poke-toggle"><i /></span>
+                    </button>
+                )}
+                {tekst.trim() && (
+                    <div className="vc-poke-preview">
+                        <span className="vc-poke-label">{T("w_podglad")}</span>
+                        <div className="vc-poke-bubble">{sformatuj(tekst.trim())}</div>
+                    </div>
+                )}
+                {zostalo > 0 && <div className="vc-poke-notice">⏳ {T("w_odczekaj", { s: zostalo })}</div>}
             </div>
-        </Modal>
+            <Przyciski lewo="Enter ↵" lista={[
+                { text: T("w_anuluj"), onClick: modalProps.onClose },
+                { text: wysylanie ? "…" : "👉 " + T("w_wyslij"), onClick: wyslij, glowny: true, wylaczony: zostalo > 0 || wysylanie },
+            ]} />
+        </ModalRoot>
     );
 }
 
 // ================================================================= menu kontekstowe
 const menuUzytkownika: NavContextMenuPatchCallback = (children, { user }: { user?: { id: string; }; }) => {
     if (!user || user.id === UserStore.getCurrentUser()?.id) return;
-    const { dozwoleni, zablokowani } = settings.store;
+    const { zablokowani } = settings.store;
 
-    // „Zaczep…” (klik = okienko wysyłania, najechanie = blokowanie / zawsze pozwalaj dla tej osoby) i „Szybka zaczepka”
+    // „Zaczep…” (klik = okienko wysyłania, najechanie = blokowanie tej osoby) i „Szybka zaczepka”
     children.push(
         <Menu.MenuGroup>
             <Menu.MenuItem id="vc-zaczepki-zaczep" label={`👉 ${T("m_zaczep")}`} action={() => otworzWysylanie(user.id)}>
@@ -783,12 +1124,6 @@ const menuUzytkownika: NavContextMenuPatchCallback = (children, { user }: { user
                 label={T("m_blokuj")}
                 checked={lista(zablokowani).includes(user.id)}
                 action={() => przelacz("zablokowani", user.id)}
-            />
-            <Menu.MenuCheckboxItem
-                id="vc-zaczepki-zawsze"
-                label={T("m_zawsze")}
-                checked={lista(dozwoleni).includes(user.id)}
-                action={() => przelacz("dozwoleni", user.id)}
             />
             </Menu.MenuItem>
             <Menu.MenuItem id="vc-zaczepki-szybka" label={`⚡ ${T("m_szybka")}`} action={() => zaczep(user.id, settings.store.domyslnaTresc)} />

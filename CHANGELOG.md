@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.7.0
+- **New installer: Poke-Setup.exe** instead of the .cmd – a small window with 7 languages: pick your Vencord folder (or download a fresh one), click Install. It brings its own portable Node.js and pnpm, backs up the old plugin folder, touches no other userplugin, hooks Vencord into Discord and restarts it. The plugin's auto-updater builds with the same Node.js.
+- **Poke windows got their own look**, with 7 styles like DMLogger has: Poke, Discord, Cyber, Anime, Terminal, Vaporwave, Minimal. Change it in the settings (with a live preview and a “Show a sample poke” button) or straight from the 🎨 icon in the corner of any Poke window.
+- **Favorite GIFs**: the ★ button in the Poke… window shows the GIFs you starred in Discord's GIF picker – click to add up to 4.
+- **Pokes are signed**: every poke carries an invisible signature tied to the sender, the receiver, the text and the time. Only the plugin can send one – a poke typed by hand or copied from chat doesn't pop up for anyone, and an old one expires after 15 minutes. Pokes from versions before 1.7.0 are no longer accepted, so update everyone (it happens automatically).
+- **Poke card for people without the plugin**: the poke comes with a picture that looks like the Poke popup (your avatar, the text and “Install Poke”) instead of a plain link. Can be switched off; then Discord shows the banner under the link again.
+- **Voice channel invites fixed**: the option now shows whenever you're in a voice channel on a server. If the other person isn't on that server, they get a server invite too (24 h) and Join takes them through it straight into your channel.
+- The “Poke…” submenu only has “Block pokes from this person” now; “Always allow” stays in the settings.
+
 ## 1.6.0
 - Voice channel invites: if you're in a voice channel on a server the other person is also on, the poke invites them to it (“Invite to my channel #name” in the Poke… window, on by default, also for Quick poke). They get “🔊 Join channel” / “Not now” in the poke popup, and Join puts them straight into your channel. People without the plugin see a normal clickable channel link.
 - The per-person switches (block pokes / always allow) are now in a submenu of “Poke…” – click Poke… to send, hover it for the switches. The separate “Pokes ›” submenu is gone.

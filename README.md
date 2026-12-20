@@ -3,7 +3,7 @@
 <p align="center">A Vencord plugin that brings back TeamSpeak's pokes. Someone pokes you and you get a popup in the middle of the screen, the Discord window shakes and a voice says “Hey, wake up!”. 7 languages, 3 voices.</p>
 <p align="center"><a href="README.md" title="English"><img src="docs/flags/en.svg" width="24" alt="English"></a> <a href="docs/readme/README.pl.md" title="Polski"><img src="docs/flags/pl.svg" width="24" alt="Polski"></a></p>
 <p align="center">
-  <a href="https://yasaiek.github.io/Poke-for-Vencord/download/Poke-Installer.cmd"><b>⬇ Installer for Windows</b></a> &nbsp;·&nbsp;
+  <a href="https://github.com/Yasaiek/Poke-for-Vencord/releases/latest/download/Poke-Setup.exe"><b>⬇ Installer for Windows</b></a> &nbsp;·&nbsp;
   <a href="https://yasaiek.github.io/Poke-for-Vencord/download/Poke-plugin.zip">Plugin .zip</a> &nbsp;·&nbsp;
   <a href="https://yasaiek.github.io/Poke-for-Vencord/"><b>🌐 Website</b></a> &nbsp;·&nbsp;
   <a href="CHANGELOG.md">Changelog</a> &nbsp;·&nbsp;
@@ -37,10 +37,10 @@
 
 ## Tutorial
 
-1. **Download the installer** – Get [Poke-Installer.cmd](https://yasaiek.github.io/Poke-for-Vencord/download/Poke-Installer.cmd) and run it.
+1. **Download the installer** – Get [Poke-Setup.exe](https://github.com/Yasaiek/Poke-for-Vencord/releases/latest/download/Poke-Setup.exe) and run it. It opens a small window: pick your Vencord folder (or let it download a fresh one) and click Install.
 2. **Let it find Vencord** – It looks for Vencord built from source in the usual places (Documents, Desktop, Downloads…). If it's not there, paste the path, or press Enter and it installs Vencord from source for you.
 3. **It installs only Poke** – The plugin goes to `Vencord/src/userplugins/pokes`. Nothing is deleted: your other userplugins and their files stay as they are, and the installer lists them so you can see it.
-4. **Build and restart** – The installer runs `pnpm build` and asks whether to restart Discord.
+4. **Build and restart** – The installer gets a portable Node.js and pnpm (nothing is installed system-wide), builds Vencord, hooks it into Discord if needed and restarts Discord. A backup of the old plugin folder and `dist` goes to `%LOCALAPPDATA%\Yasaiek\Poke\backup`.
 5. **Turn it on** – Discord → Settings → Vencord → Plugins → check **Poke** is on (it's enabled by default). Its settings are in the plugin's cog.
 6. **Poke someone** – Right-click a person → Poke… (or Quick poke to send your default text at once). Enter sends, Shift+Enter makes a new line.
 
@@ -76,7 +76,7 @@ They're generated with [Chatterbox Multilingual](https://github.com/resemble-ai/
 Client mods, Vencord included, are against Discord's Terms of Service. The plugin only sends normal messages when you click, but you use it at your own risk.
 
 **Windows warns about the installer.**  
-It's a plain `.cmd` text file, not signed. You can open it in Notepad and read every line before running it.
+`Poke-Setup.exe` isn't code-signed, so SmartScreen may ask – click *More info → Run anyway*. It's built from [`installer/`](installer) (Go, no dependencies); you can build it yourself with `go build` there.
 
 ## For developers
 

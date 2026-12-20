@@ -176,3 +176,533 @@
 }
 
 .vc-zaczepki-zaproszenie small { font-weight: 400; color: var(--text-muted); }
+
+/* ================================================================ okienka Poke (motywy jak w DMLoggerze) */
+.vc-poke {
+    --p-acc: #ff6a3d;
+    --p-acc2: #ff3d71;
+    --p-on: #fff;
+    --p-bg: #17181d;
+    --p-bg2: #1f2027;
+    --p-card: rgb(255 255 255 / 6%);
+    --p-line: rgb(255 255 255 / 9%);
+    --p-text: #eef0f6;
+    --p-muted: #9aa0ad;
+    --p-radius: 18px;
+    --p-r2: 12px;
+    --p-font: "gg sans", "Segoe UI", system-ui, sans-serif;
+    --p-glow: 0 24px 60px rgb(0 0 0 / 55%);
+    --p-shine: radial-gradient(420px 200px at 15% -10%, rgb(255 106 61 / 35%), transparent 70%), radial-gradient(360px 220px at 110% 120%, rgb(255 61 113 / 22%), transparent 70%);
+    position: relative;
+    color: var(--p-text);
+    font-family: var(--p-font);
+    background: var(--p-bg);
+    border: 1px solid var(--p-line);
+    border-radius: var(--p-radius);
+    box-shadow: var(--p-glow);
+    overflow: hidden;
+}
+
+.vc-poke-t-discord {
+    --p-acc: var(--brand-500, #5865f2);
+    --p-acc2: var(--brand-560, #4752c4);
+    --p-bg: var(--modal-background, var(--background-primary, #313338));
+    --p-bg2: var(--background-secondary, #2b2d31);
+    --p-card: var(--background-secondary, #2b2d31);
+    --p-line: var(--border-subtle, rgb(255 255 255 / 6%));
+    --p-text: var(--text-default, var(--text-normal, #dbdee1));
+    --p-muted: var(--text-muted, #949ba4);
+    --p-radius: 10px;
+    --p-r2: 8px;
+    --p-shine: none;
+}
+
+.vc-poke-t-cyber {
+    --p-acc: #00e5ff;
+    --p-acc2: #ff2bd6;
+    --p-on: #031015;
+    --p-bg: #070b12;
+    --p-bg2: #0c1220;
+    --p-card: linear-gradient(90deg, rgb(0 229 255 / 9%), rgb(255 43 214 / 7%));
+    --p-line: rgb(0 229 255 / 30%);
+    --p-text: #d8fbff;
+    --p-muted: #6fb7c4;
+    --p-radius: 0;
+    --p-r2: 0;
+    --p-font: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+    --p-glow: 0 0 0 1px rgb(255 43 214 / 25%), 0 0 40px rgb(0 229 255 / 22%);
+    --p-shine: repeating-linear-gradient(0deg, rgb(255 255 255 / 3%) 0 1px, transparent 1px 3px), radial-gradient(400px 160px at 0 0, rgb(0 229 255 / 18%), transparent 70%);
+    clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+}
+
+.vc-poke-t-anime {
+    --p-acc: #ff5fa2;
+    --p-acc2: #a78bfa;
+    --p-bg: #241a2c;
+    --p-bg2: #2e2138;
+    --p-card: linear-gradient(135deg, rgb(255 95 162 / 16%), rgb(167 139 250 / 16%));
+    --p-line: rgb(255 95 162 / 30%);
+    --p-text: #fff0f7;
+    --p-muted: #f0a8cc;
+    --p-radius: 26px;
+    --p-r2: 18px;
+    --p-glow: 0 18px 50px rgb(255 95 162 / 25%);
+    --p-shine: radial-gradient(300px 180px at 100% 0, rgb(255 95 162 / 30%), transparent 70%), radial-gradient(300px 180px at 0 100%, rgb(167 139 250 / 28%), transparent 70%);
+}
+
+.vc-poke-t-terminal {
+    --p-acc: #33ff66;
+    --p-acc2: #1fbf4a;
+    --p-on: #021006;
+    --p-bg: #050805;
+    --p-bg2: #0a110a;
+    --p-card: #081008;
+    --p-line: #1f5f2f;
+    --p-text: #b6ffb6;
+    --p-muted: #2fbf55;
+    --p-radius: 3px;
+    --p-r2: 2px;
+    --p-font: "Cascadia Mono", Consolas, "Courier New", monospace;
+    --p-glow: 0 0 0 1px #1f5f2f, 0 0 30px rgb(51 255 102 / 10%);
+    --p-shine: repeating-linear-gradient(0deg, rgb(51 255 102 / 4%) 0 1px, transparent 1px 3px);
+}
+
+.vc-poke-t-vapor {
+    --p-acc: #ff71ce;
+    --p-acc2: #01cdfe;
+    --p-bg: #1a1033;
+    --p-bg2: #24164a;
+    --p-card: linear-gradient(135deg, rgb(185 103 255 / 22%), rgb(1 205 254 / 12%));
+    --p-line: rgb(185 103 255 / 40%);
+    --p-text: #fbeaff;
+    --p-muted: #c9a8ff;
+    --p-radius: 14px;
+    --p-r2: 10px;
+    --p-glow: 0 20px 60px rgb(255 113 206 / 25%);
+    --p-shine: linear-gradient(180deg, rgb(255 113 206 / 22%), transparent 45%), repeating-linear-gradient(90deg, rgb(1 205 254 / 6%) 0 1px, transparent 1px 28px);
+}
+
+.vc-poke-t-minimal {
+    --p-acc: var(--text-default, #dbdee1);
+    --p-acc2: var(--text-default, #dbdee1);
+    --p-on: var(--background-primary, #313338);
+    --p-bg: var(--background-primary, #313338);
+    --p-bg2: var(--background-secondary, #2b2d31);
+    --p-card: transparent;
+    --p-line: var(--background-modifier-accent, rgb(255 255 255 / 10%));
+    --p-text: var(--text-default, #dbdee1);
+    --p-muted: var(--text-muted, #949ba4);
+    --p-radius: 6px;
+    --p-r2: 4px;
+    --p-glow: 0 10px 30px rgb(0 0 0 / 35%);
+    --p-shine: none;
+}
+
+/* okienko Discorda (stare ModalRoot): zostawiamy mu animację i tło, wygląd jest nasz */
+.vc-poke-root {
+    background: var(--p-bg) !important;
+    border-radius: var(--p-radius) !important;
+    min-height: 0 !important;
+}
+
+.vc-poke-shine {
+    position: absolute;
+    inset: 0;
+    background: var(--p-shine);
+    pointer-events: none;
+}
+
+.vc-poke-head, .vc-poke-body, .vc-poke-foot { position: relative; }
+
+.vc-poke-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 18px 10px;
+}
+
+.vc-poke-av { position: relative; flex: none; }
+
+.vc-poke-av img, .vc-poke-av-x {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--p-bg2);
+    box-shadow: 0 0 0 3px var(--p-bg), 0 0 0 5px var(--p-acc);
+    object-fit: cover;
+    font-size: 26px;
+}
+
+.vc-poke-t-cyber .vc-poke-av img, .vc-poke-t-terminal .vc-poke-av img { border-radius: 2px; }
+
+.vc-poke-hand {
+    position: absolute;
+    right: -8px;
+    bottom: -6px;
+    font-size: 24px;
+    filter: drop-shadow(0 2px 4px rgb(0 0 0 / 50%));
+    animation: vc-poke-szturch 1.2s ease-in-out infinite;
+}
+
+.vc-poke-ht { flex: 1; min-width: 0; }
+
+.vc-poke-ht b {
+    display: block;
+    font-size: 19px;
+    font-weight: 800;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.vc-poke-ht span {
+    display: block;
+    margin-top: 2px;
+    color: var(--p-muted);
+    font-size: 13px;
+    line-height: 1.35;
+}
+
+.vc-poke-t-cyber .vc-poke-ht b { text-transform: uppercase; letter-spacing: .06em; text-shadow: 0 0 10px var(--p-acc); }
+.vc-poke-t-terminal .vc-poke-ht b::before { content: "> "; color: var(--p-acc); }
+.vc-poke-t-anime .vc-poke-ht b::after { content: " ✨"; }
+.vc-poke-t-vapor .vc-poke-ht b { background: linear-gradient(90deg, #ff71ce, #01cdfe); -webkit-background-clip: text; background-clip: text; color: transparent; letter-spacing: .04em; }
+
+.vc-poke-x {
+    align-self: flex-start;
+    width: 30px;
+    height: 30px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--p-card);
+    color: var(--p-muted);
+    font-size: 14px;
+    cursor: pointer;
+    transition: color .15s, background .15s;
+}
+
+.vc-poke-x:hover { color: var(--p-text); background: var(--p-line); }
+
+.vc-poke-body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 6px 18px 14px;
+    max-height: 62vh;
+    overflow-y: auto;
+}
+
+.vc-poke-bubble {
+    padding: 12px 14px;
+    border-radius: 4px var(--p-r2) var(--p-r2);
+    background: var(--p-card);
+    border: 1px solid var(--p-line);
+    color: var(--p-text);
+    font-size: 16px;
+    line-height: 1.42;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-height: 36vh;
+    overflow-y: auto;
+}
+
+.vc-poke-t-minimal .vc-poke-bubble { border: 0; border-left: 3px solid var(--p-line); border-radius: 0; padding: 4px 12px; }
+.vc-poke-t-terminal .vc-poke-bubble::before { content: "$ "; color: var(--p-acc); }
+
+.vc-poke-empty { color: var(--p-muted); font-style: italic; font-size: 14px; }
+
+.vc-poke-media { display: grid; gap: 6px; }
+.vc-poke-media-2 { grid-template-columns: 1fr 1fr; }
+
+.vc-poke-media img, .vc-poke-media video {
+    width: 100%;
+    max-height: 320px;
+    object-fit: contain;
+    border-radius: var(--p-r2);
+    background: rgb(0 0 0 / 25%);
+}
+
+.vc-poke-invite {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: var(--p-r2);
+    background: color-mix(in srgb, #23a55a 16%, transparent);
+    border: 1px solid color-mix(in srgb, #23a55a 40%, transparent);
+}
+
+.vc-poke-invite-ic {
+    width: 36px;
+    height: 36px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #23a55a;
+    font-size: 17px;
+}
+
+.vc-poke-invite b { display: block; font-size: 14.5px; }
+.vc-poke-invite small { display: block; color: var(--p-muted); font-size: 12.5px; margin-top: 1px; }
+
+.vc-poke-foot {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 12px 18px 18px;
+    flex-wrap: wrap;
+}
+
+.vc-poke-foot-hint { margin-right: auto; color: var(--p-muted); font-size: 12px; }
+
+.vc-poke-btn {
+    border: 1px solid var(--p-line);
+    border-radius: calc(var(--p-r2) - 2px);
+    padding: 9px 15px;
+    background: var(--p-card);
+    color: var(--p-text);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform .12s, filter .15s, background .15s;
+}
+
+.vc-poke-btn:hover { filter: brightness(1.15); }
+.vc-poke-btn:active { transform: scale(.97); }
+.vc-poke-btn:disabled { opacity: .45; cursor: default; filter: none; transform: none; }
+
+.vc-poke-btn.pri {
+    border-color: transparent;
+    background: linear-gradient(135deg, var(--p-acc), var(--p-acc2));
+    color: var(--p-on);
+    box-shadow: 0 6px 18px color-mix(in srgb, var(--p-acc) 35%, transparent);
+}
+
+.vc-poke-t-cyber .vc-poke-btn, .vc-poke-t-terminal .vc-poke-btn { text-transform: uppercase; letter-spacing: .05em; font-size: 12.5px; }
+.vc-poke-t-cyber .vc-poke-btn.pri { box-shadow: 0 0 16px var(--p-acc); }
+.vc-poke-t-terminal .vc-poke-btn.pri { background: var(--p-acc); }
+.vc-poke-t-minimal .vc-poke-btn.pri { background: var(--p-text); box-shadow: none; }
+.vc-poke-t-anime .vc-poke-btn { border-radius: 99px; }
+
+/* ---------- okienko wysyłania */
+.vc-poke-field {
+    border-radius: var(--p-r2);
+    background: var(--p-bg2);
+    border: 1px solid var(--p-line);
+    transition: border-color .15s, box-shadow .15s;
+}
+
+.vc-poke-field:focus-within { border-color: var(--p-acc); box-shadow: 0 0 0 3px color-mix(in srgb, var(--p-acc) 22%, transparent); }
+
+.vc-poke-input {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 70px;
+    max-height: 30vh;
+    padding: 12px 14px 4px;
+    border: 0;
+    outline: 0;
+    resize: vertical;
+    background: transparent;
+    color: var(--p-text);
+    font: inherit;
+    font-size: 15.5px;
+    line-height: 1.4;
+}
+
+.vc-poke-input::placeholder { color: var(--p-muted); opacity: .8; }
+
+.vc-poke-tools {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 8px 8px;
+}
+
+.vc-poke-tool {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 0;
+    border-radius: 8px;
+    padding: 5px 10px;
+    background: var(--p-card);
+    color: var(--p-text);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.vc-poke-tool:hover, .vc-poke-tool.on { background: color-mix(in srgb, var(--p-acc) 25%, transparent); }
+.vc-poke-count { margin-left: auto; color: var(--p-muted); font-size: 12px; }
+
+.vc-poke-gifs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    max-height: 230px;
+    overflow-y: auto;
+    padding: 6px;
+    border-radius: var(--p-r2);
+    background: var(--p-bg2);
+    border: 1px solid var(--p-line);
+}
+
+.vc-poke-gif {
+    position: relative;
+    height: 84px;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    overflow: hidden;
+    background: rgb(0 0 0 / 30%);
+    cursor: pointer;
+}
+
+.vc-poke-gif img, .vc-poke-gif video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vc-poke-gif:hover { border-color: var(--p-line); }
+.vc-poke-gif.on { border-color: var(--p-acc); }
+.vc-poke-gif.on::after { content: "✓"; position: absolute; top: 4px; right: 4px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: var(--p-acc); color: var(--p-on); font-size: 12px; font-weight: 800; }
+.vc-poke-gifs .vc-poke-empty { grid-column: 1 / -1; padding: 14px; text-align: center; }
+
+.vc-poke-thumbs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.vc-poke-thumb { position: relative; width: 76px; height: 76px; }
+.vc-poke-thumb img, .vc-poke-thumb video { width: 100%; height: 100%; object-fit: cover; border-radius: 10px; }
+
+.vc-poke-thumb button {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    width: 22px;
+    height: 22px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--status-danger, #da373c);
+    color: #fff;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.vc-poke-switch {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--p-line);
+    border-radius: var(--p-r2);
+    background: var(--p-card);
+    color: var(--p-text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.vc-poke-switch.on { border-color: color-mix(in srgb, #23a55a 55%, transparent); background: color-mix(in srgb, #23a55a 12%, transparent); }
+.vc-poke-switch-ic { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--p-bg2); font-size: 16px; }
+.vc-poke-switch.on .vc-poke-switch-ic { background: #23a55a; }
+.vc-poke-switch-t { flex: 1; min-width: 0; }
+.vc-poke-switch-t b { display: block; font-size: 14px; }
+.vc-poke-switch-t small { display: block; color: var(--p-muted); font-size: 12px; margin-top: 1px; }
+
+.vc-poke-toggle {
+    width: 40px;
+    height: 24px;
+    flex: none;
+    border-radius: 99px;
+    background: var(--p-line);
+    position: relative;
+    transition: background .2s;
+}
+
+.vc-poke-toggle i {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform .2s;
+}
+
+.vc-poke-switch.on .vc-poke-toggle { background: #23a55a; }
+.vc-poke-switch.on .vc-poke-toggle i { transform: translateX(16px); }
+
+.vc-poke-preview { display: flex; flex-direction: column; gap: 6px; }
+
+.vc-poke-label {
+    color: var(--p-muted);
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.vc-poke-notice {
+    padding: 8px 12px;
+    border-radius: var(--p-r2);
+    background: color-mix(in srgb, #f0b232 14%, transparent);
+    border: 1px solid color-mix(in srgb, #f0b232 35%, transparent);
+    color: #f6cf7a;
+    font-size: 13px;
+}
+
+/* podgląd w ustawieniach */
+.vc-poke-mini { max-width: 440px; margin-bottom: 4px; pointer-events: none; }
+
+@keyframes vc-poke-szturch {
+    0%, 100% { transform: translate(0, 0) rotate(0); }
+    40% { transform: translate(-5px, -3px) rotate(-12deg); }
+    60% { transform: translate(1px, 0) rotate(4deg); }
+}
+
+.vc-poke-root .vc-poke-av img { animation: vc-zaczepki-podskok .6s ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+    .vc-poke-hand, .vc-poke-root .vc-poke-av img { animation: none; }
+}
+
+/* ikonka 🎨 w rogu: pasek motywów */
+.vc-poke-x.on { color: var(--p-text); background: color-mix(in srgb, var(--p-acc) 30%, transparent); }
+.vc-poke-head .vc-poke-x + .vc-poke-x { margin-left: -6px; }
+
+.vc-poke-pal {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0 18px 8px;
+    padding: 8px;
+    border-radius: var(--p-r2);
+    background: var(--p-bg2);
+    border: 1px solid var(--p-line);
+    animation: vc-poke-wjazd .18s ease-out;
+}
+
+.vc-poke-pal button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px 4px 6px;
+    border: 1px solid var(--p-line);
+    border-radius: 99px;
+    background: var(--p-card);
+    color: var(--p-text);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.vc-poke-pal button:hover { filter: brightness(1.15); }
+.vc-poke-pal button.on { border-color: var(--p-acc); box-shadow: 0 0 0 2px color-mix(in srgb, var(--p-acc) 30%, transparent); }
+.vc-poke-pal i { width: 14px; height: 14px; border-radius: 50%; box-shadow: 0 0 0 2px rgb(0 0 0 / 25%); }
+
+@keyframes vc-poke-wjazd { from { opacity: 0; transform: translateY(-4px); } }

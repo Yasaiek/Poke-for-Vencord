@@ -6,7 +6,7 @@ Poke — pakowanie wydania.
 Robi w repozytorium:
   plugin/pokes/…           pliki wtyczki (+ tools/ bez modeli)
   plugin/manifest.json     { version, files } — z tego korzysta autoaktualizacja i instalator
-  docs/download/Poke-plugin.zip, docs/download/Poke-Installer.cmd   — do pobrania ze strony
+  docs/download/Poke-plugin.zip, docs/download/Poke-Setup.exe   — do pobrania ze strony (exe budowane z installer/ w Go)
 Wersję bierze z  export const WERSJA = "x.y.z"  w index.tsx — podbij ją przed wydaniem.
 """
 
@@ -14,6 +14,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 import zipfile
 
@@ -51,13 +52,21 @@ for f in os.listdir(os.path.join(TU, "references")):
     if f.endswith(".wav") and "stary" not in f:
         shutil.copy2(os.path.join(TU, "references", f), os.path.join(nz, "references", f))
 
-# instalator: cmd lubi końce linii CRLF
-INST = "Poke-Installer.cmd"
-src = open(os.path.join(REPO, "installer", INST), encoding="utf-8").read().replace("\r\n", "\n")
-for dst in (os.path.join(dl, INST), os.path.join(REPO, "installer", INST)):
-    with open(dst, "w", encoding="utf-8", newline="\r\n") as fh:
-        fh.write(src)
-for stary in (os.path.join(dl, "Zaczepki-Instalator.cmd"), os.path.join(REPO, "installer", "Zaczepki-Instalator.cmd")):
+# instalator: Poke-Setup.exe (Go, installer/) — wtyczka jest wbudowana w exe (installer/plugin/pokes, poza gitem)
+wbud = os.path.join(REPO, "installer", "plugin", "pokes")
+shutil.rmtree(os.path.join(REPO, "installer", "plugin"), ignore_errors=True)
+for f in pliki:
+    os.makedirs(os.path.dirname(os.path.join(wbud, f)), exist_ok=True)
+    shutil.copy2(os.path.join(cel, f), os.path.join(wbud, f))
+GO = os.environ.get("POKE_GO") or shutil.which("go") or os.path.join(os.environ.get("TEMP", ""), "claude", "s", "898983217047", "scratchpad", "go-dl", "go", "bin", "go.exe")
+env = dict(os.environ, GOOS="windows", GOARCH="amd64", CGO_ENABLED="0")
+exe = os.path.join(dl, "Poke-Setup.exe")
+subprocess.run([GO, "vet", "./..."], cwd=os.path.join(REPO, "installer"), env=env, check=True)
+subprocess.run([GO, "build", "-trimpath", "-ldflags", f"-H=windowsgui -s -w -X main.version={wersja}", "-o", exe, "."],
+               cwd=os.path.join(REPO, "installer"), env=env, check=True)
+print(f"Poke-Setup.exe: {os.path.getsize(exe) // 1024} KB")
+for stary in (os.path.join(dl, "Poke-Installer.cmd"), os.path.join(REPO, "installer", "Poke-Installer.cmd"),
+              os.path.join(dl, "Zaczepki-Instalator.cmd"), os.path.join(REPO, "installer", "Zaczepki-Instalator.cmd")):
     if os.path.exists(stary):
         os.remove(stary)
 

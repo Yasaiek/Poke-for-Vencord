@@ -72,10 +72,35 @@ async function usunStaryFolder() {
     } catch { /* nie ma starego folderu */ }
 }
 
-function zbuduj(): Promise<void> {
+/** Instalator Poke-Setup.exe zapisuje, którym Node.js i pnpm zbudował Vencorda (przenośne, bez instalacji w systemie). */
+interface Instalacja { node?: string; pnpm?: string; env?: Record<string, string>; }
+
+async function instalacja(): Promise<Instalacja> {
+    const appdata = process.env.APPDATA;
+    if (!appdata) return {};
+    try {
+        return JSON.parse(await readFile(join(appdata, "Vencord", "Poke", "install.json"), "utf8"));
+    } catch {
+        return {};
+    }
+}
+
+async function istnieje(p?: string) {
+    if (!p) return false;
+    try { await access(p); return true; } catch { return false; }
+}
+
+async function zbuduj(): Promise<void> {
+    const ins = await instalacja();
+    const wlasny = await istnieje(ins.node) && await istnieje(ins.pnpm);
     return new Promise((ok, blad) => {
-        execFile(process.platform === "win32" ? "pnpm.cmd" : "pnpm", ["build"],
-            { cwd: VENCORD, shell: true, windowsHide: true, timeout: 5 * 60_000 },
-            (err, _out, stderr) => err ? blad(new Error("pnpm build: " + String(stderr || err.message).slice(-400))) : ok());
+        const gotowe = (err: Error | null, _out: string, stderr: string) =>
+            err ? blad(new Error("pnpm build: " + String(stderr || err.message).slice(-400))) : ok();
+        if (wlasny) {
+            const env = { ...process.env, ...ins.env, PATH: dirname(ins.node!) + (process.platform === "win32" ? ";" : ":") + (process.env.PATH ?? "") };
+            execFile(ins.node!, [ins.pnpm!, "build"], { cwd: VENCORD, env, windowsHide: true, timeout: 5 * 60_000 }, gotowe);
+        } else {
+            execFile(process.platform === "win32" ? "pnpm.cmd" : "pnpm", ["build"], { cwd: VENCORD, shell: true, windowsHide: true, timeout: 5 * 60_000 }, gotowe);
+        }
     });
 }

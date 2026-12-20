@@ -5,3 +5,5 @@ voices-*.bin
 __pycache__/
 *.wav
 !plugin/**/*.wav
+# the plugin copy built into Poke-Setup.exe (tools/package_release.py makes it)
+installer/plugin/

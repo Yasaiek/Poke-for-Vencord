@@ -3,7 +3,7 @@
 <p align="center">Wtyczka do Vencorda, która przywraca zaczepki z TeamSpeaka. Ktoś cię zaczepia, a ty dostajesz okienko na środku ekranu, okno Discorda się trzęsie i słyszysz „Hej, obudź się!”. 7 języków, 3 głosy.</p>
 <p align="center"><a href="../../README.md" title="English"><img src="../flags/en.svg" width="24" alt="English"></a> <a href="README.pl.md" title="Polski"><img src="../flags/pl.svg" width="24" alt="Polski"></a></p>
 <p align="center">
-  <a href="https://yasaiek.github.io/Poke-for-Vencord/download/Poke-Installer.cmd"><b>⬇ Instalator dla Windows</b></a> &nbsp;·&nbsp;
+  <a href="https://github.com/Yasaiek/Poke-for-Vencord/releases/latest/download/Poke-Setup.exe"><b>⬇ Instalator dla Windows</b></a> &nbsp;·&nbsp;
   <a href="https://yasaiek.github.io/Poke-for-Vencord/download/Poke-plugin.zip">Wtyczka .zip</a> &nbsp;·&nbsp;
   <a href="https://yasaiek.github.io/Poke-for-Vencord/"><b>🌐 Strona</b></a> &nbsp;·&nbsp;
   <a href="../../CHANGELOG.md">Zmiany</a> &nbsp;·&nbsp;
@@ -29,7 +29,7 @@
 - **Jeden tekst, trzy głosy** – Kobieta, Kobieta 2 i Mężczyzna, do tego sam dzwonek albo losowy głos.
 - **Własne dźwięki** – podmienisz każdy głos i dzwonek na swój plik (mp3, ogg, wav, m4a, opus, do 3 MB) prosto w ustawieniach wtyczki. Plik zostaje tylko u ciebie.
 - **7 języków, każdy osobno** – polski, angielski, niemiecki, hiszpański, francuski, ukraiński i japoński, osobno dla menu, okienka, głosu i wysyłanych zaczepek.
-- **Ty decydujesz, kto może cię zaczepiać** – przełączniki: od znajomych, od osób z serwerów, od nieznajomych, do tego lista zawsze dozwolonych i zablokowanych (także pod PPM).
+- **Ty decydujesz, kto może cię zaczepiać** – przełączniki: od znajomych, od osób z serwerów, od nieznajomych, do tego lista zawsze dozwolonych i zablokowanych (blokowanie także pod PPM → Zaczep…).
 - **Tylko z innego kanału voice** – opcjonalnie: zaczepka przejdzie tylko, gdy jesteście oboje na voice na tym samym serwerze, ale na różnych kanałach, dokładnie jak na TS.
 - **Bez spamu** – odstęp między twoimi zaczepkami, a zbyt częste zaczepki od jednej osoby zostają zwykłą wiadomością. Przy „Nie przeszkadzać” można je wyciszyć albo ignorować.
 - **Działa też bez wtyczki** – zaczepka to zwykła wiadomość prywatna z niewidocznym znacznikiem, więc kto nie ma Poke, po prostu zobaczy twój tekst.
@@ -37,7 +37,7 @@
 
 ## Instrukcja
 
-1. **Pobierz instalator** – ściągnij [Poke-Installer.cmd](https://yasaiek.github.io/Poke-for-Vencord/download/Poke-Installer.cmd) i uruchom go.
+1. **Pobierz instalator** – ściągnij [Poke-Setup.exe](https://github.com/Yasaiek/Poke-for-Vencord/releases/latest/download/Poke-Setup.exe) i uruchom go. Otworzy się małe okno: wybierz folder Vencorda (albo pozwól pobrać nowego) i kliknij Zainstaluj.
 2. **Instalator znajdzie Vencorda** – szuka Vencorda ze źródeł w typowych miejscach (Dokumenty, Pulpit, Pobrane…). Jeśli go tam nie ma, wklej ścieżkę albo wciśnij Enter, a zainstaluje Vencorda ze źródeł.
 3. **Instaluje tylko Poke** – wtyczka trafia do `Vencord/src/userplugins/pokes`. Nic nie jest usuwane: twoje inne userpluginy i ich pliki zostają, a instalator je wypisuje, żebyś to widział.
 4. **Build i restart** – instalator odpala `pnpm build` i pyta, czy zrestartować Discorda.
@@ -76,7 +76,7 @@ Wygenerowane przez [Chatterbox Multilingual](https://github.com/resemble-ai/chat
 Modyfikacje klienta, w tym Vencord, są niezgodne z warunkami korzystania z Discorda. Wtyczka wysyła zwykłe wiadomości tylko wtedy, gdy klikniesz, ale używasz jej na własną odpowiedzialność.
 
 **Windows ostrzega przed instalatorem.**  
-To zwykły plik tekstowy `.cmd`, niepodpisany. Możesz go otworzyć w Notatniku i przeczytać każdą linijkę przed uruchomieniem.
+`Poke-Setup.exe` nie ma podpisu cyfrowego, więc SmartScreen może zapytać – kliknij *Więcej informacji → Uruchom mimo to*. Jest budowany z folderu [`installer/`](../../installer) (Go, bez zależności), możesz go zbudować sam poleceniem `go build`.
 
 ## Dla programistów
 

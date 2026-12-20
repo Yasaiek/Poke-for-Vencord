@@ -10,7 +10,7 @@ A Vencord userplugin: a popup in the middle of the screen, a shaking window and 
 3. Run `BUILD-AND-RESTART.cmd` from this folder, or `pnpm build` in the Vencord folder, and restart Discord.
 4. Discord → Settings → Vencord → Plugins → enable **Poke**.
 
-Easier: `Poke-Installer.cmd` from https://yasaiek.github.io/Poke-for-Vencord/ does all of this for you.
+Easier: `Poke-Setup.exe` from https://yasaiek.github.io/Poke-for-Vencord/ does all of this for you.
 
 ## Updates
 

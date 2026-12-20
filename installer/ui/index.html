@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poke for Vencord</title>
+<link rel="icon" href="icon.svg">
+<style>
+:root { --bg: #111216; --card: #1a1b21; --card2: #22232b; --line: rgba(255,255,255,.08); --line2: rgba(255,255,255,.16); --text: #f2f3f7; --sub: #a9adba; --dim: #6f7484; --acc: #ff6a3d; --acc2: #ff3d71; --ok: #3ccf91; --warn: #f0b232; --bad: #f2555a; --ease: cubic-bezier(.2,.8,.2,1); }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--text); font: 14px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; display: flex; flex-direction: column; overflow: hidden; user-select: none; }
+body::before, body::after { content: ""; position: fixed; pointer-events: none; border-radius: 50%; filter: blur(10px); }
+body::before { width: 420px; height: 300px; left: -120px; top: -160px; background: radial-gradient(closest-side, rgba(255,106,61,.38), transparent); animation: drift 10s ease-in-out infinite alternate; }
+body::after { width: 380px; height: 300px; right: -160px; bottom: -150px; background: radial-gradient(closest-side, rgba(255,61,113,.22), transparent); animation: drift 12s ease-in-out infinite alternate-reverse; }
+@keyframes drift { to { transform: translate(40px, 30px) scale(1.12); } }
+button { font: inherit; color: inherit; cursor: pointer; }
+header { position: relative; display: flex; align-items: center; gap: 12px; padding: 16px 18px 12px; }
+.logo { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 22px; background: linear-gradient(135deg, var(--acc), var(--acc2)); box-shadow: 0 8px 22px rgba(255,106,61,.35); }
+.logo span { display: inline-block; animation: poke 1.6s ease-in-out infinite; }
+@keyframes poke { 0%, 100% { transform: none; } 40% { transform: translate(-3px,-2px) rotate(-12deg); } 60% { transform: translate(1px,0) rotate(4deg); } }
+header .t { flex: 1; min-width: 0; }
+header b { display: block; font-size: 16px; font-weight: 700; }
+header small { color: var(--dim); font-size: 12px; }
+.lang { position: relative; }
+.lang > button { display: flex; align-items: center; gap: 6px; background: var(--card); border: 1px solid var(--line2); border-radius: 9px; padding: 5px 8px; }
+.flag { width: 20px; height: 14px; border-radius: 2px; object-fit: cover; box-shadow: 0 0 0 1px rgba(255,255,255,.15); }
+.menu { position: absolute; right: 0; top: calc(100% + 6px); background: var(--card2); border: 1px solid var(--line2); border-radius: 10px; padding: 4px; z-index: 20; width: 170px; box-shadow: 0 18px 40px rgba(0,0,0,.55); opacity: 0; transform: translateY(-6px); pointer-events: none; transition: .18s var(--ease); }
+.lang.open .menu { opacity: 1; transform: none; pointer-events: auto; }
+.menu button { display: flex; align-items: center; gap: 8px; width: 100%; background: none; border: 0; padding: 6px 8px; border-radius: 6px; text-align: left; }
+.menu button:hover { background: rgba(255,255,255,.07); }
+nav { position: relative; display: flex; gap: 4px; margin: 0 18px; background: var(--card); border: 1px solid var(--line); border-radius: 11px; padding: 3px; }
+nav button { flex: 1; background: none; border: 0; padding: 7px; border-radius: 8px; color: var(--sub); transition: .2s; }
+nav button.on { background: var(--card2); color: var(--text); box-shadow: 0 1px 0 rgba(255,255,255,.06) inset; }
+main { position: relative; flex: 1; overflow: auto; padding: 14px 18px 14px; }
+main::-webkit-scrollbar { width: 8px; } main::-webkit-scrollbar-thumb { background: rgba(255,255,255,.12); border-radius: 8px; }
+.view { display: none; animation: in .3s var(--ease); } .view.on { display: block; }
+@keyframes in { from { opacity: 0; transform: translateY(6px); } }
+h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .07em; color: var(--sub); margin: 2px 0 6px; font-weight: 700; }
+.hint { color: var(--dim); font-size: 12.5px; margin: 0 0 10px; }
+.opt { display: flex; gap: 10px; align-items: flex-start; width: 100%; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; margin-bottom: 6px; transition: border-color .2s, background .2s; }
+.opt:hover { border-color: var(--line2); }
+.opt.on { border-color: var(--acc); background: rgba(255,106,61,.09); }
+.opt .r { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--dim); flex-shrink: 0; margin-top: 2px; transition: .2s; }
+.opt.on .r { border-color: var(--acc); box-shadow: inset 0 0 0 3px var(--card), inset 0 0 0 8px var(--acc); }
+.opt .p { flex: 1; min-width: 0; }
+.opt .path { display: block; font-weight: 600; word-break: break-all; }
+.opt .d { display: block; color: var(--dim); font-size: 12px; }
+.tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+.tag { font-size: 11px; padding: 1px 7px; border-radius: 99px; background: rgba(255,255,255,.07); color: var(--sub); }
+.tag.g { background: rgba(60,207,145,.14); color: var(--ok); } .tag.b { background: rgba(255,106,61,.16); color: #ffa07f; }
+.link { background: none; border: 0; color: #ff9a76; padding: 4px 0; font-size: 13px; }
+.link:hover { text-decoration: underline; }
+.note { font-size: 12.5px; border-radius: 10px; padding: 8px 10px; margin: 8px 0 0; display: none; }
+.note.on { display: block; } .note.w { background: rgba(240,178,50,.1); color: #f6cf7a; border: 1px solid rgba(240,178,50,.25); } .note.i { background: rgba(255,255,255,.04); color: var(--sub); border: 1px solid var(--line); }
+.acts { display: flex; gap: 8px; margin-top: 14px; }
+.btn { flex: 1; border: 0; border-radius: 11px; padding: 11px; font-weight: 700; background: linear-gradient(135deg, var(--acc), var(--acc2)); color: #fff; box-shadow: 0 8px 22px rgba(255,106,61,.3); transition: transform .12s, filter .2s; }
+.btn:hover { filter: brightness(1.08); } .btn:active { transform: scale(.98); }
+.btn:disabled { opacity: .45; cursor: default; filter: none; transform: none; }
+.btn.s { background: var(--card2); border: 1px solid var(--line2); font-weight: 600; box-shadow: none; }
+.btn.d { flex: 0 0 auto; background: rgba(242,85,90,.12); color: #ff8a8e; border: 1px solid rgba(242,85,90,.3); font-weight: 600; box-shadow: none; }
+.bar { height: 6px; background: var(--card2); border-radius: 9px; overflow: hidden; margin: 6px 0 12px; }
+.bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--acc), var(--acc2), #ffb36b, var(--acc)); background-size: 200% 100%; border-radius: 9px; transition: width .5s var(--ease); animation: flow 2s linear infinite; }
+@keyframes flow { to { background-position: -200% 0; } }
+.steps { list-style: none; margin: 0; padding: 0; }
+.steps li { display: flex; align-items: center; gap: 10px; padding: 6px 2px; color: var(--dim); transition: color .2s; }
+.steps li .ic { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--line2); display: grid; place-items: center; font-size: 11px; flex-shrink: 0; }
+.steps li.run { color: var(--text); } .steps li.run .ic { border-color: var(--acc); border-top-color: transparent; animation: spin .8s linear infinite; }
+.steps li.ok { color: var(--sub); } .steps li.ok .ic { background: var(--ok); border-color: var(--ok); color: #06281a; }
+.steps li.skip .ic { border-style: dashed; } .steps li.fail { color: #ff8a8e; } .steps li.fail .ic { background: var(--bad); border-color: var(--bad); color: #fff; }
+.steps li .now { margin-left: auto; font-size: 11.5px; color: var(--dim); max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@keyframes spin { to { transform: rotate(360deg); } }
+details { margin-top: 10px; } summary { cursor: pointer; color: var(--sub); font-size: 13px; }
+pre.log { margin: 6px 0 0; background: #0a0b0e; border: 1px solid var(--line); border-radius: 8px; padding: 8px; height: 150px; overflow: auto; font: 11.5px/1.45 Consolas, monospace; color: #b8bfd0; white-space: pre-wrap; word-break: break-all; user-select: text; }
+.res { text-align: center; padding: 6px 0 2px; } .res .big { font-size: 38px; } .res b { display: block; font-size: 17px; margin: 4px 0; } .res p { color: var(--sub); margin: 0 0 4px; font-size: 13px; }
+.qa { background: var(--card); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 6px; overflow: hidden; }
+.qa > button { display: flex; width: 100%; justify-content: space-between; gap: 10px; align-items: center; text-align: left; background: none; border: 0; padding: 11px 12px; font-weight: 600; }
+.qa > button::after { content: "+"; color: var(--dim); font-size: 18px; line-height: 1; transition: transform .25s var(--ease); }
+.qa.open > button::after { transform: rotate(45deg); }
+.qa .a { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s var(--ease); }
+.qa.open .a { grid-template-rows: 1fr; }
+.qa .a > div { overflow: hidden; padding: 0 12px; color: var(--sub); font-size: 13px; user-select: text; }
+.qa.open .a > div { padding-bottom: 11px; }
+code { background: rgba(255,255,255,.07); padding: 0 4px; border-radius: 4px; font-size: 12px; word-break: break-all; }
+footer { position: relative; display: flex; gap: 16px; justify-content: center; padding: 9px 18px 11px; border-top: 1px solid var(--line); font-size: 12px; }
+footer button { background: none; border: 0; color: var(--sub); padding: 0; } footer button:hover { color: var(--text); }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><span>👉</span></div>
+  <div class="t"><b>Poke</b><small data-t="sub"></small> <small id="ver"></small></div>
+  <div class="lang" id="lang"><button id="langBtn"><img class="flag" id="langFlag" alt=""><span id="langName"></span></button><div class="menu" id="langMenu"></div></div>
+</header>
+<nav><button class="on" data-tab="inst" data-t="tabInstall"></button><button data-tab="how" data-t="tabHow"></button></nav>
+<main>
+  <section class="view on" id="v-inst">
+    <div id="pick">
+      <h2 data-t="where"></h2>
+      <p class="hint" data-t="whereHint"></p>
+      <div id="folders"></div>
+      <button class="opt" id="freshOpt"><span class="r"></span><span class="p"><span class="path" data-t="fresh"></span><span class="d" data-t="freshHint"></span></span></button>
+      <button class="link" id="browse" data-t="browse"></button>
+      <div class="note w" id="warn"></div>
+      <div class="note i on" data-t="safeNote"></div>
+      <div class="acts"><button class="btn" id="go"></button><button class="btn d" id="un" data-t="btnUninstall"></button></div>
+    </div>
+    <div id="prog" style="display:none">
+      <h2 id="progT"></h2>
+      <div class="bar"><i id="barI"></i></div>
+      <ul class="steps" id="steps"></ul>
+      <div id="result"></div>
+      <details id="det"><summary data-t="details"></summary><pre class="log" id="log"></pre></details>
+    </div>
+  </section>
+  <section class="view" id="v-how"><div id="faq"></div></section>
+</main>
+<footer><button data-open="repo">GitHub</button><button data-open="site" data-t="site"></button><button data-open="releases" data-t="releases"></button></footer>
+<script>
+const KEY = new URLSearchParams(location.search).get("k") || "";
+const LANGS = { pl: "Polski", en: "English", de: "Deutsch", es: "Español", fr: "Français", uk: "Українська", ja: "日本語" };
+const S = {
+en: {
+  sub: "Installer for Vencord", tabInstall: "Install", tabHow: "How it works", where: "Where to install",
+  whereHint: "Pick the folder of your Vencord built from source. Other plugins in it stay untouched.",
+  fresh: "Download a fresh Vencord", freshHint: "Into Documents, then it gets hooked into Discord.", browse: "Choose another folder…",
+  badFolder: "That's not a Vencord source folder (no package.json or src/plugins).",
+  switchWarn: "Discord loads Vencord from {p} right now. After installing it will load the folder you picked.",
+  safeNote: "The installer only adds the pokes folder in src/userplugins and removes nothing else. It makes a backup first.",
+  tagLoaded: "Discord uses this", tagInstalled: "Poke {v}", tagOld: "old version", tagOthers: "{n} other plugins",
+  btnInstall: "Install Poke", btnUpdate: "Update to {v}", btnRepair: "Reinstall", btnUninstall: "Uninstall",
+  unConfirm: "Remove Poke from this Vencord? Your other plugins stay.",
+  working: "Working…", doneT: "Done!", doneD: "Discord starts again with Poke. Right-click someone → Poke…", doneU: "Poke was removed. Your other plugins are still there.",
+  failT: "Something went wrong", failD: "The details are below. You can try again.",
+  "step.node": "Node.js", "step.vencord": "Vencord", "step.backup": "Backup", "step.plugin": "Poke plugin", "step.build": "Building Vencord",
+  "step.inject": "Hooking into Discord", "step.enable": "Turning Poke on", "step.restart": "Starting Discord", "step.remove": "Removing Poke", "step.disable": "Turning Poke off",
+  details: "Details", back: "Back", close: "Close", site: "Website", releases: "Releases",
+  q1: "What does the installer do?", a1: "It gets a portable Node.js (nothing is installed system-wide), puts Poke into <code>src/userplugins/pokes</code> of your Vencord, builds Vencord and restarts Discord. Nothing else in userplugins is touched.",
+  q2: "I don't have Vencord built from source", a2: "Pick <b>Download a fresh Vencord</b>. The installer downloads the source, builds it and hooks it into Discord for you.",
+  q3: "How do updates work?", a3: "Poke updates itself from GitHub: after Discord starts it checks for a new version, downloads it and rebuilds Vencord. You only restart Discord.",
+  q4: "Where is the backup?", a4: "In <code>%LOCALAPPDATA%\\Yasaiek\\Poke\\backup</code>: the previous Poke folder and Vencord's dist, the last five times."
+},
+pl: {
+  sub: "Instalator do Vencorda", tabInstall: "Instalacja", tabHow: "Jak to działa", where: "Gdzie zainstalować",
+  whereHint: "Wybierz folder Vencorda zbudowanego ze źródeł. Inne wtyczki w nim zostaną nietknięte.",
+  fresh: "Pobierz nowego Vencorda", freshHint: "Do Dokumentów, a potem podłączę go do Discorda.", browse: "Wybierz inny folder…",
+  badFolder: "To nie jest folder z kodem Vencorda (brak package.json albo src/plugins).",
+  switchWarn: "Discord ładuje teraz Vencorda z {p}. Po instalacji będzie ładował wybrany folder.",
+  safeNote: "Instalator dodaje tylko folder pokes w src/userplugins i niczego innego nie usuwa. Najpierw robi kopię zapasową.",
+  tagLoaded: "Discord używa tego", tagInstalled: "Poke {v}", tagOld: "stara wersja", tagOthers: "inne wtyczki: {n}",
+  btnInstall: "Zainstaluj Poke", btnUpdate: "Zaktualizuj do {v}", btnRepair: "Zainstaluj ponownie", btnUninstall: "Odinstaluj",
+  unConfirm: "Usunąć Poke z tego Vencorda? Inne wtyczki zostaną.",
+  working: "Pracuję…", doneT: "Gotowe!", doneD: "Discord uruchomi się z Poke. Kliknij kogoś prawym → Zaczep…", doneU: "Poke usunięty. Inne wtyczki zostały.",
+  failT: "Coś poszło nie tak", failD: "Szczegóły są niżej. Możesz spróbować jeszcze raz.",
+  "step.node": "Node.js", "step.vencord": "Vencord", "step.backup": "Kopia zapasowa", "step.plugin": "Wtyczka Poke", "step.build": "Budowanie Vencorda",
+  "step.inject": "Podłączenie do Discorda", "step.enable": "Włączenie Poke", "step.restart": "Uruchomienie Discorda", "step.remove": "Usunięcie Poke", "step.disable": "Wyłączenie Poke",
+  details: "Szczegóły", back: "Wróć", close: "Zamknij", site: "Strona", releases: "Wydania",
+  q1: "Co robi instalator?", a1: "Pobiera przenośny Node.js (nic nie instaluje w systemie), wrzuca Poke do <code>src/userplugins/pokes</code> twojego Vencorda, buduje Vencorda i restartuje Discorda. Innych wtyczek nie rusza.",
+  q2: "Nie mam Vencorda ze źródeł", a2: "Wybierz <b>Pobierz nowego Vencorda</b>. Instalator pobierze kod, zbuduje go i sam podłączy do Discorda.",
+  q3: "Jak działają aktualizacje?", a3: "Poke aktualizuje się sam z GitHuba: po starcie Discorda sprawdza nową wersję, pobiera ją i przebudowuje Vencorda. Ty tylko restartujesz Discorda.",
+  q4: "Gdzie jest kopia zapasowa?", a4: "W <code>%LOCALAPPDATA%\\Yasaiek\\Poke\\backup</code>: poprzedni folder Poke i dist Vencorda, pięć ostatnich razy."
+},
+de: {
+  sub: "Installer für Vencord", tabInstall: "Installieren", tabHow: "So funktioniert's", where: "Wohin installieren",
+  whereHint: "Wähle den Ordner deines aus dem Quellcode gebauten Vencord. Andere Plugins darin bleiben unberührt.",
+  fresh: "Neues Vencord herunterladen", freshHint: "In Dokumente, danach wird es in Discord eingebunden.", browse: "Anderen Ordner wählen…",
+  badFolder: "Das ist kein Vencord-Quellordner (kein package.json oder src/plugins).",
+  switchWarn: "Discord lädt Vencord gerade aus {p}. Nach der Installation wird der gewählte Ordner geladen.",
+  safeNote: "Der Installer fügt nur den Ordner pokes in src/userplugins hinzu und löscht nichts anderes. Vorher macht er ein Backup.",
+  tagLoaded: "Discord nutzt diesen", tagInstalled: "Poke {v}", tagOld: "alte Version", tagOthers: "{n} andere Plugins",
+  btnInstall: "Poke installieren", btnUpdate: "Auf {v} aktualisieren", btnRepair: "Neu installieren", btnUninstall: "Deinstallieren",
+  unConfirm: "Poke aus diesem Vencord entfernen? Deine anderen Plugins bleiben.",
+  working: "Läuft…", doneT: "Fertig!", doneD: "Discord startet neu mit Poke. Rechtsklick auf jemanden → Anstupsen…", doneU: "Poke wurde entfernt. Deine anderen Plugins sind noch da.",
+  failT: "Etwas ist schiefgelaufen", failD: "Details stehen unten. Du kannst es nochmal versuchen.",
+  "step.node": "Node.js", "step.vencord": "Vencord", "step.backup": "Backup", "step.plugin": "Poke-Plugin", "step.build": "Vencord bauen",
+  "step.inject": "In Discord einbinden", "step.enable": "Poke einschalten", "step.restart": "Discord starten", "step.remove": "Poke entfernen", "step.disable": "Poke ausschalten",
+  details: "Details", back: "Zurück", close: "Schließen", site: "Webseite", releases: "Releases",
+  q1: "Was macht der Installer?", a1: "Er holt ein portables Node.js (nichts wird systemweit installiert), legt Poke in <code>src/userplugins/pokes</code> deines Vencord, baut Vencord und startet Discord neu. Andere Plugins bleiben unberührt.",
+  q2: "Ich habe kein Vencord aus dem Quellcode", a2: "Wähle <b>Neues Vencord herunterladen</b>. Der Installer lädt den Code, baut ihn und bindet ihn in Discord ein.",
+  q3: "Wie laufen Updates?", a3: "Poke aktualisiert sich selbst von GitHub: nach dem Start von Discord prüft es auf eine neue Version, lädt sie und baut Vencord neu. Du startest nur Discord neu.",
+  q4: "Wo ist das Backup?", a4: "In <code>%LOCALAPPDATA%\\Yasaiek\\Poke\\backup</code>: der vorige Poke-Ordner und Vencords dist, die letzten fünf Male."
+},
+es: {
+  sub: "Instalador para Vencord", tabInstall: "Instalar", tabHow: "Cómo funciona", where: "Dónde instalar",
+  whereHint: "Elige la carpeta de tu Vencord compilado desde el código. Los demás plugins no se tocan.",
+  fresh: "Descargar un Vencord nuevo", freshHint: "En Documentos, y luego se conecta a Discord.", browse: "Elegir otra carpeta…",
+  badFolder: "No es una carpeta de código de Vencord (falta package.json o src/plugins).",
+  switchWarn: "Discord carga Vencord desde {p} ahora. Después de instalar cargará la carpeta elegida.",
+  safeNote: "El instalador solo añade la carpeta pokes en src/userplugins y no borra nada más. Antes hace una copia de seguridad.",
+  tagLoaded: "Discord usa esta", tagInstalled: "Poke {v}", tagOld: "versión antigua", tagOthers: "{n} plugins más",
+  btnInstall: "Instalar Poke", btnUpdate: "Actualizar a {v}", btnRepair: "Reinstalar", btnUninstall: "Desinstalar",
+  unConfirm: "¿Quitar Poke de este Vencord? Tus otros plugins se quedan.",
+  working: "Trabajando…", doneT: "¡Listo!", doneD: "Discord se abre de nuevo con Poke. Clic derecho en alguien → Dar un toque…", doneU: "Poke se quitó. Tus otros plugins siguen ahí.",
+  failT: "Algo salió mal", failD: "Los detalles están abajo. Puedes intentarlo otra vez.",
+  "step.node": "Node.js", "step.vencord": "Vencord", "step.backup": "Copia de seguridad", "step.plugin": "Plugin Poke", "step.build": "Compilando Vencord",
+  "step.inject": "Conectando con Discord", "step.enable": "Activando Poke", "step.restart": "Abriendo Discord", "step.remove": "Quitando Poke", "step.disable": "Desactivando Poke",
+  details: "Detalles", back: "Volver", close: "Cerrar", site: "Web", releases: "Versiones",
+  q1: "¿Qué hace el instalador?", a1: "Obtiene un Node.js portátil (no instala nada en el sistema), pone Poke en <code>src/userplugins/pokes</code> de tu Vencord, compila Vencord y reinicia Discord. Los demás plugins no se tocan.",
+  q2: "No tengo Vencord desde el código", a2: "Elige <b>Descargar un Vencord nuevo</b>. El instalador descarga el código, lo compila y lo conecta a Discord.",
+  q3: "¿Cómo funcionan las actualizaciones?", a3: "Poke se actualiza solo desde GitHub: al abrir Discord busca una versión nueva, la descarga y recompila Vencord. Tú solo reinicias Discord.",
+  q4: "¿Dónde está la copia de seguridad?", a4: "En <code>%LOCALAPPDATA%\\Yasaiek\\Poke\\backup</code>: la carpeta anterior de Poke y el dist de Vencord, las últimas cinco veces."
+},
+fr: {
+  sub: "Installateur pour Vencord", tabInstall: "Installer", tabHow: "Comment ça marche", where: "Où installer",
+  whereHint: "Choisis le dossier de ton Vencord compilé depuis les sources. Les autres plugins ne sont pas touchés.",
+  fresh: "Télécharger un nouveau Vencord", freshHint: "Dans Documents, puis il est branché à Discord.", browse: "Choisir un autre dossier…",
+  badFolder: "Ce n'est pas un dossier de sources Vencord (pas de package.json ou de src/plugins).",
+  switchWarn: "Discord charge Vencord depuis {p} en ce moment. Après l'installation, il chargera le dossier choisi.",
+  safeNote: "L'installateur ajoute seulement le dossier pokes dans src/userplugins et ne supprime rien d'autre. Il fait d'abord une sauvegarde.",
+  tagLoaded: "Utilisé par Discord", tagInstalled: "Poke {v}", tagOld: "ancienne version", tagOthers: "{n} autres plugins",
+  btnInstall: "Installer Poke", btnUpdate: "Mettre à jour vers {v}", btnRepair: "Réinstaller", btnUninstall: "Désinstaller",
+  unConfirm: "Retirer Poke de ce Vencord ? Tes autres plugins restent.",
+  working: "En cours…", doneT: "Terminé !", doneD: "Discord redémarre avec Poke. Clic droit sur quelqu'un → Poker…", doneU: "Poke a été retiré. Tes autres plugins sont toujours là.",
+  failT: "Quelque chose s'est mal passé", failD: "Les détails sont ci-dessous. Tu peux réessayer.",
+  "step.node": "Node.js", "step.vencord": "Vencord", "step.backup": "Sauvegarde", "step.plugin": "Plugin Poke", "step.build": "Compilation de Vencord",
+  "step.inject": "Branchement à Discord", "step.enable": "Activation de Poke", "step.restart": "Lancement de Discord", "step.remove": "Retrait de Poke", "step.disable": "Désactivation de Poke",
+  details: "Détails", back: "Retour", close: "Fermer", site: "Site", releases: "Versions",
+  q1: "Que fait l'installateur ?", a1: "Il récupère un Node.js portable (rien n'est installé sur le système), met Poke dans <code>src/userplugins/pokes</code> de ton Vencord, compile Vencord et redémarre Discord. Les autres plugins ne sont pas touchés.",
+  q2: "Je n'ai pas de Vencord compilé depuis les sources", a2: "Choisis <b>Télécharger un nouveau Vencord</b>. L'installateur télécharge le code, le compile et le branche à Discord.",
+  q3: "Comment marchent les mises à jour ?", a3: "Poke se met à jour tout seul depuis GitHub : au démarrage de Discord il cherche une nouvelle version, la télécharge et recompile Vencord. Tu n'as qu'à redémarrer Discord.",
+  q4: "Où est la sauvegarde ?", a4: "Dans <code>%LOCALAPPDATA%\\Yasaiek\\Poke\\backup</code> : l'ancien dossier Poke et le dist de Vencord, les cinq dernières fois."
+},
+uk: {
+  sub: "Інсталятор для Vencord", tabInstall: "Встановлення", tabHow: "Як це працює", where: "Куди встановити",
+  whereHint: "Обери папку Vencord, зібраного з вихідного коду. Інші плагіни в ній не зачіпаються.",
+  fresh: "Завантажити новий Vencord", freshHint: "У Документи, потім його буде підключено до Discord.", browse: "Обрати іншу папку…",
+  badFolder: "Це не папка з кодом Vencord (немає package.json або src/plugins).",
+  switchWarn: "Зараз Discord завантажує Vencord з {p}. Після встановлення завантажуватиме обрану папку.",
+  safeNote: "Інсталятор лише додає папку pokes у src/userplugins і нічого іншого не видаляє. Спершу робить резервну копію.",
+  tagLoaded: "Використовує Discord", tagInstalled: "Poke {v}", tagOld: "стара версія", tagOthers: "інших плагінів: {n}",
+  btnInstall: "Встановити Poke", btnUpdate: "Оновити до {v}", btnRepair: "Перевстановити", btnUninstall: "Видалити",
+  unConfirm: "Видалити Poke з цього Vencord? Інші плагіни залишаться.",
+  working: "Працюю…", doneT: "Готово!", doneD: "Discord запуститься з Poke. ПКМ на людині → Тицьнути…", doneU: "Poke видалено. Інші плагіни на місці.",
+  failT: "Щось пішло не так", failD: "Подробиці нижче. Можна спробувати ще раз.",
+  "step.node": "Node.js", "step.vencord": "Vencord", "step.backup": "Резервна копія", "step.plugin": "Плагін Poke", "step.build": "Збирання Vencord",
+  "step.inject": "Підключення до Discord", "step.enable": "Увімкнення Poke", "step.restart": "Запуск Discord", "step.remove": "Видалення Poke", "step.disable": "Вимкнення Poke",
+  details: "Подробиці", back: "Назад", close: "Закрити", site: "Сайт", releases: "Релізи",
+  q1: "Що робить інсталятор?", a1: "Бере портативний Node.js (нічого не встановлює в систему), кладе Poke у <code>src/userplugins/pokes</code> твого Vencord, збирає Vencord і перезапускає Discord. Інших плагінів не чіпає.",
+  q2: "У мене немає Vencord з вихідного коду", a2: "Обери <b>Завантажити новий Vencord</b>. Інсталятор завантажить код, збере його і підключить до Discord.",
+  q3: "Як працюють оновлення?", a3: "Poke оновлюється сам з GitHub: після запуску Discord перевіряє нову версію, завантажує її і перезбирає Vencord. Тобі лише перезапустити Discord.",
+  q4: "Де резервна копія?", a4: "У <code>%LOCALAPPDATA%\\Yasaiek\\Poke\\backup</code>: попередня папка Poke і dist Vencord, п'ять останніх разів."
+},
+ja: {
+  sub: "Vencord 用インストーラー", tabInstall: "インストール", tabHow: "しくみ", where: "インストール先",
+  whereHint: "ソースからビルドした Vencord のフォルダーを選んでください。中のほかのプラグインには触れません。",
+  fresh: "新しい Vencord をダウンロード", freshHint: "ドキュメントに入れて、Discord に組み込みます。", browse: "別のフォルダーを選ぶ…",
+  badFolder: "Vencord のソースフォルダーではありません（package.json または src/plugins がありません）。",
+  switchWarn: "いま Discord は {p} から Vencord を読み込んでいます。インストール後は選んだフォルダーを読み込みます。",
+  safeNote: "インストーラーは src/userplugins に pokes フォルダーを追加するだけで、ほかは何も消しません。先にバックアップを取ります。",
+  tagLoaded: "Discord が使用中", tagInstalled: "Poke {v}", tagOld: "古いバージョン", tagOthers: "ほかのプラグイン {n} 個",
+  btnInstall: "Poke をインストール", btnUpdate: "{v} に更新", btnRepair: "再インストール", btnUninstall: "アンインストール",
+  unConfirm: "この Vencord から Poke を削除しますか？ほかのプラグインは残ります。",
+  working: "処理中…", doneT: "完了！", doneD: "Discord が Poke 付きで再起動します。相手を右クリック → つんつんする…", doneU: "Poke を削除しました。ほかのプラグインは残っています。",
+  failT: "うまくいきませんでした", failD: "詳細は下にあります。もう一度試せます。",
+  "step.node": "Node.js", "step.vencord": "Vencord", "step.backup": "バックアップ", "step.plugin": "Poke プラグイン", "step.build": "Vencord をビルド",
+  "step.inject": "Discord に組み込み", "step.enable": "Poke をオン", "step.restart": "Discord を起動", "step.remove": "Poke を削除", "step.disable": "Poke をオフ",
+  details: "詳細", back: "戻る", close: "閉じる", site: "サイト", releases: "リリース",
+  q1: "インストーラーは何をしますか？", a1: "ポータブルな Node.js を用意し（システムには何も入れません）、Vencord の <code>src/userplugins/pokes</code> に Poke を入れ、Vencord をビルドして Discord を再起動します。ほかのプラグインには触れません。",
+  q2: "ソースからの Vencord がありません", a2: "<b>新しい Vencord をダウンロード</b> を選んでください。コードをダウンロードしてビルドし、Discord に組み込みます。",
+  q3: "更新はどうなりますか？", a3: "Poke は GitHub から自動で更新されます。Discord の起動後に新しいバージョンを確認し、ダウンロードして Vencord を再ビルドします。あとは Discord を再起動するだけです。",
+  q4: "バックアップはどこ？", a4: "<code>%LOCALAPPDATA%\\Yasaiek\\Poke\\backup</code> に、以前の Poke フォルダーと Vencord の dist を直近 5 回分保存します。"
+}
+};
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const api = (p, body) => fetch("/api/" + p, { method: body ? "POST" : "GET", headers: { "X-Key": KEY, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined })
+  .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || r.status); return j; });
+let L = S.en, info = { folders: [] }, sel = null, lang = "en", last = null, poll = null;
+const t = (k, v = {}) => (L[k] ?? S.en[k] ?? k).replace(/\{(\w+)\}/g, (_, n) => v[n] ?? "");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function setLang(c) {
+  lang = S[c] ? c : "en"; L = S[lang];
+  try { localStorage.lang = lang; } catch {}
+  document.documentElement.lang = lang;
+  $("#langFlag").src = "flags/" + lang + ".svg"; $("#langName").textContent = lang.toUpperCase();
+  $$("[data-t]").forEach(e => e.textContent = t(e.dataset.t));
+  renderFolders(); renderFaq(); if (last) renderProg(last);
+}
+$("#langMenu").innerHTML = Object.entries(LANGS).map(([c, n]) => `<button data-l="${c}"><img class="flag" src="flags/${c}.svg" alt="">${n}</button>`).join("");
+$("#langBtn").onclick = e => { e.stopPropagation(); $("#lang").classList.toggle("open"); };
+$("#langMenu").onclick = e => { const b = e.target.closest("[data-l]"); if (b) { setLang(b.dataset.l); $("#lang").classList.remove("open"); } };
+document.addEventListener("click", () => $("#lang").classList.remove("open"));
+$$("nav button").forEach(b => b.onclick = () => { $$("nav button").forEach(x => x.classList.toggle("on", x === b)); $$(".view").forEach(v => v.classList.toggle("on", v.id === "v-" + b.dataset.tab)); });
+$$("[data-open]").forEach(b => b.onclick = () => api("open", { what: b.dataset.open }));
+
+function renderFolders() {
+  const fs = info.folders || [];
+  $("#folders").innerHTML = fs.map((f, i) => {
+    const tags = [];
+    if (f.loaded) tags.push(`<span class="tag g">${esc(t("tagLoaded"))}</span>`);
+    if (f.installed) tags.push(`<span class="tag b">${esc(f.installed === "?" ? t("tagOld") : t("tagInstalled", { v: f.installed }))}</span>`);
+    if (f.others > 0) tags.push(`<span class="tag">${esc(t("tagOthers", { n: f.others }))}</span>`);
+    return `<button class="opt" data-i="${i}"><span class="r"></span><span class="p"><span class="path">${esc(f.path)}</span><span class="tags">${tags.join("")}</span></span></button>`;
+  }).join("");
+  $$("#folders .opt").forEach(b => b.onclick = () => choose(fs[+b.dataset.i]));
+  if (sel === null) sel = fs.find(f => f.loaded) || fs.find(f => f.installed) || fs[0] || "";
+  choose(sel);
+}
+$("#freshOpt").onclick = () => choose("");
+$("#browse").onclick = async () => {
+  const f = await api("pick").catch(() => null);
+  if (!f || !f.path) return;
+  if (!f.valid) { showWarn(esc(t("badFolder"))); return; }
+  let x = info.folders.find(y => y.path.toLowerCase() === f.path.toLowerCase());
+  if (!x) info.folders.push(x = f);
+  sel = x; renderFolders();
+};
+function showWarn(s) { $("#warn").innerHTML = s; $("#warn").classList.toggle("on", !!s); }
+function newer(a, b) { const x = a.split(".").map(Number), y = b.split(".").map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
+function choose(f) {
+  sel = f;
+  $$("#folders .opt").forEach(b => b.classList.toggle("on", info.folders[+b.dataset.i] === f));
+  $("#freshOpt").classList.toggle("on", f === "");
+  const loaded = (info.folders || []).find(x => x.loaded);
+  showWarn(loaded && f !== loaded ? t("switchWarn", { p: "<code>" + esc(loaded.path) + "</code>" }) : "");
+  const have = (f && f.installed) || "", go = $("#go");
+  if (!have) { go.textContent = t("btnInstall"); go.dataset.action = "install"; }
+  else if (have === "?" || newer(info.plugin || "0", have)) { go.textContent = t("btnUpdate", { v: info.plugin }); go.dataset.action = "install"; }
+  else { go.textContent = t("btnRepair"); go.dataset.action = "repair"; }
+  $("#un").style.display = have ? "" : "none";
+}
+$("#go").onclick = () => run($("#go").dataset.action, sel ? sel.path : "");
+$("#un").onclick = () => { if (sel && confirm(t("unConfirm"))) run("uninstall", sel.path); };
+
+async function run(action, dir) {
+  try { await api("run", { action, dir }); } catch (e) { alert(e.message); return; }
+  $("#pick").style.display = "none"; $("#prog").style.display = ""; $("#result").innerHTML = ""; $("#det").open = false;
+  clearInterval(poll);
+  poll = setInterval(async () => { const s = await api("state").catch(() => null); if (s) renderProg(s); }, 400);
+}
+function renderProg(s) {
+  last = s;
+  $("#progT").textContent = s.running ? t("working") : s.err ? t("failT") : t("doneT");
+  const n = s.steps.length, d = s.steps.filter(x => x.state === "ok" || x.state === "skip").length, r = s.steps.some(x => x.state === "run") ? .5 : 0;
+  $("#barI").style.width = (s.done ? 100 : Math.round((d + r) / n * 100)) + "%";
+  const now = s.lines.length ? s.lines[s.lines.length - 1] : "";
+  $("#steps").innerHTML = s.steps.map(x => `<li class="${x.state}"><span class="ic">${x.state === "ok" ? "✓" : x.state === "fail" ? "!" : x.state === "skip" ? "–" : ""}</span>${esc(t("step." + x.key))}${x.state === "run" ? `<span class="now">${esc(now)}</span>` : ""}</li>`).join("");
+  const log = $("#log"), atEnd = log.scrollTop + log.clientHeight >= log.scrollHeight - 20;
+  log.textContent = s.lines.join("\n"); if (atEnd) log.scrollTop = log.scrollHeight;
+  if (s.running) return;
+  clearInterval(poll);
+  if (s.err) $("#det").open = true;
+  const msg = s.err ? `<div class="big">⚠️</div><b>${esc(t("failT"))}</b><p>${esc(t("failD"))}</p><p><code>${esc(s.err)}</code></p>`
+    : s.action === "uninstall" ? `<div class="big">🗑️</div><b>${esc(t("doneT"))}</b><p>${esc(t("doneU"))}</p>`
+    : `<div class="big">👉🎉</div><b>${esc(t("doneT"))}</b><p>${esc(t("doneD"))}</p>`;
+  $("#result").innerHTML = `<div class="res">${msg}</div><div class="acts"><button class="btn s" id="backB">${esc(t("back"))}</button><button class="btn" id="closeB">${esc(t("close"))}</button></div>`;
+  $("#backB").onclick = async () => { $("#prog").style.display = "none"; $("#pick").style.display = ""; last = null; await refresh(); };
+  $("#closeB").onclick = () => window.close();
+}
+function renderFaq() {
+  const qs = [];
+  for (let i = 1; L["q" + i] || S.en["q" + i]; i++) qs.push(`<div class="qa${i === 1 ? " open" : ""}"><button>${esc(t("q" + i))}</button><div class="a"><div>${t("a" + i)}</div></div></div>`);
+  $("#faq").innerHTML = qs.join("");
+  $$(".qa > button").forEach(b => b.onclick = () => b.parentElement.classList.toggle("open"));
+}
+async function refresh() {
+  info = await api("info").catch(() => info);
+  $("#ver").textContent = info.version ? "· v" + info.version : "";
+  sel = null; renderFolders();
+}
+(async () => {
+  info = await api("info").catch(() => info);
+  $("#ver").textContent = info.version ? "· v" + info.version : "";
+  let saved = ""; try { saved = localStorage.lang; } catch {}
+  setLang(new URLSearchParams(location.search).get("lang") || saved || info.lang || "en");
+  setInterval(() => api("ping").catch(() => {}), 10000);
+})();
+</script>
+</body>
+</html>

@@ -85,7 +85,7 @@ select{font:inherit;font-weight:500;font-size:16px;min-height:40px;padding:0 34p
 .app{position:relative;border-radius:14px;overflow:hidden;background:var(--a2);box-shadow:var(--sh2),0 0 0 1px rgb(0 0 0/.08);aspect-ratio:16/11;font-size:13px;color:var(--at)}
 .tb{height:28px;background:var(--a0);display:flex;align-items:center;gap:7px;padding:0 12px}
 .tb i{width:10px;height:10px;border-radius:50%;background:#4a4c53}
-.ab{position:absolute;inset:28px 0 0;display:grid;grid-template-columns:52px 140px minmax(0,1fr) 150px}
+.ab{position:absolute;inset:28px 0 0;display:grid;grid-template-columns:52px 176px minmax(0,1fr)}
 .mem{background:var(--a1);padding:12px 8px;display:flex;flex-direction:column;gap:2px;overflow:hidden}
 .mem .mh{width:58%;margin:2px 6px 10px}
 .mm{display:flex;align-items:center;gap:8px;width:100%;padding:5px 6px;border:0;border-radius:6px;background:none;color:var(--am);font:500 13px/1.2 Inter,sans-serif;text-align:left;cursor:pointer}
@@ -101,8 +101,8 @@ select{font:inherit;font-weight:500;font-size:16px;min-height:40px;padding:0 34p
 .ctx button:hover,.ctx button:focus-visible{background:#5865f2;color:#fff;outline:0}
 .ctx .arr{margin-left:auto;color:var(--am)}
 .ctxi{position:relative}
-.fly{display:none;position:absolute;top:-6px;right:calc(100% + 8px);width:236px;background:#111214;border-radius:8px;padding:6px;box-shadow:0 8px 24px rgb(0 0 0/.5)}
-.ctx.flip .fly{right:auto;left:calc(100% + 8px)}
+.fly{display:none;position:absolute;top:-6px;left:calc(100% + 8px);width:236px;background:#111214;border-radius:8px;padding:6px;box-shadow:0 8px 24px rgb(0 0 0/.5)}
+.ctx.flip .fly{left:auto;right:calc(100% + 8px)}
 .ctxi:hover .fly,.ctxi:focus-within .fly{display:block}
 .fly i{width:16px;height:16px;border-radius:4px;border:2px solid #b5bac1;flex:none}
 .fly [aria-checked=true] i{background:#5865f2;border-color:#5865f2;box-shadow:inset 0 0 0 2px #111214}
@@ -118,11 +118,88 @@ select{font:inherit;font-weight:500;font-size:16px;min-height:40px;padding:0 34p
 .pb .join{background:#23a55a}
 .toast{position:absolute;z-index:7;left:50%;bottom:14px;transform:translateX(-50%);background:#23a55a;color:#fff;padding:8px 14px;border-radius:8px;font-weight:600;font-size:13px;white-space:nowrap;box-shadow:0 6px 18px rgb(0 0 0/.4)}
 .app [hidden]{display:none!important}
-@media(max-width:640px){.app .ab{grid-template-columns:44px minmax(0,1fr) 124px}.ab>.side{display:none}}
+.app{--p-acc:#ff6a3d;--p-acc2:#ff3d71;--p-on:#fff;--p-bg:#17181d;--p-bg2:#1f2027;--p-card:rgb(255 255 255/.06);--p-line:rgb(255 255 255/.09);--p-text:#eef0f6;--p-muted:#9aa0ad;--p-r:16px;--p-r2:11px;--p-font:Inter,"Segoe UI",sans-serif;--p-shine:radial-gradient(300px 150px at 10% -10%,rgb(255 106 61/.35),transparent 70%),radial-gradient(260px 160px at 110% 120%,rgb(255 61 113/.22),transparent 70%)}
+.app.t-discord{--p-acc:#5865f2;--p-acc2:#4752c4;--p-bg:#313338;--p-bg2:#2b2d31;--p-card:#2b2d31;--p-line:rgb(255 255 255/.06);--p-text:#dbdee1;--p-muted:#949ba4;--p-r:10px;--p-r2:7px;--p-shine:none}
+.app.t-cyber{--p-acc:#00e5ff;--p-acc2:#ff2bd6;--p-on:#031015;--p-bg:#070b12;--p-bg2:#0c1220;--p-card:linear-gradient(90deg,rgb(0 229 255/.09),rgb(255 43 214/.07));--p-line:rgb(0 229 255/.3);--p-text:#d8fbff;--p-muted:#6fb7c4;--p-r:0px;--p-r2:0px;--p-font:"Cascadia Code",Consolas,monospace;--p-shine:repeating-linear-gradient(0deg,rgb(255 255 255/.03) 0 1px,transparent 1px 3px),radial-gradient(300px 120px at 0 0,rgb(0 229 255/.18),transparent 70%)}
+.app.t-anime{--p-acc:#ff5fa2;--p-acc2:#a78bfa;--p-bg:#241a2c;--p-bg2:#2e2138;--p-card:linear-gradient(135deg,rgb(255 95 162/.16),rgb(167 139 250/.16));--p-line:rgb(255 95 162/.3);--p-text:#fff0f7;--p-muted:#f0a8cc;--p-r:24px;--p-r2:16px;--p-shine:radial-gradient(240px 140px at 100% 0,rgb(255 95 162/.3),transparent 70%),radial-gradient(240px 140px at 0 100%,rgb(167 139 250/.28),transparent 70%)}
+.app.t-terminal{--p-acc:#33ff66;--p-acc2:#1fbf4a;--p-on:#021006;--p-bg:#050805;--p-bg2:#0a110a;--p-card:#081008;--p-line:#1f5f2f;--p-text:#b6ffb6;--p-muted:#2fbf55;--p-r:3px;--p-r2:2px;--p-font:"Cascadia Mono",Consolas,monospace;--p-shine:repeating-linear-gradient(0deg,rgb(51 255 102/.04) 0 1px,transparent 1px 3px)}
+.app.t-vapor{--p-acc:#ff71ce;--p-acc2:#01cdfe;--p-bg:#1a1033;--p-bg2:#24164a;--p-card:linear-gradient(135deg,rgb(185 103 255/.22),rgb(1 205 254/.12));--p-line:rgb(185 103 255/.4);--p-text:#fbeaff;--p-muted:#c9a8ff;--p-r:14px;--p-r2:10px;--p-shine:linear-gradient(180deg,rgb(255 113 206/.22),transparent 45%),repeating-linear-gradient(90deg,rgb(1 205 254/.06) 0 1px,transparent 1px 26px)}
+.app.t-minimal{--p-acc:#dbdee1;--p-acc2:#dbdee1;--p-on:#313338;--p-bg:#313338;--p-bg2:#2b2d31;--p-card:transparent;--p-line:rgb(255 255 255/.1);--p-text:#dbdee1;--p-muted:#949ba4;--p-r:6px;--p-r2:4px;--p-shine:none}
+.pk{position:absolute;z-index:6;left:50%;top:51%;transform:translate(-50%,-50%);width:min(88%,360px);max-height:calc(100% - 40px);overflow:auto;background:var(--p-bg);color:var(--p-text);border:1px solid var(--p-line);border-radius:var(--p-r);box-shadow:0 18px 50px rgb(0 0 0/.55);font-family:var(--p-font);font-size:13.5px;scrollbar-width:none}
+.pk::before{content:"";position:absolute;inset:0;background:var(--p-shine);pointer-events:none}
+.pkh{position:relative;display:flex;align-items:center;gap:11px;padding:14px 14px 8px}
+.pkav{position:relative;width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font:700 16px/1 "Inter Tight",Inter,sans-serif;background:linear-gradient(135deg,#ff8a5c,#ff4d2e);box-shadow:0 0 0 2px var(--p-bg),0 0 0 4px var(--p-acc)}
+.pkav i{position:absolute;right:-9px;bottom:-7px;font-style:normal;font-size:18px;animation:szt 1.2s ease-in-out infinite}
+@keyframes szt{0%,100%{transform:none}40%{transform:translate(-4px,-3px) rotate(-12deg)}60%{transform:translate(1px,0) rotate(4deg)}}
+.pkt{flex:1;min-width:0}.pkt b{display:block;font:800 15.5px/1.2 "Inter Tight",Inter,sans-serif;font-family:var(--p-font)}.pkt small{display:block;color:var(--p-muted);font-size:11.5px;margin-top:2px;line-height:1.35}
+.pkx.on{background:color-mix(in srgb,var(--p-acc) 30%,transparent);color:var(--p-text)}
+.pkpal{position:relative;display:flex;flex-wrap:wrap;gap:5px;margin:0 14px 6px;padding:6px;border-radius:var(--p-r2);background:var(--p-bg2);border:1px solid var(--p-line)}
+.pkpal button{display:inline-flex;align-items:center;gap:5px;padding:3px 8px 3px 4px;border:1px solid var(--p-line);border-radius:99px;background:var(--p-card);color:var(--p-text);font:600 11px var(--p-font);cursor:pointer}
+.pkpal button.on{border-color:var(--p-acc)}.pkpal i{width:11px;height:11px;border-radius:50%}
+.pkx{align-self:flex-start;width:26px;height:26px;border:0;border-radius:50%;background:var(--p-card);color:var(--p-muted);cursor:pointer;flex:none}
+.pkb{position:relative;display:flex;flex-direction:column;gap:8px;padding:4px 14px 8px}
+.pk .bub{background:var(--p-card);border:1px solid var(--p-line);border-radius:4px var(--p-r2) var(--p-r2);padding:9px 11px;color:var(--p-text);font-size:14px;line-height:1.4}
+.pkf{border-radius:var(--p-r2);background:var(--p-bg2);border:1px solid var(--p-line);transition:border-color .15s}
+.pkf:focus-within{border-color:var(--p-acc)}
+.pk textarea{display:block;width:100%;resize:none;background:transparent;color:var(--p-text);border:0;outline:0;padding:9px 10px 2px;font:16px/1.4 var(--p-font)}
+.pkt2{display:flex;align-items:center;gap:5px;padding:4px 6px 6px}
+.pkbtn{display:inline-flex;align-items:center;gap:4px;border:0;border-radius:7px;padding:4px 8px;background:var(--p-card);color:var(--p-text);font:600 11.5px var(--p-font);cursor:pointer;white-space:nowrap}
+.pkbtn.on,button.pkbtn:hover{background:color-mix(in srgb,var(--p-acc) 25%,transparent)}
+.pkc{margin-left:auto;color:var(--p-muted);font-size:11px}
+.pkg{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:5px;border-radius:var(--p-r2);background:var(--p-bg2);border:1px solid var(--p-line)}
+.gf{position:relative;height:40px;border:2px solid transparent;border-radius:7px;background:var(--g);background-size:200% 200%;font-size:19px;cursor:pointer;animation:gfa 3s linear infinite}
+.gf.on{border-color:var(--p-acc)}.gf.on::after{content:"✓";position:absolute;top:2px;right:3px;font:800 11px Inter,sans-serif;color:#fff}
+@keyframes gfa{to{background-position:200% 0}}
+.pksw{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:1px solid var(--p-line);border-radius:var(--p-r2);background:var(--p-card);color:var(--p-text);font:inherit;text-align:left;cursor:pointer}
+.pksw.on{border-color:rgb(35 165 90/.55);background:rgb(35 165 90/.12)}
+.pksw .ic,.pk .invline .ic{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--p-bg2);flex:none}
+.pksw.on .ic,.pk .invline .ic{background:#23a55a}
+.pksw .tx{flex:1;min-width:0}.pksw b{display:block;font-size:12.5px}.pksw small,.pk .invline small{display:block;color:var(--p-muted);font-size:11px;font-weight:400}
+.pksw .tg{width:34px;height:20px;border-radius:99px;background:var(--p-line);position:relative;flex:none;transition:.2s}
+.pksw .tg i{position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:.2s}
+.pksw.on .tg{background:#23a55a}.pksw.on .tg i{transform:translateX(14px)}
+.pk .invline{display:flex;align-items:center;gap:10px;margin:0;padding:8px 10px;border-radius:var(--p-r2);background:rgb(35 165 90/.16);border:1px solid rgb(35 165 90/.4);font-weight:600;font-size:12.5px}
+.pkfoot{position:relative;display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:6px;padding:6px 14px 14px}
+.pkfoot .hint{margin-right:auto;color:var(--p-muted);font-size:11px}
+.pkfoot button{padding:7px 11px;border:1px solid var(--p-line);border-radius:calc(var(--p-r2) - 2px);background:var(--p-card);color:var(--p-text);font:600 12px var(--p-font);cursor:pointer;transition:filter .15s,transform .1s}
+.pkfoot button:hover{filter:brightness(1.15)}.pkfoot button:active{transform:scale(.97)}
+.pkfoot .ok{border-color:transparent;background:linear-gradient(135deg,var(--p-acc),var(--p-acc2));color:var(--p-on)}
+.pkfoot .join{background:linear-gradient(135deg,#23a55a,#1a8f4c);color:#fff}
+.app.t-cyber .pk{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));box-shadow:0 0 30px rgb(0 229 255/.25)}
+.app.t-cyber .pkt b{text-transform:uppercase;letter-spacing:.05em;text-shadow:0 0 10px var(--p-acc)}
+.app.t-cyber .pkfoot button,.app.t-terminal .pkfoot button{text-transform:uppercase;letter-spacing:.04em;font-size:11px}
+.app.t-cyber .pkfoot .ok{box-shadow:0 0 14px var(--p-acc)}
+.app.t-cyber .pkav,.app.t-terminal .pkav{border-radius:2px}
+.app.t-anime .pkt b::after{content:" ✨"}.app.t-anime .pkfoot button{border-radius:99px}
+.app.t-terminal .pkt b::before{content:"> ";color:var(--p-acc)}.app.t-terminal .pk .bub::before{content:"$ ";color:var(--p-acc)}.app.t-terminal .pkfoot .ok{background:var(--p-acc)}
+.app.t-vapor .pkt b{background:linear-gradient(90deg,#ff71ce,#01cdfe);-webkit-background-clip:text;background-clip:text;color:transparent}
+.app.t-minimal .pk .bub{border:0;border-left:3px solid var(--p-line);border-radius:0}.app.t-minimal .pkfoot .ok{background:var(--p-text)}
+.themes{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}
+.themes span{color:var(--sub);font-size:13.5px;margin-right:2px}
+.themes button{padding:5px 11px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 12.5px Inter,sans-serif;cursor:pointer;transition:border-color .15s,background .15s}
+.themes button:hover{border-color:var(--sub)}
+.themes button.on{border-color:var(--acc);background:var(--acc2);color:var(--ink)}
+.cardrow{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center;margin-top:56px}
+@media(max-width:900px){.cardrow{grid-template-columns:minmax(0,1fr);gap:20px}}
+.cardrow h3{font-size:clamp(22px,2.4vw,28px)}.cardrow p{color:var(--sub);margin:10px 0 0}
+.pcard{position:relative;aspect-ratio:2/1;border-radius:20px;overflow:hidden;background:#15161b;color:#fff;padding:5% 5% 4%;display:flex;flex-direction:column;justify-content:space-between;box-shadow:var(--sh2);font-family:Inter,sans-serif;container-type:inline-size}
+.pcard::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 80% at 12% 20%,rgb(255 106 61/.4),transparent 70%),radial-gradient(50% 70% at 100% 100%,rgb(255 61 113/.2),transparent 70%)}
+.pc-top,.pc-bub,.pc-cta{position:relative}
+.pc-top{display:flex;align-items:center;gap:4.5cqw}
+.pc-av{position:relative;width:15cqw;height:15cqw;border-radius:50%;flex:none;display:grid;place-items:center;background:linear-gradient(135deg,#ff8a5c,#ff4d2e);box-shadow:0 0 0 .8cqw #ff6a3d;font:800 6.5cqw/1 "Inter Tight",Inter,sans-serif}
+.pc-av i{position:absolute;right:-2cqw;bottom:-1.5cqw;font-style:normal;font-size:5.5cqw}
+.pc-top b{display:block;font:800 5.2cqw/1.1 "Inter Tight",Inter,sans-serif}.pc-top small{display:block;color:#a9adb8;font-size:2.7cqw;margin-top:1cqw}
+.pc-bub{padding:2.6cqw 3.4cqw;border-radius:2.4cqw;background:rgb(255 255 255/.07);border:1px solid rgb(255 255 255/.1);font-size:3.4cqw;font-weight:500}
+.pc-cta{display:flex;justify-content:space-between;align-items:center;gap:2cqw;padding:2.2cqw 3.2cqw;border-radius:99px;background:linear-gradient(90deg,#ff6a3d,#ff3d71);font-weight:700;font-size:2.6cqw;white-space:nowrap}
+.pc-cta span:last-child{font-weight:600;opacity:.95}
+
+@media(max-width:640px){.app .ab{grid-template-columns:40px 150px minmax(0,1fr)}}
 .rail{background:var(--a0);display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:10px}
 .rail i{width:34px;height:34px;border-radius:12px;background:var(--a3)}
 .rail i:first-child{background:#5f6af0;border-radius:11px}
-.side{background:var(--a1);padding:14px 10px;display:flex;flex-direction:column;gap:9px}
+.side{background:var(--a1);padding:10px 8px;display:flex;flex-direction:column;gap:2px;overflow:hidden}
+.side .fh{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:6px;background:#404249;color:#fff;font:600 13px/1.2 Inter,sans-serif;margin-bottom:8px}
+.side .dmh{padding:4px 8px 6px;color:var(--am);font:700 10.5px/1 Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase}
 .sk{height:8px;border-radius:5px;background:var(--a3)}
 .side .on{background:#4e5058}
 .chat{padding:16px 18px;display:flex;flex-direction:column;gap:16px;position:relative}
@@ -313,14 +390,13 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-betwe
         <div class="tb"><i></i><i></i><i></i></div>
         <div class="ab">
           <div class="rail"><i></i><i></i><i></i><i></i><i></i></div>
-          <div class="side"><span class="sk" style="width:70%"></span><span class="sk on" style="width:82%"></span><span class="sk" style="width:58%"></span><span class="sk" style="width:76%"></span><span class="sk" style="width:50%"></span></div>
+          <div class="side" id="mem"></div>
           <div class="chat">
             <div class="m"><b style="background:#3ba55d"></b><div><span class="sk" style="width:26%"></span><span class="sk" style="width:74%"></span></div></div>
             <div class="m"><b style="background:#eb459e"></b><div><span class="sk" style="width:20%"></span><span class="sk" style="width:58%"></span><span class="sk" style="width:40%"></span></div></div>
             <div class="m"><b style="background:#faa61a"></b><div><span class="sk" style="width:30%"></span><span class="sk" style="width:66%"></span></div></div>
             <span class="inp"></span>
           </div>
-          <div class="mem" id="mem"></div>
         </div>
         <div class="ctx" id="ctx" role="menu" hidden>
           <div class="s2"><span class="sk" style="display:block;width:70%"></span></div>
@@ -330,30 +406,46 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-betwe
             <button type="button" role="menuitem" aria-haspopup="menu" data-a="poke">👉 <span data-t="menu_poke">Zaczep…</span><span class="arr">›</span></button>
             <div class="fly" role="menu">
               <button type="button" role="menuitemcheckbox" aria-checked="false" data-a="blk"><i></i><span data-t="m_blokuj">Blokuj zaczepki od tej osoby</span></button>
-              <button type="button" role="menuitemcheckbox" aria-checked="false" data-a="alw"><i></i><span data-t="m_zawsze">Zawsze pozwalaj tej osobie</span></button>
             </div>
           </div>
           <button type="button" role="menuitem" data-a="quick">⚡ <span data-t="menu_quick">Szybka zaczepka</span></button>
         </div>
         <div class="dim" id="dim" hidden></div>
-        <div class="send" id="send" hidden>
-          <h4 id="sendTitle2">Zaczep kuba_99</h4>
-          <label for="sendText" style="position:absolute;left:-9999px" data-t="w_text_label">Treść</label>
-          <textarea id="sendText" rows="2" maxlength="200"></textarea>
-          <label class="inv" for="sendInv"><input type="checkbox" id="sendInv" checked> 🔊 <span id="invTxt">Zaproś na mój kanał #granie</span></label>
-          <div class="mb"><button type="button" data-a="cancel" data-t="cancel">Anuluj</button><button type="button" class="ok" data-a="send" data-t="send_btn">Zaczep!</button></div>
+        <div class="pk" id="send" hidden>
+          <div class="pkh"><span class="pkav" id="sendAv">K</span><div class="pkt"><b id="sendTitle2">Zaczep kuba_99</b><small data-t="send_sub">Jeśli ma Poke, dostanie okienko z dźwiękiem.</small></div><button type="button" class="pkx" data-a="pal" aria-label="🎨">🎨</button><button type="button" class="pkx" data-a="cancel" aria-label="✕">✕</button></div>
+          <div class="pkpal" hidden></div>
+          <div class="pkb">
+            <div class="pkf">
+              <label for="sendText" style="position:absolute;left:-9999px" data-t="w_text_label">Treść</label>
+              <textarea id="sendText" rows="2" maxlength="200"></textarea>
+              <div class="pkt2"><span class="pkbtn">📎 <span data-t="w_attach">Obraz / GIF</span></span><button type="button" class="pkbtn" data-a="gifs">★ <span data-t="w_gifs">Ulubione GIF-y</span></button><span class="pkc" id="sendCnt">0/500</span></div>
+            </div>
+            <div class="pkg" id="gifs" hidden>
+              <button type="button" class="gf" data-a="gif" style="--g:linear-gradient(120deg,#ff6a3d,#ffb36b,#ff6a3d)" aria-label="GIF">🐸</button>
+              <button type="button" class="gf" data-a="gif" style="--g:linear-gradient(120deg,#5865f2,#9b59b6,#5865f2)" aria-label="GIF">😹</button>
+              <button type="button" class="gf" data-a="gif" style="--g:linear-gradient(120deg,#23a55a,#a3e635,#23a55a)" aria-label="GIF">🕺</button>
+              <button type="button" class="gf" data-a="gif" style="--g:linear-gradient(120deg,#eb459e,#ff9ecb,#eb459e)" aria-label="GIF">💃</button>
+              <button type="button" class="gf" data-a="gif" style="--g:linear-gradient(120deg,#00b8d9,#7df9ff,#00b8d9)" aria-label="GIF">🫡</button>
+              <button type="button" class="gf" data-a="gif" style="--g:linear-gradient(120deg,#faa61a,#fde047,#faa61a)" aria-label="GIF">🔥</button>
+            </div>
+            <button type="button" class="pksw on" id="sendInvBtn" data-a="inv" aria-pressed="true"><span class="ic">🔊</span><span class="tx"><b id="invTxt">Zaproś na mój kanał #granie</b><small>Ekipa</small></span><span class="tg"><i></i></span></button>
+          </div>
+          <div class="pkfoot"><span class="hint">Enter ↵</span><button type="button" data-a="cancel" data-t="cancel">Anuluj</button><button type="button" class="ok" data-a="send">👉 <span data-t="send_btn">Zaczep!</span></button></div>
         </div>
-        <div class="pop" id="pop" hidden>
-          <h4 id="popTitle">jpdidi cię zaczepia!</h4>
-          <small id="popTime">21:37</small>
-          <div class="pr"><span class="av">J</span><span class="bub" id="popText">wbijaj na kanał, gramy!</span></div>
-          <div class="invline" id="popInv" hidden>🔊 <span id="popInvTxt"></span></div>
-          <div class="pb" id="pbStd"><button type="button" data-a="ok" data-t="pop_open">Otwórz rozmowę</button><button type="button" data-a="ok" data-t="pop_back">Zaczep w odpowiedzi</button><button type="button" class="ok" data-a="ok" data-t="pop_ok">OK</button></div>
-          <div class="pb" id="pbInv" hidden><button type="button" data-a="ok" data-t="pop_open">Otwórz rozmowę</button><button type="button" data-a="ok" data-t="notnow">Nie teraz</button><button type="button" class="ok join" data-a="join">🔊 <span data-t="join">Dołącz do kanału</span></button></div>
+        <div class="pk" id="pop" hidden>
+          <div class="pkh"><span class="pkav">J<i>👉</i></span><div class="pkt"><b id="popTitle">jpdidi cię zaczepia!</b><small id="popTime">21:37</small></div><button type="button" class="pkx" data-a="pal" aria-label="🎨">🎨</button><button type="button" class="pkx" data-a="ok" aria-label="✕">✕</button></div>
+          <div class="pkpal" hidden></div>
+          <div class="pkb">
+            <div class="bub" id="popText">wbijaj na kanał, gramy!</div>
+            <div class="invline" id="popInv" hidden><span class="ic">🔊</span><span><b id="popInvTxt"></b><small>Ekipa</small></span></div>
+          </div>
+          <div class="pkfoot" id="pbStd"><button type="button" data-a="ok" data-t="pop_open">Otwórz rozmowę</button><button type="button" data-a="ok" data-t="pop_back">Zaczep w odpowiedzi</button><button type="button" class="ok" data-a="ok" data-t="pop_ok">OK</button></div>
+          <div class="pkfoot" id="pbInv" hidden><button type="button" data-a="ok" data-t="pop_open">Otwórz rozmowę</button><button type="button" data-a="ok" data-t="notnow">Nie teraz</button><button type="button" class="ok join" data-a="join">🔊 <span data-t="join">Dołącz do kanału</span></button></div>
         </div>
         <div class="toast" id="toast" hidden></div>
       </div>
       <p class="cap" id="cap">Kliknij osobę na liście po prawej i zaczep ją.</p>
+      <div class="themes" id="themes" role="group"><span data-t="th_label">Wygląd okienek:</span></div>
     </div>
   </div>
 </header>
@@ -386,7 +478,6 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-betwe
             </div>
             <div class="menu sub">
               <div>☐ <span data-t="m_blokuj">Blokuj zaczepki od tej osoby</span></div>
-              <div>☐ <span data-t="m_zawsze">Zawsze pozwalaj tej osobie</span></div>
             </div>
           </div>
         </div>
@@ -429,6 +520,14 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-betwe
         </div>
       </div>
     </div>
+    <div class="cardrow">
+      <div class="pcard" aria-hidden="true">
+        <div class="pc-top"><span class="pc-av">J<i>👉</i></span><div><b id="cardTitle">jpdidi cię zaczepia!</b><small data-t="card_sub">Zaczepka z Poke, jak na TeamSpeaku</small></div></div>
+        <div class="pc-bub" data-t="pop_text">wbijaj na kanał, gramy!</div>
+        <div class="pc-cta"><span>🔔 <span data-t="card_cta">Zainstaluj Poke, żeby słyszeć zaczepki</span></span><span>Poke for Vencord ↗</span></div>
+      </div>
+      <div><h3 data-t="card_t">Kto nie ma wtyczki, dostaje kartę</h3><p data-t="card_d"></p></div>
+    </div>
   </div>
 </section>
 
@@ -463,7 +562,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-betwe
       <div class="dlc">
         <h3 data-t="dl_inst_t">Instalator (Windows)</h3>
         <p data-t="dl_inst_d"></p>
-        <a class="btn p" href="download/Poke-Installer.cmd" download data-t="dl_inst_b">Pobierz instalator</a>
+        <a class="btn p" href="download/Poke-Setup.exe" download data-t="dl_inst_b">Pobierz instalator</a>
       </div>
       <div class="dlc">
         <h3 data-t="dl_zip_t">Wtyczka do ręcznej instalacji (.zip)</h3>
@@ -526,7 +625,18 @@ pl: {
   hero_title: "Zaczepki z TeamSpeaka na Discordzie", hero_lead: "Wtyczka do Vencorda. Ktoś cię zaczepia, a ty dostajesz okienko na środku ekranu, okno się trzęsie i słyszysz „Hej, obudź się!”. Tak jak dawniej na TS3.",
   hero_try: "Posłuchaj zaczepki", hero_install: "Instalacja", meta1: "7 języków", meta2: "3 głosy", meta3: "Działa bez internetu", cap: "Tak wygląda odebrana zaczepka. Osoba i treść są przykładowe.",
   m_blokuj: "Blokuj zaczepki od tej osoby", m_zawsze: "Zawsze pozwalaj tej osobie", w_invite: "Zaproś na mój kanał {kanal}", n_invite: "{name} zaprasza cię na kanał {kanal}", join: "Dołącz do kanału", notnow: "Nie teraz", joined: "Dołączono do {kanal}!",
-  w_text_label: "Treść", hint_click: "Kliknij osobę na liście po prawej (lewym albo prawym przyciskiem) i zaczep ją.", toast_sent: "Zaczepka wysłana do {name}!", seen_as: "Tak zobaczy to {name}:",
+  friends: "Znajomi",
+  dms: "Wiadomości prywatne",
+  send_sub: "Jeśli ma Poke, dostanie okienko z dźwiękiem.",
+  w_attach: "Obraz / GIF",
+  w_gifs: "Ulubione GIF-y",
+  th_label: "Wygląd okienek:",
+  th_min: "Minimalny",
+  card_sub: "Zaczepka z Poke, jak na TeamSpeaku",
+  card_cta: "Zainstaluj Poke, żeby słyszeć zaczepki",
+  card_t: "Kto nie ma wtyczki, dostaje kartę",
+  card_d: "Zamiast suchego tekstu dostaje obrazek, który wygląda jak okienko Poke: twój awatar, treść i link do pobrania. A zaczepkę może wysłać tylko wtyczka: każda ma niewidzialny podpis, więc przepisana albo skopiowana z czatu nie wyskoczy nikomu okienkiem.",
+  w_text_label: "Treść", hint_click: "Kliknij kogoś na liście znajomych po lewej (lewym albo prawym przyciskiem) i zaczep.", toast_sent: "Zaczepka wysłana do {name}!", seen_as: "Tak zobaczy to {name}:",
   pop_title: "{name} cię zaczepia!", pop_text: "wbijaj na kanał, gramy!", pop_open: "Otwórz rozmowę", pop_back: "Zaczep w odpowiedzi", pop_ok: "OK",
   voices_title: "Jeden tekst, trzy głosy", voices_lead: "Każdy styl mówi to samo, tylko innym głosem, jak przez voice changer. Język głosu ustawiasz osobno.", phrase_pre: "Wszystkie mówią",
   st_woman: "Kobieta", st_man: "Mężczyzna", st_anime: "Anime dziewczyna", st_woman2: "Kobieta 2", st_chime: "Tylko dzwonek",
@@ -542,7 +652,7 @@ pl: {
   set_who_t: "Kto może mnie zaczepiać", set_who_d: "Włączaj i wyłączaj przełączniki i zobacz, czyja zaczepka przejdzie.",
   m_wszyscy: "Wszyscy", m_znajomiSerwery: "Znajomi + serwery", m_znajomi: "Tylko znajomi", m_lista: "Tylko lista",
   p_friend: "Znajomy", p_server: "Ktoś z wybranego serwera", p_stranger: "Nieznajomy", p_allow: "Ktoś z listy „zawsze dozwoleni”", p_block: "Osoba zablokowana", r_yes: "przejdzie", r_no: "nie przejdzie",
-  sw_f: "Od znajomych", sw_s: "Od osób z serwerów", sw_n: "Od nieznajomych", sw_v: "Tylko z innego kanału voice na tym samym serwerze", pv1: "Znajomy na innym kanale voice tego serwera", pv2: "Znajomy, który nie jest na voice", pv3: "Ktoś z serwera na innym kanale voice", pv4: "Nieznajomy", pv5: "Ktoś z listy „zawsze dozwoleni”", pv6: "Osoba zablokowana", dl_inst_t: "Instalator (Windows)", dl_inst_d: "Znajdzie twojego Vencorda ze źródeł (albo go zainstaluje), doda tylko Poke i zbuduje wszystko. Twoje inne wtyczki zostają nietknięte.", dl_inst_b: "Pobierz instalator", dl_zip_t: "Wtyczka do ręcznej instalacji", dl_zip_d: "Folder pokes w .zip. Wypakuj go do Vencord/src/userplugins/ i zbuduj Vencorda.", dl_zip_b: "Pobierz .zip", dl_auto: "Potem wtyczka aktualizuje się sama: po starcie Discorda sprawdza GitHuba, pobiera nową wersję i buduje Vencorda. Wystarczy zrestartować Discorda.", man_title: "Instalacja ręczna",
+  sw_f: "Od znajomych", sw_s: "Od osób z serwerów", sw_n: "Od nieznajomych", sw_v: "Tylko z innego kanału voice na tym samym serwerze", pv1: "Znajomy na innym kanale voice tego serwera", pv2: "Znajomy, który nie jest na voice", pv3: "Ktoś z serwera na innym kanale voice", pv4: "Nieznajomy", pv5: "Ktoś z listy „zawsze dozwoleni”", pv6: "Osoba zablokowana", dl_inst_t: "Instalator (Windows)", dl_inst_d: "Poke-Setup.exe: znajdzie twojego Vencorda ze źródeł (albo pobierze nowego), doda tylko Poke i wszystko zbuduje. Twoje inne wtyczki zostają nietknięte.", dl_inst_b: "Pobierz instalator", dl_zip_t: "Wtyczka do ręcznej instalacji", dl_zip_d: "Folder pokes w .zip. Wypakuj go do Vencord/src/userplugins/ i zbuduj Vencorda.", dl_zip_b: "Pobierz .zip", dl_auto: "Potem wtyczka aktualizuje się sama: po starcie Discorda sprawdza GitHuba, pobiera nową wersję i buduje Vencorda. Wystarczy zrestartować Discorda.", man_title: "Instalacja ręczna",
   set_cd_t: "Odstępy między zaczepkami", set_cd_d: "Osobno dla wysyłanych (ile czekasz, zanim znów zaczepisz tę samą osobę) i odbieranych (częstsze zaczepki od jednej osoby zostają zwykłą wiadomością).",
   set_lang_t: "Każdy język osobno", set_lang_d: "Siedem języków do wyboru w każdym z czterech miejsc:", lang_ui: "Menu i ustawienia", lang_notif: "Okienko i powiadomienia", lang_voice: "Głos", lang_msg: "Wysyłane zaczepki",
   set_sound_t: "Dźwięk", set_sound_d: "Głos (albo losowy), głośność, czytanie treści na głos i własne pliki dźwiękowe: podmienisz każdy głos i dzwonek na swój mp3, ogg albo wav.",
@@ -551,11 +661,11 @@ pl: {
   install_title: "Instalacja", install_need: "Potrzebujesz Vencorda zbudowanego ze źródeł (git, Node.js i pnpm). Jeśli już go masz, zacznij od kroku 2.", code_label: "Vencord ze źródeł", copy: "Kopiuj", copied: "Skopiowano",
   i1: "Zbuduj i zainstaluj Vencorda poleceniami obok.", i2: "Skopiuj folder pokes do Vencord/src/userplugins/.", i3: "Uruchom BUILD-AND-RESTART.cmd z folderu wtyczki. Zbuduje Vencorda i zrestartuje Discorda.", i4: "W Discordzie: Ustawienia → Vencord → Wtyczki → włącz Poke.",
   faq_title: "Pytania",
-  q1: "Czy druga osoba musi mieć wtyczkę?", a1: "Żeby dostać okienko i dźwięk, tak. Bez niej zobaczy zwykłą wiadomość z treścią zaczepki, więc nic nie przepada.",
-  q2: "Czy ktoś może mnie zaspamować?", a2: "Raczej nie. Domyślnie zaczepiać mogą tylko znajomi, a zaczepki od jednej osoby częstsze niż ustawiony odstęp zostają zwykłą wiadomością. Konkretne osoby możesz zablokować.",
+  q1: "Czy druga osoba musi mieć wtyczkę?", a1: "Żeby dostać okienko i dźwięk, tak. Bez niej zobaczy zwykłą wiadomość z kartą zaczepki i linkiem do pobrania, więc nic nie przepada.",
+  q2: "Czy ktoś może mnie zaspamować?", a2: "Raczej nie. Domyślnie zaczepiać mogą tylko znajomi, a zaczepki od jednej osoby częstsze niż ustawiony odstęp zostają zwykłą wiadomością. Zaczepkę wysyła tylko wtyczka (ma podpis), więc nikt jej nie podrobi wiadomością na czacie. Konkretne osoby możesz zablokować.",
   q3: "Czy działa na kanałach serwera?", a3: "Nie. Zaczepki działają tylko w prywatnych wiadomościach 1 na 1, więc nikt nie zaczepi całego kanału ani grupy.",
   q4: "Czy to zgodne z regulaminem Discorda?", a4: "Modyfikacje klienta, w tym Vencord, są niezgodne z warunkami korzystania z Discorda. Wtyczka wysyła zwykłe wiadomości tylko wtedy, gdy sam klikniesz, ale używasz jej na własną odpowiedzialność.",
-  q5: "Skąd są głosy?", a5: "Głosy zrobione darmowym syntezatorem mowy Kokoro z mieszanek jego naturalnych głosów, bez sztucznego przesuwania wysokości. Są wbudowane we wtyczkę i działają bez internetu.",
+  q5: "Skąd są głosy?", a5: "Wygenerowane lokalnie syntezą mowy (Chatterbox), ta sama kwestia w każdym języku. Są wbudowane we wtyczkę, więc nic nie pobiera się w trakcie.",
   footer: "Wtyczka do Vencorda od Sówki. Niepowiązana z Discordem ani TeamSpeakiem."
 },
 en: {
@@ -563,7 +673,18 @@ en: {
   hero_title: "TeamSpeak pokes, on Discord", hero_lead: "A Vencord plugin. Someone pokes you and you get a popup in the middle of the screen, the window shakes and you hear “Hey, wake up!”. Just like on TS3.",
   hero_try: "Hear a poke", hero_install: "Install", meta1: "7 languages", meta2: "3 voices", meta3: "Works offline", cap: "This is what a received poke looks like. Person and text are examples.",
   m_blokuj: "Block pokes from this person", m_zawsze: "Always allow this person", w_invite: "Invite to my channel {kanal}", n_invite: "{name} invites you to {kanal}", join: "Join channel", notnow: "Not now", joined: "Joined {kanal}!",
-  w_text_label: "Message", hint_click: "Click someone in the member list on the right (left or right click) and poke them.", toast_sent: "Poke sent to {name}!", seen_as: "This is what {name} sees:",
+  friends: "Friends",
+  dms: "Direct messages",
+  send_sub: "If they have Poke, they get a popup with sound.",
+  w_attach: "Image / GIF",
+  w_gifs: "Favorite GIFs",
+  th_label: "Window style:",
+  th_min: "Minimal",
+  card_sub: "A Poke, just like on TeamSpeak",
+  card_cta: "Install Poke to hear pokes",
+  card_t: "No plugin? They get a card",
+  card_d: "Instead of plain text they get a picture that looks like the Poke popup: your avatar, the message and a download link. And only the plugin can send a poke: each one carries an invisible signature, so a poke retyped or copied from chat won't pop up for anyone.",
+  w_text_label: "Message", hint_click: "Click someone in the friends list on the left (left or right click) and poke them.", toast_sent: "Poke sent to {name}!", seen_as: "This is what {name} sees:",
   pop_title: "{name} is poking you!", pop_text: "hop in voice, we're playing!", pop_open: "Open chat", pop_back: "Poke back", pop_ok: "OK",
   voices_title: "One line, three voices", voices_lead: "Every style says the same thing in a different voice, like a voice changer. The voice language is set separately.", phrase_pre: "They all say",
   st_woman: "Woman", st_man: "Man", st_anime: "Anime girl", st_woman2: "Woman 2", st_chime: "Chime only",
@@ -579,7 +700,7 @@ en: {
   set_who_t: "Who can poke me", set_who_d: "Flip the switches and see whose poke gets through.",
   m_wszyscy: "Everyone", m_znajomiSerwery: "Friends + servers", m_znajomi: "Friends only", m_lista: "List only",
   p_friend: "A friend", p_server: "Someone from a chosen server", p_stranger: "A stranger", p_allow: "Someone on the “always allowed” list", p_block: "A blocked person", r_yes: "gets through", r_no: "blocked",
-  sw_f: "From friends", sw_s: "From server members", sw_n: "From strangers", sw_v: "Only from another voice channel on the same server", pv1: "A friend in another voice channel on this server", pv2: "A friend who isn't in voice", pv3: "A server member in another voice channel", pv4: "A stranger", pv5: "Someone on the “always allowed” list", pv6: "A blocked person", dl_inst_t: "Installer (Windows)", dl_inst_d: "Finds your Vencord built from source (or installs it), adds only Poke and builds everything. Your other plugins stay untouched.", dl_inst_b: "Download installer", dl_zip_t: "Plugin for manual install", dl_zip_d: "The pokes folder as a .zip. Extract it into Vencord/src/userplugins/ and build Vencord.", dl_zip_b: "Download .zip", dl_auto: "After that the plugin updates itself: when Discord starts it checks GitHub, downloads the new version and builds Vencord. Just restart Discord.", man_title: "Manual install",
+  sw_f: "From friends", sw_s: "From server members", sw_n: "From strangers", sw_v: "Only from another voice channel on the same server", pv1: "A friend in another voice channel on this server", pv2: "A friend who isn't in voice", pv3: "A server member in another voice channel", pv4: "A stranger", pv5: "Someone on the “always allowed” list", pv6: "A blocked person", dl_inst_t: "Installer (Windows)", dl_inst_d: "Poke-Setup.exe finds your Vencord built from source (or downloads a fresh one), adds only Poke and builds everything. Your other plugins stay untouched.", dl_inst_b: "Download installer", dl_zip_t: "Plugin for manual install", dl_zip_d: "The pokes folder as a .zip. Extract it into Vencord/src/userplugins/ and build Vencord.", dl_zip_b: "Download .zip", dl_auto: "After that the plugin updates itself: when Discord starts it checks GitHub, downloads the new version and builds Vencord. Just restart Discord.", man_title: "Manual install",
   set_cd_t: "Delays between pokes", set_cd_d: "Separate for sent pokes (how long before you can poke the same person again) and received ones (more frequent pokes from one person stay a normal message).",
   set_lang_t: "Every language on its own", set_lang_d: "Seven languages to choose from in each of four places:", lang_ui: "Menus and settings", lang_notif: "Popup and notifications", lang_voice: "Voice", lang_msg: "Sent pokes",
   set_sound_t: "Sound", set_sound_d: "Voice (or random), volume, reading the text aloud and your own sound files: swap any voice or the chime for your own mp3, ogg or wav.",
@@ -588,11 +709,11 @@ en: {
   install_title: "Install", install_need: "You need Vencord built from source (git, Node.js and pnpm). If you already have it, start at step 2.", code_label: "Vencord from source", copy: "Copy", copied: "Copied",
   i1: "Build and install Vencord with the commands shown.", i2: "Copy the pokes folder into Vencord/src/userplugins/.", i3: "Run BUILD-AND-RESTART.cmd from the plugin folder. It builds Vencord and restarts Discord.", i4: "In Discord: Settings → Vencord → Plugins → enable Poke.",
   faq_title: "FAQ",
-  q1: "Does the other person need the plugin?", a1: "To get the popup and sound, yes. Without it they see a normal message with the poke text, so nothing gets lost.",
-  q2: "Can someone spam me?", a2: "Hardly. By default only friends can poke you, and pokes from one person more frequent than your delay stay a normal message. You can block specific people too.",
+  q1: "Does the other person need the plugin?", a1: "To get the popup and sound, yes. Without it they see a normal message with a poke card and a download link, so nothing gets lost.",
+  q2: "Can someone spam me?", a2: "Hardly. By default only friends can poke you, and pokes from one person sent faster than your interval stay plain messages. Only the plugin can send a poke (it's signed), so nobody can fake one with a chat message. You can block specific people.",
   q3: "Does it work in server channels?", a3: "No. Pokes only work in one-on-one direct messages, so nobody can poke a whole channel or group.",
   q4: "Is it allowed by Discord's terms?", a4: "Client mods, Vencord included, break Discord's Terms of Service. The plugin only sends normal messages when you click, but you use it at your own risk.",
-  q5: "Where do the voices come from?", a5: "Made with the free Kokoro text-to-speech, from blends of its natural voices, with no artificial pitch shifting. They're built into the plugin and work offline.",
+  q5: "Where do the voices come from?", a5: "Generated locally with text-to-speech (Chatterbox), the same line in every language. They're built into the plugin, so nothing is downloaded while it runs.",
   footer: "A Vencord plugin by Sówka. Not affiliated with Discord or TeamSpeak."
 },
 de: {
@@ -600,7 +721,18 @@ de: {
   hero_title: "TeamSpeak-Anstupser auf Discord", hero_lead: "Ein Vencord-Plugin. Jemand stupst dich an, und du bekommst ein Fenster in der Bildschirmmitte, alles wackelt und du hörst „Hey, wach auf!“. Wie früher auf TS3.",
   hero_try: "Anstupser anhören", hero_install: "Installation", meta1: "7 Sprachen", meta2: "3 Stimmen", meta3: "Funktioniert offline", cap: "So sieht ein empfangener Anstupser aus. Person und Text sind Beispiele.",
   m_blokuj: "Anstupser dieser Person blockieren", m_zawsze: "Dieser Person immer erlauben", w_invite: "In meinen Kanal {kanal} einladen", n_invite: "{name} lädt dich in {kanal} ein", join: "Kanal beitreten", notnow: "Nicht jetzt", joined: "{kanal} beigetreten!",
-  w_text_label: "Text", hint_click: "Klick auf jemanden in der Mitgliederliste rechts (Links- oder Rechtsklick) und stups ihn an.", toast_sent: "Anstupser an {name} gesendet!", seen_as: "So sieht es {name}:",
+  friends: "Freunde",
+  dms: "Direktnachrichten",
+  send_sub: "Hat die Person Poke, bekommt sie ein Fenster mit Ton.",
+  w_attach: "Bild / GIF",
+  w_gifs: "Lieblings-GIFs",
+  th_label: "Fensterstil:",
+  th_min: "Minimal",
+  card_sub: "Ein Anstupser mit Poke, wie auf TeamSpeak",
+  card_cta: "Installier Poke, um Anstupser zu hören",
+  card_t: "Ohne Plugin gibt's eine Karte",
+  card_d: "Statt nacktem Text kommt ein Bild, das wie das Poke-Fenster aussieht: dein Avatar, die Nachricht und ein Download-Link. Und nur das Plugin kann anstupsen: jeder Anstupser trägt eine unsichtbare Signatur, abgetippt oder aus dem Chat kopiert öffnet er bei niemandem ein Fenster.",
+  w_text_label: "Text", hint_click: "Klick jemanden in der Freundesliste links an (links oder rechts) und stups ihn an.", toast_sent: "Anstupser an {name} gesendet!", seen_as: "So sieht es {name}:",
   pop_title: "{name} stupst dich an!", pop_text: "komm in den Voice, wir zocken!", pop_open: "Chat öffnen", pop_back: "Zurückstupsen", pop_ok: "OK",
   voices_title: "Ein Satz, drei Stimmen", voices_lead: "Jeder Stil sagt dasselbe mit einer anderen Stimme, wie ein Voice Changer. Die Stimmsprache stellst du separat ein.", phrase_pre: "Alle sagen",
   st_woman: "Frau", st_man: "Mann", st_anime: "Anime-Mädchen", st_woman2: "Frau 2", st_chime: "Nur Gong",
@@ -616,7 +748,7 @@ de: {
   set_who_t: "Wer darf mich anstupsen", set_who_d: "Schalte die Schalter um und sieh, wessen Anstupser durchkommt.",
   m_wszyscy: "Alle", m_znajomiSerwery: "Freunde + Server", m_znajomi: "Nur Freunde", m_lista: "Nur Liste",
   p_friend: "Ein Freund", p_server: "Jemand von einem gewählten Server", p_stranger: "Ein Fremder", p_allow: "Jemand auf der Liste „immer erlaubt“", p_block: "Eine blockierte Person", r_yes: "kommt durch", r_no: "blockiert",
-  sw_f: "Von Freunden", sw_s: "Von Servermitgliedern", sw_n: "Von Fremden", sw_v: "Nur aus einem anderen Sprachkanal auf demselben Server", pv1: "Ein Freund in einem anderen Sprachkanal dieses Servers", pv2: "Ein Freund, der nicht im Voice ist", pv3: "Ein Servermitglied in einem anderen Sprachkanal", pv4: "Ein Fremder", pv5: "Jemand auf der Liste „immer erlaubt“", pv6: "Eine blockierte Person", dl_inst_t: "Installer (Windows)", dl_inst_d: "Findet dein aus dem Quellcode gebautes Vencord (oder installiert es), fügt nur Poke hinzu und baut alles. Deine anderen Plugins bleiben unberührt.", dl_inst_b: "Installer herunterladen", dl_zip_t: "Plugin zur manuellen Installation", dl_zip_d: "Der Ordner pokes als .zip. Nach Vencord/src/userplugins/ entpacken und Vencord bauen.", dl_zip_b: ".zip herunterladen", dl_auto: "Danach aktualisiert sich das Plugin selbst: Beim Start von Discord prüft es GitHub, lädt die neue Version und baut Vencord. Einfach Discord neu starten.", man_title: "Manuelle Installation",
+  sw_f: "Von Freunden", sw_s: "Von Servermitgliedern", sw_n: "Von Fremden", sw_v: "Nur aus einem anderen Sprachkanal auf demselben Server", pv1: "Ein Freund in einem anderen Sprachkanal dieses Servers", pv2: "Ein Freund, der nicht im Voice ist", pv3: "Ein Servermitglied in einem anderen Sprachkanal", pv4: "Ein Fremder", pv5: "Jemand auf der Liste „immer erlaubt“", pv6: "Eine blockierte Person", dl_inst_t: "Installer (Windows)", dl_inst_d: "Poke-Setup.exe findet dein aus dem Quellcode gebautes Vencord (oder lädt ein neues), fügt nur Poke hinzu und baut alles. Deine anderen Plugins bleiben unberührt.", dl_inst_b: "Installer herunterladen", dl_zip_t: "Plugin zur manuellen Installation", dl_zip_d: "Der Ordner pokes als .zip. Nach Vencord/src/userplugins/ entpacken und Vencord bauen.", dl_zip_b: ".zip herunterladen", dl_auto: "Danach aktualisiert sich das Plugin selbst: Beim Start von Discord prüft es GitHub, lädt die neue Version und baut Vencord. Einfach Discord neu starten.", man_title: "Manuelle Installation",
   set_cd_t: "Abstände zwischen Anstupsern", set_cd_d: "Getrennt für gesendete (wie lange, bis du dieselbe Person wieder anstupsen kannst) und empfangene (häufigere Anstupser einer Person bleiben eine normale Nachricht).",
   set_lang_t: "Jede Sprache für sich", set_lang_d: "Sieben Sprachen zur Auswahl an vier Stellen:", lang_ui: "Menüs und Einstellungen", lang_notif: "Fenster und Benachrichtigungen", lang_voice: "Stimme", lang_msg: "Gesendete Anstupser",
   set_sound_t: "Ton", set_sound_d: "Stimme (oder zufällig), Lautstärke, Vorlesen des Textes und eigene Sounddateien: tausche jede Stimme oder den Gong gegen deine mp3, ogg oder wav.",
@@ -625,11 +757,11 @@ de: {
   install_title: "Installation", install_need: "Du brauchst Vencord aus dem Quellcode gebaut (git, Node.js und pnpm). Wenn du es schon hast, fang bei Schritt 2 an.", code_label: "Vencord aus dem Quellcode", copy: "Kopieren", copied: "Kopiert",
   i1: "Baue und installiere Vencord mit den gezeigten Befehlen.", i2: "Kopiere den Ordner pokes nach Vencord/src/userplugins/.", i3: "Starte BUILD-AND-RESTART.cmd im Plugin-Ordner. Es baut Vencord und startet Discord neu.", i4: "In Discord: Einstellungen → Vencord → Plugins → Poke aktivieren.",
   faq_title: "Fragen",
-  q1: "Braucht die andere Person das Plugin?", a1: "Für Fenster und Ton, ja. Ohne sieht sie eine normale Nachricht mit dem Text, es geht also nichts verloren.",
-  q2: "Kann mich jemand zuspammen?", a2: "Kaum. Standardmäßig dürfen nur Freunde anstupsen, und Anstupser einer Person, die häufiger als dein Abstand kommen, bleiben eine normale Nachricht. Einzelne Personen kannst du blockieren.",
+  q1: "Braucht die andere Person das Plugin?", a1: "Für Fenster und Ton ja. Ohne Plugin sieht sie eine normale Nachricht mit Anstupser-Karte und Download-Link, es geht also nichts verloren.",
+  q2: "Kann mich jemand zuspammen?", a2: "Kaum. Standardmäßig dürfen nur Freunde anstupsen, und Anstupser einer Person schneller als dein Abstand bleiben normale Nachrichten. Nur das Plugin kann anstupsen (signiert), niemand fälscht das mit einer Chatnachricht. Einzelne Leute kannst du blockieren.",
   q3: "Funktioniert es in Serverkanälen?", a3: "Nein. Anstupser funktionieren nur in Direktnachrichten zu zweit, niemand kann einen ganzen Kanal oder eine Gruppe anstupsen.",
   q4: "Ist das nach Discords Regeln erlaubt?", a4: "Client-Mods, auch Vencord, verstoßen gegen die Nutzungsbedingungen von Discord. Das Plugin sendet nur normale Nachrichten, wenn du klickst, aber die Nutzung erfolgt auf eigenes Risiko.",
-  q5: "Woher kommen die Stimmen?", a5: "Mit der freien Sprachsynthese Kokoro aus Mischungen ihrer natürlichen Stimmen erzeugt, ohne künstliche Tonhöhenänderung. Sie stecken im Plugin und funktionieren offline.",
+  q5: "Woher kommen die Stimmen?", a5: "Lokal per Sprachsynthese (Chatterbox) erzeugt, derselbe Satz in jeder Sprache. Sie stecken im Plugin, beim Laufen wird nichts geladen.",
   footer: "Ein Vencord-Plugin von Sówka. Nicht mit Discord oder TeamSpeak verbunden."
 },
 es: {
@@ -637,7 +769,18 @@ es: {
   hero_title: "Los toques de TeamSpeak, en Discord", hero_lead: "Un plugin de Vencord. Alguien te da un toque y te aparece una ventana en el centro de la pantalla, todo tiembla y oyes «¡Oye, despierta!». Como antes en TS3.",
   hero_try: "Escuchar un toque", hero_install: "Instalación", meta1: "7 idiomas", meta2: "3 voces", meta3: "Funciona sin internet", cap: "Así se ve un toque recibido. La persona y el texto son de ejemplo.",
   m_blokuj: "Bloquear toques de esta persona", m_zawsze: "Permitir siempre a esta persona", w_invite: "Invitar a mi canal {kanal}", n_invite: "{name} te invita a {kanal}", join: "Unirse al canal", notnow: "Ahora no", joined: "¡Te uniste a {kanal}!",
-  w_text_label: "Texto", hint_click: "Haz clic en alguien de la lista de miembros a la derecha (izquierdo o derecho) y dale un toque.", toast_sent: "¡Toque enviado a {name}!", seen_as: "Así lo verá {name}:",
+  friends: "Amigos",
+  dms: "Mensajes directos",
+  send_sub: "Si tiene Poke, le saldrá una ventana con sonido.",
+  w_attach: "Imagen / GIF",
+  w_gifs: "GIFs favoritos",
+  th_label: "Estilo de ventanas:",
+  th_min: "Minimalista",
+  card_sub: "Un toque de Poke, como en TeamSpeak",
+  card_cta: "Instala Poke para oír los toques",
+  card_t: "Sin plugin, recibe una tarjeta",
+  card_d: "En vez de texto seco recibe una imagen que parece la ventana de Poke: tu avatar, el mensaje y un enlace de descarga. Y solo el plugin puede dar toques: cada uno lleva una firma invisible, así que uno reescrito o copiado del chat no le salta a nadie.",
+  w_text_label: "Texto", hint_click: "Haz clic en alguien de la lista de amigos de la izquierda (clic izquierdo o derecho) y dale un toque.", toast_sent: "¡Toque enviado a {name}!", seen_as: "Así lo verá {name}:",
   pop_title: "¡{name} te da un toque!", pop_text: "¡entra al canal de voz, estamos jugando!", pop_open: "Abrir chat", pop_back: "Devolver el toque", pop_ok: "OK",
   voices_title: "Una frase, tres voces", voices_lead: "Cada estilo dice lo mismo con otra voz, como un cambiador de voz. El idioma de la voz se elige aparte.", phrase_pre: "Todas dicen",
   st_woman: "Mujer", st_man: "Hombre", st_anime: "Chica anime", st_woman2: "Mujer 2", st_chime: "Solo timbre",
@@ -653,7 +796,7 @@ es: {
   set_who_t: "Quién puede darme un toque", set_who_d: "Activa y desactiva los interruptores y mira qué toques pasan.",
   m_wszyscy: "Todos", m_znajomiSerwery: "Amigos + servidores", m_znajomi: "Solo amigos", m_lista: "Solo la lista",
   p_friend: "Un amigo", p_server: "Alguien de un servidor elegido", p_stranger: "Un desconocido", p_allow: "Alguien de la lista «siempre permitidos»", p_block: "Una persona bloqueada", r_yes: "pasa", r_no: "no pasa",
-  sw_f: "De amigos", sw_s: "De miembros de servidores", sw_n: "De desconocidos", sw_v: "Solo desde otro canal de voz del mismo servidor", pv1: "Un amigo en otro canal de voz de este servidor", pv2: "Un amigo que no está en voz", pv3: "Un miembro del servidor en otro canal de voz", pv4: "Un desconocido", pv5: "Alguien de la lista «siempre permitidos»", pv6: "Una persona bloqueada", dl_inst_t: "Instalador (Windows)", dl_inst_d: "Encuentra tu Vencord compilado desde el código (o lo instala), añade solo Poke y lo compila todo. Tus otros plugins no se tocan.", dl_inst_b: "Descargar instalador", dl_zip_t: "Plugin para instalación manual", dl_zip_d: "La carpeta pokes en .zip. Descomprímela en Vencord/src/userplugins/ y compila Vencord.", dl_zip_b: "Descargar .zip", dl_auto: "Después el plugin se actualiza solo: al iniciar Discord revisa GitHub, descarga la nueva versión y compila Vencord. Solo reinicia Discord.", man_title: "Instalación manual",
+  sw_f: "De amigos", sw_s: "De miembros de servidores", sw_n: "De desconocidos", sw_v: "Solo desde otro canal de voz del mismo servidor", pv1: "Un amigo en otro canal de voz de este servidor", pv2: "Un amigo que no está en voz", pv3: "Un miembro del servidor en otro canal de voz", pv4: "Un desconocido", pv5: "Alguien de la lista «siempre permitidos»", pv6: "Una persona bloqueada", dl_inst_t: "Instalador (Windows)", dl_inst_d: "Poke-Setup.exe encuentra tu Vencord compilado desde el código (o descarga uno nuevo), añade solo Poke y lo compila todo. Tus otros plugins no se tocan.", dl_inst_b: "Descargar instalador", dl_zip_t: "Plugin para instalación manual", dl_zip_d: "La carpeta pokes en .zip. Descomprímela en Vencord/src/userplugins/ y compila Vencord.", dl_zip_b: "Descargar .zip", dl_auto: "Después el plugin se actualiza solo: al iniciar Discord revisa GitHub, descarga la nueva versión y compila Vencord. Solo reinicia Discord.", man_title: "Instalación manual",
   set_cd_t: "Esperas entre toques", set_cd_d: "Por separado para los enviados (cuánto esperas antes de volver a tocar a la misma persona) y los recibidos (los más frecuentes de una persona quedan como mensaje normal).",
   set_lang_t: "Cada idioma por separado", set_lang_d: "Siete idiomas a elegir en cada uno de estos cuatro sitios:", lang_ui: "Menús y ajustes", lang_notif: "Ventana y notificaciones", lang_voice: "Voz", lang_msg: "Toques enviados",
   set_sound_t: "Sonido", set_sound_d: "Voz (o aleatoria), volumen, lectura del texto en voz alta y sonidos propios: cambia cualquier voz o el timbre por tu mp3, ogg o wav.",
@@ -662,11 +805,11 @@ es: {
   install_title: "Instalación", install_need: "Necesitas Vencord compilado desde el código fuente (git, Node.js y pnpm). Si ya lo tienes, empieza por el paso 2.", code_label: "Vencord desde el código", copy: "Copiar", copied: "Copiado",
   i1: "Compila e instala Vencord con los comandos mostrados.", i2: "Copia la carpeta pokes a Vencord/src/userplugins/.", i3: "Ejecuta BUILD-AND-RESTART.cmd en la carpeta del plugin. Compila Vencord y reinicia Discord.", i4: "En Discord: Ajustes → Vencord → Plugins → activa Poke.",
   faq_title: "Preguntas",
-  q1: "¿La otra persona necesita el plugin?", a1: "Para la ventana y el sonido, sí. Sin él verá un mensaje normal con el texto, así que no se pierde nada.",
-  q2: "¿Alguien puede llenarme de toques?", a2: "Difícilmente. Por defecto solo los amigos pueden darte toques, y los de una persona más frecuentes que tu espera quedan como mensaje normal. También puedes bloquear a personas concretas.",
+  q1: "¿La otra persona necesita el plugin?", a1: "Para la ventana y el sonido, sí. Sin él verá un mensaje normal con la tarjeta del toque y un enlace de descarga, así que no se pierde nada.",
+  q2: "¿Alguien puede llenarme de toques?", a2: "Difícil. Por defecto solo los amigos pueden darte toques, y los de una persona más rápidos que tu intervalo se quedan en mensaje normal. Solo el plugin puede dar toques (van firmados), nadie los falsifica con un mensaje. Puedes bloquear a personas concretas.",
   q3: "¿Funciona en canales de servidor?", a3: "No. Los toques solo funcionan en mensajes directos entre dos personas, así que nadie puede dar un toque a todo un canal o grupo.",
   q4: "¿Lo permiten las condiciones de Discord?", a4: "Los mods del cliente, incluido Vencord, incumplen las condiciones de servicio de Discord. El plugin solo envía mensajes normales cuando haces clic, pero lo usas bajo tu responsabilidad.",
-  q5: "¿De dónde salen las voces?", a5: "Hechas con la síntesis de voz gratuita Kokoro, mezclando sus voces naturales, sin cambiar el tono artificialmente. Van dentro del plugin y funcionan sin internet.",
+  q5: "¿De dónde salen las voces?", a5: "Generadas localmente con síntesis de voz (Chatterbox), la misma frase en cada idioma. Vienen dentro del plugin, no se descarga nada mientras funciona.",
   footer: "Un plugin de Vencord de Sówka. Sin relación con Discord ni con TeamSpeak."
 },
 fr: {
@@ -674,7 +817,18 @@ fr: {
   hero_title: "Les pokes de TeamSpeak, sur Discord", hero_lead: "Un plugin Vencord. Quelqu'un te poke : une fenêtre surgit au milieu de l'écran, tout tremble et tu entends « Hé, réveille-toi ! ». Comme sur TS3.",
   hero_try: "Écouter un poke", hero_install: "Installation", meta1: "7 langues", meta2: "3 voix", meta3: "Fonctionne hors ligne", cap: "Voici un poke reçu. La personne et le texte sont des exemples.",
   m_blokuj: "Bloquer les pokes de cette personne", m_zawsze: "Toujours autoriser cette personne", w_invite: "Inviter dans mon salon {kanal}", n_invite: "{name} t'invite dans {kanal}", join: "Rejoindre le salon", notnow: "Pas maintenant", joined: "Tu as rejoint {kanal} !",
-  w_text_label: "Texte", hint_click: "Clique sur quelqu'un dans la liste des membres à droite (clic gauche ou droit) et poke-le.", toast_sent: "Poke envoyé à {name} !", seen_as: "Voilà ce que verra {name} :",
+  friends: "Amis",
+  dms: "Messages privés",
+  send_sub: "S'il a Poke, il aura une fenêtre avec du son.",
+  w_attach: "Image / GIF",
+  w_gifs: "GIF favoris",
+  th_label: "Style des fenêtres :",
+  th_min: "Minimal",
+  card_sub: "Un poke avec Poke, comme sur TeamSpeak",
+  card_cta: "Installe Poke pour entendre les pokes",
+  card_t: "Sans plugin, on reçoit une carte",
+  card_d: "Au lieu d'un texte sec, on reçoit une image qui ressemble à la fenêtre Poke : ton avatar, le message et un lien de téléchargement. Et seul le plugin peut poker : chaque poke porte une signature invisible, donc recopié ou copié du chat, il n'ouvre de fenêtre chez personne.",
+  w_text_label: "Texte", hint_click: "Clique sur quelqu'un dans la liste d'amis à gauche (clic gauche ou droit) et poke-le.", toast_sent: "Poke envoyé à {name} !", seen_as: "Voilà ce que verra {name} :",
   pop_title: "{name} te poke !", pop_text: "viens en vocal, on joue !", pop_open: "Ouvrir la conversation", pop_back: "Poker en retour", pop_ok: "OK",
   voices_title: "Une phrase, trois voix", voices_lead: "Chaque style dit la même chose avec une autre voix, comme un modificateur de voix. La langue de la voix se règle à part.", phrase_pre: "Toutes disent",
   st_woman: "Femme", st_man: "Homme", st_anime: "Fille anime", st_woman2: "Femme 2", st_chime: "Carillon seul",
@@ -690,7 +844,7 @@ fr: {
   set_who_t: "Qui peut me poker", set_who_d: "Active et désactive les interrupteurs et vois quels pokes passent.",
   m_wszyscy: "Tout le monde", m_znajomiSerwery: "Amis + serveurs", m_znajomi: "Amis seulement", m_lista: "Liste seulement",
   p_friend: "Un ami", p_server: "Quelqu'un d'un serveur choisi", p_stranger: "Un inconnu", p_allow: "Quelqu'un de la liste « toujours autorisés »", p_block: "Une personne bloquée", r_yes: "passe", r_no: "bloqué",
-  sw_f: "Des amis", sw_s: "Des membres de serveurs", sw_n: "Des inconnus", sw_v: "Seulement depuis un autre salon vocal du même serveur", pv1: "Un ami dans un autre salon vocal de ce serveur", pv2: "Un ami qui n'est pas en vocal", pv3: "Un membre du serveur dans un autre salon vocal", pv4: "Un inconnu", pv5: "Quelqu'un de la liste « toujours autorisés »", pv6: "Une personne bloquée", dl_inst_t: "Installateur (Windows)", dl_inst_d: "Trouve ton Vencord compilé depuis les sources (ou l'installe), ajoute seulement Poke et compile tout. Tes autres plugins restent intacts.", dl_inst_b: "Télécharger l'installateur", dl_zip_t: "Plugin pour installation manuelle", dl_zip_d: "Le dossier pokes en .zip. Extrais-le dans Vencord/src/userplugins/ et compile Vencord.", dl_zip_b: "Télécharger le .zip", dl_auto: "Ensuite le plugin se met à jour tout seul : au démarrage de Discord il vérifie GitHub, télécharge la nouvelle version et compile Vencord. Il suffit de redémarrer Discord.", man_title: "Installation manuelle",
+  sw_f: "Des amis", sw_s: "Des membres de serveurs", sw_n: "Des inconnus", sw_v: "Seulement depuis un autre salon vocal du même serveur", pv1: "Un ami dans un autre salon vocal de ce serveur", pv2: "Un ami qui n'est pas en vocal", pv3: "Un membre du serveur dans un autre salon vocal", pv4: "Un inconnu", pv5: "Quelqu'un de la liste « toujours autorisés »", pv6: "Une personne bloquée", dl_inst_t: "Installateur (Windows)", dl_inst_d: "Poke-Setup.exe trouve ton Vencord compilé depuis les sources (ou en télécharge un nouveau), ajoute seulement Poke et compile tout. Tes autres plugins ne sont pas touchés.", dl_inst_b: "Télécharger l'installateur", dl_zip_t: "Plugin pour installation manuelle", dl_zip_d: "Le dossier pokes en .zip. Extrais-le dans Vencord/src/userplugins/ et compile Vencord.", dl_zip_b: "Télécharger le .zip", dl_auto: "Ensuite le plugin se met à jour tout seul : au démarrage de Discord il vérifie GitHub, télécharge la nouvelle version et compile Vencord. Il suffit de redémarrer Discord.", man_title: "Installation manuelle",
   set_cd_t: "Délais entre les pokes", set_cd_d: "Séparés pour les pokes envoyés (combien de temps avant de poker à nouveau la même personne) et reçus (les pokes trop fréquents d'une personne restent un message normal).",
   set_lang_t: "Chaque langue à part", set_lang_d: "Sept langues au choix à chacun de ces quatre endroits :", lang_ui: "Menus et réglages", lang_notif: "Fenêtre et notifications", lang_voice: "Voix", lang_msg: "Pokes envoyés",
   set_sound_t: "Son", set_sound_d: "Voix (ou aléatoire), volume, lecture du texte à voix haute et sons perso : remplace n'importe quelle voix ou le carillon par ton mp3, ogg ou wav.",
@@ -699,11 +853,11 @@ fr: {
   install_title: "Installation", install_need: "Il te faut Vencord compilé depuis les sources (git, Node.js et pnpm). Si tu l'as déjà, commence à l'étape 2.", code_label: "Vencord depuis les sources", copy: "Copier", copied: "Copié",
   i1: "Compile et installe Vencord avec les commandes affichées.", i2: "Copie le dossier pokes dans Vencord/src/userplugins/.", i3: "Lance BUILD-AND-RESTART.cmd depuis le dossier du plugin. Il compile Vencord et redémarre Discord.", i4: "Dans Discord : Paramètres → Vencord → Plugins → active Poke.",
   faq_title: "Questions",
-  q1: "L'autre personne doit-elle avoir le plugin ?", a1: "Pour la fenêtre et le son, oui. Sans, elle voit un message normal avec le texte, donc rien ne se perd.",
-  q2: "Quelqu'un peut-il me spammer ?", a2: "Difficilement. Par défaut seuls les amis peuvent te poker, et les pokes d'une personne plus fréquents que ton délai restent un message normal. Tu peux aussi bloquer des personnes précises.",
+  q1: "L'autre personne doit-elle avoir le plugin ?", a1: "Pour la fenêtre et le son, oui. Sans lui, il voit un message normal avec la carte du poke et un lien de téléchargement, rien n'est perdu.",
+  q2: "Quelqu'un peut-il me spammer ?", a2: "Peu probable. Par défaut seuls les amis peuvent te poker, et les pokes d'une personne plus rapides que ton intervalle restent des messages normaux. Seul le plugin peut poker (c'est signé), personne ne peut en imiter un par message. Tu peux bloquer des personnes.",
   q3: "Ça marche dans les salons d'un serveur ?", a3: "Non. Les pokes ne marchent qu'en message privé à deux, personne ne peut poker tout un salon ou un groupe.",
   q4: "Est-ce permis par les conditions de Discord ?", a4: "Les mods de client, Vencord compris, enfreignent les conditions d'utilisation de Discord. Le plugin n'envoie des messages normaux que quand tu cliques, mais tu l'utilises à tes risques.",
-  q5: "D'où viennent les voix ?", a5: "Faites avec la synthèse vocale gratuite Kokoro, en mélangeant ses voix naturelles, sans changer artificiellement la hauteur. Elles sont intégrées au plugin et marchent hors ligne.",
+  q5: "D'où viennent les voix ?", a5: "Générées localement par synthèse vocale (Chatterbox), la même phrase dans chaque langue. Elles sont intégrées au plugin, rien n'est téléchargé pendant l'utilisation.",
   footer: "Un plugin Vencord de Sówka. Sans lien avec Discord ni TeamSpeak."
 },
 uk: {
@@ -711,7 +865,18 @@ uk: {
   hero_title: "Тички з TeamSpeak у Discord", hero_lead: "Плагін для Vencord. Хтось тебе тицяє — і посеред екрана з'являється вікно, усе трясеться, а ти чуєш «Гей, прокинься!». Як колись у TS3.",
   hero_try: "Послухати тичок", hero_install: "Встановлення", meta1: "7 мов", meta2: "3 голоси", meta3: "Працює без інтернету", cap: "Так виглядає отриманий тичок. Людина і текст — приклади.",
   m_blokuj: "Блокувати тички від цієї людини", m_zawsze: "Завжди дозволяти цій людині", w_invite: "Запросити в мій канал {kanal}", n_invite: "{name} запрошує тебе в {kanal}", join: "Приєднатися", notnow: "Не зараз", joined: "Ти в каналі {kanal}!",
-  w_text_label: "Текст", hint_click: "Натисни на когось у списку учасників праворуч (лівою чи правою кнопкою) і тицьни.", toast_sent: "Тичок надіслано: {name}!", seen_as: "Так це побачить {name}:",
+  friends: "Друзі",
+  dms: "Особисті повідомлення",
+  send_sub: "Якщо має Poke, отримає вікно зі звуком.",
+  w_attach: "Зображення / GIF",
+  w_gifs: "Улюблені GIF",
+  th_label: "Вигляд вікон:",
+  th_min: "Мінімалістичний",
+  card_sub: "Тичок із Poke, як у TeamSpeak",
+  card_cta: "Встанови Poke, щоб чути тички",
+  card_t: "Без плагіна приходить картка",
+  card_d: "Замість сухого тексту приходить зображення, схоже на вікно Poke: твій аватар, текст і посилання на завантаження. А тичок може надіслати тільки плагін: кожен має невидимий підпис, тож переписаний чи скопійований з чату ні в кого не вискочить.",
+  w_text_label: "Текст", hint_click: "Клацни когось у списку друзів ліворуч (лівою або правою кнопкою) і тицьни.", toast_sent: "Тичок надіслано: {name}!", seen_as: "Так це побачить {name}:",
   pop_title: "{name} тицяє тебе!", pop_text: "заходь у войс, граємо!", pop_open: "Відкрити чат", pop_back: "Тицьнути у відповідь", pop_ok: "OK",
   voices_title: "Одна фраза, три голоси", voices_lead: "Кожен стиль каже те саме іншим голосом, як через зміну голосу. Мову голосу задаєш окремо.", phrase_pre: "Усі кажуть",
   st_woman: "Жінка", st_man: "Чоловік", st_anime: "Аніме-дівчина", st_woman2: "Жінка 2", st_chime: "Лише дзвіночок",
@@ -727,7 +892,7 @@ uk: {
   set_who_t: "Хто може мене тицяти", set_who_d: "Вмикай і вимикай перемикачі й дивись, чий тичок пройде.",
   m_wszyscy: "Усі", m_znajomiSerwery: "Друзі + сервери", m_znajomi: "Лише друзі", m_lista: "Лише список",
   p_friend: "Друг", p_server: "Хтось із вибраного сервера", p_stranger: "Незнайомець", p_allow: "Людина зі списку «завжди дозволені»", p_block: "Заблокована людина", r_yes: "пройде", r_no: "не пройде",
-  sw_f: "Від друзів", sw_s: "Від учасників серверів", sw_n: "Від незнайомців", sw_v: "Лише з іншого голосового каналу того самого сервера", pv1: "Друг в іншому голосовому каналі цього сервера", pv2: "Друг, який не у войсі", pv3: "Учасник сервера в іншому голосовому каналі", pv4: "Незнайомець", pv5: "Людина зі списку «завжди дозволені»", pv6: "Заблокована людина", dl_inst_t: "Інсталятор (Windows)", dl_inst_d: "Знайде твій Vencord, зібраний із коду (або встановить його), додасть лише Poke і все збере. Інші твої плагіни лишаються недоторканими.", dl_inst_b: "Завантажити інсталятор", dl_zip_t: "Плагін для ручного встановлення", dl_zip_d: "Тека pokes у .zip. Розпакуй її у Vencord/src/userplugins/ і збери Vencord.", dl_zip_b: "Завантажити .zip", dl_auto: "Далі плагін оновлюється сам: після запуску Discord перевіряє GitHub, завантажує нову версію і збирає Vencord. Достатньо перезапустити Discord.", man_title: "Ручне встановлення",
+  sw_f: "Від друзів", sw_s: "Від учасників серверів", sw_n: "Від незнайомців", sw_v: "Лише з іншого голосового каналу того самого сервера", pv1: "Друг в іншому голосовому каналі цього сервера", pv2: "Друг, який не у войсі", pv3: "Учасник сервера в іншому голосовому каналі", pv4: "Незнайомець", pv5: "Людина зі списку «завжди дозволені»", pv6: "Заблокована людина", dl_inst_t: "Інсталятор (Windows)", dl_inst_d: "Poke-Setup.exe знайде твій Vencord, зібраний з коду (або завантажить новий), додасть лише Poke і все збере. Інші плагіни не зачіпаються.", dl_inst_b: "Завантажити інсталятор", dl_zip_t: "Плагін для ручного встановлення", dl_zip_d: "Тека pokes у .zip. Розпакуй її у Vencord/src/userplugins/ і збери Vencord.", dl_zip_b: "Завантажити .zip", dl_auto: "Далі плагін оновлюється сам: після запуску Discord перевіряє GitHub, завантажує нову версію і збирає Vencord. Достатньо перезапустити Discord.", man_title: "Ручне встановлення",
   set_cd_t: "Паузи між тичками", set_cd_d: "Окремо для надісланих (скільки чекати, щоб знову тицьнути ту саму людину) і отриманих (частіші тички від однієї людини лишаються звичайним повідомленням).",
   set_lang_t: "Кожна мова окремо", set_lang_d: "Сім мов на вибір у кожному з чотирьох місць:", lang_ui: "Меню і налаштування", lang_notif: "Вікно і сповіщення", lang_voice: "Голос", lang_msg: "Надіслані тички",
   set_sound_t: "Звук", set_sound_d: "Голос (або випадковий), гучність, читання тексту вголос і власні звуки: заміни будь-який голос чи дзвіночок своїм mp3, ogg або wav.",
@@ -736,11 +901,11 @@ uk: {
   install_title: "Встановлення", install_need: "Потрібен Vencord, зібраний із вихідного коду (git, Node.js і pnpm). Якщо він уже є, почни з кроку 2.", code_label: "Vencord із вихідного коду", copy: "Копіювати", copied: "Скопійовано",
   i1: "Збери і встанови Vencord показаними командами.", i2: "Скопіюй теку pokes у Vencord/src/userplugins/.", i3: "Запусти BUILD-AND-RESTART.cmd у теці плагіна. Він збере Vencord і перезапустить Discord.", i4: "У Discord: Налаштування → Vencord → Плагіни → увімкни Poke.",
   faq_title: "Питання",
-  q1: "Чи потрібен плагін іншій людині?", a1: "Щоб отримати вікно і звук — так. Без нього вона побачить звичайне повідомлення з текстом, тож нічого не загубиться.",
-  q2: "Чи можуть мене заспамити?", a2: "Навряд. За замовчуванням тицяти можуть лише друзі, а тички від однієї людини, частіші за твою паузу, лишаються звичайним повідомленням. Конкретних людей можна заблокувати.",
+  q1: "Чи потрібен плагін іншій людині?", a1: "Щоб отримати вікно і звук — так. Без нього побачить звичайне повідомлення з карткою тичка і посиланням на завантаження, тож нічого не пропаде.",
+  q2: "Чи можуть мене заспамити?", a2: "Навряд. За замовчуванням тицяти можуть лише друзі, а тички від однієї людини частіші за інтервал лишаються звичайними повідомленнями. Тичок надсилає тільки плагін (з підписом), тож ніхто не підробить його повідомленням. Окремих людей можна блокувати.",
   q3: "Чи працює в каналах сервера?", a3: "Ні. Тички працюють лише в особистих повідомленнях один на один, тож ніхто не тицьне весь канал чи групу.",
   q4: "Чи дозволено це правилами Discord?", a4: "Модифікації клієнта, зокрема Vencord, порушують умови використання Discord. Плагін надсилає звичайні повідомлення лише тоді, коли ти натискаєш, але ти користуєшся ним на власний ризик.",
-  q5: "Звідки голоси?", a5: "Зроблені безкоштовним синтезатором мовлення Kokoro з поєднань його природних голосів, без штучної зміни тону. Вони вбудовані в плагін і працюють без інтернету.",
+  q5: "Звідки голоси?", a5: "Згенеровані локально синтезом мовлення (Chatterbox), та сама фраза кожною мовою. Вони вбудовані в плагін, під час роботи нічого не завантажується.",
   footer: "Плагін для Vencord від Sówka. Не пов'язаний із Discord чи TeamSpeak."
 },
 ja: {
@@ -748,7 +913,18 @@ ja: {
   hero_title: "TeamSpeakのつんつんをDiscordに", hero_lead: "Vencordプラグイン。誰かにつんつんされると、画面の中央にポップアップが出て、ウィンドウが揺れ、「ねえ、起きて！」の声が聞こえます。TS3のときと同じように。",
   hero_try: "つんつんを聞く", hero_install: "インストール", meta1: "7言語", meta2: "3ボイス", meta3: "オフラインで動作", cap: "受け取ったつんつんの見た目です。人物と内容はサンプルです。",
   m_blokuj: "この人のつんつんをブロック", m_zawsze: "この人を常に許可", w_invite: "自分のチャンネル {kanal} に招待", n_invite: "{name} が {kanal} に招待しています", join: "チャンネルに参加", notnow: "今はしない", joined: "{kanal} に参加しました！",
-  w_text_label: "内容", hint_click: "右のメンバーリストで誰かをクリック（左でも右でも）して、つんつんしよう。", toast_sent: "{name} につんつんしました！", seen_as: "{name} にはこう見えます：",
+  friends: "フレンド",
+  dms: "ダイレクトメッセージ",
+  send_sub: "相手に Poke があれば、音付きのポップアップが届きます。",
+  w_attach: "画像 / GIF",
+  w_gifs: "お気に入り GIF",
+  th_label: "ウィンドウのスタイル：",
+  th_min: "ミニマル",
+  card_sub: "Poke のつんつん、TeamSpeak みたいに",
+  card_cta: "Poke を入れるとつんつんが聞こえます",
+  card_t: "プラグインがない人にはカード",
+  card_d: "ただのテキストではなく、Poke のポップアップのような画像（アバター、メッセージ、ダウンロードリンク）が届きます。つんつんを送れるのはプラグインだけ：見えない署名付きなので、打ち直したりチャットからコピーしたりしたものはポップアップになりません。",
+  w_text_label: "内容", hint_click: "左のフレンド一覧の誰かをクリック（左でも右でも）して、つんつんしよう。", toast_sent: "{name} につんつんしました！", seen_as: "{name} にはこう見えます：",
   pop_title: "{name} がつんつんしています！", pop_text: "ボイチャ来て、ゲームしよ！", pop_open: "チャットを開く", pop_back: "つんつんし返す", pop_ok: "OK",
   voices_title: "ひとつのセリフ、3つの声", voices_lead: "どのスタイルも同じセリフを、ボイスチェンジャーのように別の声で話します。声の言語は別に設定できます。", phrase_pre: "全員のセリフ",
   st_woman: "女性", st_man: "男性", st_anime: "アニメ少女", st_woman2: "女性 2", st_chime: "チャイムのみ",
@@ -764,7 +940,7 @@ ja: {
   set_who_t: "つんつんできる人", set_who_d: "スイッチを切り替えて、誰のつんつんが届くか確認できます。",
   m_wszyscy: "全員", m_znajomiSerwery: "フレンド＋サーバー", m_znajomi: "フレンドのみ", m_lista: "リストのみ",
   p_friend: "フレンド", p_server: "選んだサーバーのメンバー", p_stranger: "知らない人", p_allow: "「常に許可」リストの人", p_block: "ブロックした人", r_yes: "届く", r_no: "届かない",
-  sw_f: "フレンドから", sw_s: "サーバーメンバーから", sw_n: "知らない人から", sw_v: "同じサーバーの別のボイスチャンネルからのみ", pv1: "このサーバーの別のボイスチャンネルにいるフレンド", pv2: "ボイスにいないフレンド", pv3: "別のボイスチャンネルにいるサーバーメンバー", pv4: "知らない人", pv5: "「常に許可」リストの人", pv6: "ブロックした人", dl_inst_t: "インストーラー（Windows）", dl_inst_d: "ソースからビルドしたVencordを見つけて（なければインストールして）、Pokeだけを追加してビルドします。ほかのプラグインはそのままです。", dl_inst_b: "インストーラーをダウンロード", dl_zip_t: "手動インストール用プラグイン", dl_zip_d: "pokes フォルダの .zip。Vencord/src/userplugins/ に展開してVencordをビルドしてください。", dl_zip_b: ".zipをダウンロード", dl_auto: "その後は自動でアップデートされます。Discordの起動時にGitHubを確認し、新しいバージョンをダウンロードしてVencordをビルドします。Discordを再起動するだけです。", man_title: "手動インストール",
+  sw_f: "フレンドから", sw_s: "サーバーメンバーから", sw_n: "知らない人から", sw_v: "同じサーバーの別のボイスチャンネルからのみ", pv1: "このサーバーの別のボイスチャンネルにいるフレンド", pv2: "ボイスにいないフレンド", pv3: "別のボイスチャンネルにいるサーバーメンバー", pv4: "知らない人", pv5: "「常に許可」リストの人", pv6: "ブロックした人", dl_inst_t: "インストーラー（Windows）", dl_inst_d: "Poke-Setup.exe がソースからビルドした Vencord を見つけ（なければ新しくダウンロード）、Poke だけを追加してビルドします。ほかのプラグインには触れません。", dl_inst_b: "インストーラーをダウンロード", dl_zip_t: "手動インストール用プラグイン", dl_zip_d: "pokes フォルダの .zip。Vencord/src/userplugins/ に展開してVencordをビルドしてください。", dl_zip_b: ".zipをダウンロード", dl_auto: "その後は自動でアップデートされます。Discordの起動時にGitHubを確認し、新しいバージョンをダウンロードしてVencordをビルドします。Discordを再起動するだけです。", man_title: "手動インストール",
   set_cd_t: "つんつんの間隔", set_cd_d: "送信（同じ人をまたつんつんできるまで）と受信（同じ人からの頻繁すぎるつんつんは普通のメッセージになる）で別々に設定。",
   set_lang_t: "言語はそれぞれ別に", set_lang_d: "次の4か所でそれぞれ7言語から選べます：", lang_ui: "メニューと設定", lang_notif: "ポップアップと通知", lang_voice: "声", lang_msg: "送るつんつん",
   set_sound_t: "サウンド", set_sound_d: "声（ランダムも可）、音量、内容の読み上げ、そして自分のサウンド：どの声やチャイムも自分のmp3・ogg・wavに置き換えられます。",
@@ -773,11 +949,11 @@ ja: {
   install_title: "インストール", install_need: "ソースからビルドしたVencord（git、Node.js、pnpm）が必要です。すでにあれば手順2から。", code_label: "ソースからVencord", copy: "コピー", copied: "コピーしました",
   i1: "表示されたコマンドでVencordをビルドしてインストール。", i2: "pokes フォルダを Vencord/src/userplugins/ にコピー。", i3: "プラグインのフォルダで BUILD-AND-RESTART.cmd を実行。Vencordをビルドし、Discordを再起動します。", i4: "Discordで：設定 → Vencord → プラグイン → Poke をオン。",
   faq_title: "よくある質問",
-  q1: "相手にもプラグインが必要？", a1: "ポップアップと音には必要です。なくても内容入りの普通のメッセージが届くので、何も失われません。",
-  q2: "スパムされない？", a2: "ほぼ大丈夫です。デフォルトではフレンドだけがつんつんでき、同じ人からの間隔より頻繁なつんつんは普通のメッセージになります。特定の人をブロックすることもできます。",
+  q1: "相手にもプラグインが必要？", a1: "ポップアップと音には必要です。なくても、つんつんカードとダウンロードリンク付きの普通のメッセージが届くので、何も失われません。",
+  q2: "スパムされない？", a2: "まずありません。初期設定ではフレンドだけがつんつんでき、同じ人からの間隔より早いつんつんは普通のメッセージのままです。つんつんはプラグインだけが送れる（署名付き）ので、チャットで偽造できません。特定の人をブロックすることもできます。",
   q3: "サーバーのチャンネルで使える？", a3: "いいえ。つんつんは1対1のDMだけで動くので、チャンネルやグループ全体をつんつんすることはできません。",
   q4: "Discordの規約的に大丈夫？", a4: "Vencordを含むクライアント改造はDiscordの利用規約に反します。プラグインはクリックしたときに普通のメッセージを送るだけですが、使用は自己責任です。",
-  q5: "声はどうやって作った？", a5: "無料の音声合成Kokoroの自然な声を組み合わせて作成。人工的なピッチ変更はしていません。プラグインに内蔵されているのでオフラインでも動きます。",
+  q5: "声はどうやって作った？", a5: "音声合成（Chatterbox）でローカルに生成。どの言語も同じセリフです。プラグインに内蔵されていて、動作中に何もダウンロードしません。",
   footer: "Sówka によるVencordプラグイン。DiscordやTeamSpeakとは無関係です。"
 }};
 
@@ -902,6 +1078,8 @@ function apply() {
   renderVoices();
   renderWho();
   renderMembers();
+  renderThemes();
+  $("cardTitle").textContent = t("pop_title").replace("{name}", "jpdidi");
   if ($("pop").hidden) hintCap();
   if (!$("ctx").hidden) otworzMenu({ dataset: { u: target } });
 }
@@ -915,10 +1093,11 @@ function poke() {
 // ---------- podgląd Discorda: lista osób, menu pod prawym, okienko wysyłania, zaczepka u odbiorcy
 const MEMBERS = [["kuba_99", "#5865f2"], ["ola.exe", "#eb459e"], ["maksiu", "#3ba55d"], ["zuzia", "#faa61a"], ["nightowl", "#9b59b6"]];
 let target = "kuba_99", czasToast = 0;
-const naOsobe = {}; // nazwa → { blk, alw }
+const naOsobe = {}; // nazwa → zablokowana?
+let zapros = true, motyw = "poke";
 const ukryj = (...ids) => ids.forEach(id => $(id).hidden = true);
 function renderMembers() {
-  $("mem").innerHTML = '<span class="sk mh"></span>' + MEMBERS.map(([n, c]) =>
+  $("mem").innerHTML = `<div class="fh">👥 <span>${t("friends")}</span></div><div class="dmh">${t("dms")}</div>` + MEMBERS.map(([n, c]) =>
     `<button type="button" class="mm${n === target ? " on" : ""}" data-u="${n}" aria-haspopup="menu"><b style="background:${c}">${n[0].toUpperCase()}</b><span>${n}</span></button>`).join("");
 }
 function hintCap() { $("cap").textContent = t("hint_click"); }
@@ -927,11 +1106,10 @@ function otworzMenu(btn) {
   const b = $("mem").querySelector(`[data-u="${target}"]`), m = $("ctx"), app = $("app");
   ukryj("send", "dim", "pop"); m.hidden = false; hintCap();
   const r = b.getBoundingClientRect(), a = app.getBoundingClientRect();
-  m.style.left = Math.max(6, r.left - a.left - m.offsetWidth - 6) + "px";
+  m.style.left = Math.min(r.right - a.left + 6, a.width - m.offsetWidth - 6) + "px";
   m.style.top = Math.max(34, Math.min(r.top - a.top, a.height - m.offsetHeight - 8)) + "px";
-  m.classList.toggle("flip", parseFloat(m.style.left) < 250);
-  const st = naOsobe[target] || {};
-  for (const k of ["blk", "alw"]) m.querySelector(`[data-a="${k}"]`).setAttribute("aria-checked", String(!!st[k]));
+  m.classList.toggle("flip", parseFloat(m.style.left) + m.offsetWidth + 250 > a.width);
+  m.querySelector('[data-a="blk"]').setAttribute("aria-checked", String(!!naOsobe[target]));
 }
 function wyslij(tekst, zaproszenie = true) {
   ukryj("ctx", "send", "dim");
@@ -952,14 +1130,16 @@ $("mem").addEventListener("click", e => { const b = e.target.closest("[data-u]")
 $("mem").addEventListener("contextmenu", e => { const b = e.target.closest("[data-u]"); if (b) { e.preventDefault(); otworzMenu(b); } });
 $("app").addEventListener("click", e => {
   const a = e.target.closest("[data-a]")?.dataset.a;
-  if (a === "poke") { ukryj("ctx"); $("invTxt").textContent = t("w_invite").replace("{kanal}", "#granie"); $("sendTitle2").textContent = t("send_title").replace("{name}", target); $("sendText").value = t("pop_text"); $("dim").hidden = false; $("send").hidden = false; $("sendText").focus(); }
+  if (a === "poke") { ukryj("ctx"); $("invTxt").textContent = t("w_invite").replace("{kanal}", "#granie"); $("sendTitle2").textContent = t("send_title").replace("{name}", target); $("sendAv").textContent = target[0].toUpperCase(); $("sendAv").style.background = (MEMBERS.find(m => m[0] === target) || [0, "#5865f2"])[1]; $("sendText").value = t("pop_text"); $("sendCnt").textContent = $("sendText").value.length + "/500"; $("dim").hidden = false; $("send").hidden = false; $("sendText").focus(); }
   else if (a === "quick") wyslij(t("pop_text"));
-  else if (a === "blk" || a === "alw") {
-    const st = naOsobe[target] = naOsobe[target] || {};
-    st[a] = !st[a];
-    e.target.closest("[data-a]").setAttribute("aria-checked", String(st[a]));
+  else if (a === "blk") {
+    naOsobe[target] = !naOsobe[target];
+    e.target.closest("[data-a]").setAttribute("aria-checked", String(naOsobe[target]));
   }
-  else if (a === "send") wyslij($("sendText").value, $("sendInv").checked);
+  else if (a === "inv") { zapros = !zapros; $("sendInvBtn").classList.toggle("on", zapros); $("sendInvBtn").setAttribute("aria-pressed", String(zapros)); }
+  else if (a === "gifs") { $("gifs").hidden = !$("gifs").hidden; e.target.closest("[data-a]").classList.toggle("on", !$("gifs").hidden); }
+  else if (a === "gif") e.target.closest("[data-a]").classList.toggle("on");
+  else if (a === "send") wyslij($("sendText").value, zapros);
   else if (a === "join") {
     ukryj("pop", "dim");
     const tt = $("toast"); tt.textContent = t("joined").replace("{kanal}", "#granie"); tt.hidden = false;
@@ -968,7 +1148,37 @@ $("app").addEventListener("click", e => {
   else if (a === "cancel" || a === "ok") { ukryj("send", "dim", "pop"); hintCap(); }
   else if (!e.target.closest("#ctx, #mem, #send, #pop")) ukryj("ctx");
 });
-$("sendText").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); wyslij($("sendText").value, $("sendInv").checked); } });
+$("sendText").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); wyslij($("sendText").value, zapros); } });
+$("sendText").addEventListener("input", () => { $("sendCnt").textContent = $("sendText").value.length + "/500"; });
+// motywy okienek, jak w ustawieniach wtyczki
+const MOTYWY = ["poke", "discord", "cyber", "anime", "terminal", "vapor", "minimal"];
+function renderThemes() {
+  const nazwa = m => m === "minimal" ? t("th_min") : m === "vapor" ? "Vaporwave" : m[0].toUpperCase() + m.slice(1);
+  $("themes").innerHTML = `<span>${t("th_label")}</span>` + MOTYWY.map(m => `<button type="button" data-m="${m}" class="${m === motyw ? "on" : ""}" aria-pressed="${m === motyw}">${nazwa(m)}</button>`).join("");
+  for (const p of document.querySelectorAll(".pkpal")) p.innerHTML = MOTYWY.map(m => `<button type="button" data-m="${m}" class="${m === motyw ? "on" : ""}"><i style="background:${KOLORY[m]}"></i>${nazwa(m)}</button>`).join("");
+}
+const KOLORY = { poke: "#ff6a3d", discord: "#5865f2", cyber: "#00e5ff", anime: "#ff5fa2", terminal: "#33ff66", vapor: "#ff71ce", minimal: "#b5bac1" };
+function ustawMotyw(m) {
+  $("app").classList.remove("t-" + motyw); motyw = m; if (motyw !== "poke") $("app").classList.add("t-" + motyw);
+  renderThemes();
+}
+// ikonka 🎨 w rogu okienka: pasek motywów, jak we wtyczce
+$("app").addEventListener("click", e => {
+  const pal = e.target.closest('[data-a="pal"]');
+  if (pal) {
+    const p = pal.closest(".pk").querySelector(".pkpal");
+    p.hidden = !p.hidden; pal.classList.toggle("on", !p.hidden);
+    return;
+  }
+  const b = e.target.closest(".pkpal [data-m]");
+  if (b) ustawMotyw(b.dataset.m);
+});
+$("themes").addEventListener("click", e => {
+  const b = e.target.closest("[data-m]"); if (!b) return;
+  ustawMotyw(b.dataset.m);
+  // pokaż od razu, jak wygląda odebrana zaczepka
+  if ($("pop").hidden && $("send").hidden) { ukryj("ctx"); $("popText").textContent = t("pop_text"); $("popInv").hidden = $("pbInv").hidden = !zapros; $("pbStd").hidden = zapros; $("popInvTxt").textContent = t("n_invite").replace("{name}", "jpdidi").replace("{kanal}", "#granie"); $("dim").hidden = false; $("pop").hidden = false; }
+});
 
 // plakietka „gra dźwięk” przy kroku 3
 $("nowBars").innerHTML = [5, 11, 8, 14, 6].map(h => `<b style="height:${h}px"></b>`).join("");
