@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.8.3
+- People without Poke get one extra line under the poke: “Don't have Poke? Get it here”, with the link on “here” (no preview). People who have Poke don't see it.
+
 ## 1.8.2
 - **Pokes are plain text now.** No picture card and no link preview banner – nothing gets uploaded, so pokes go out instantly to everyone. The “Download Poke” link is still there.
 

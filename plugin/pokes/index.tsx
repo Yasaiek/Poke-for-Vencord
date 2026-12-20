@@ -39,7 +39,7 @@ const STARA_NAZWA = "Zaczepki"; // nazwa wtyczki do 1.4.0 — stąd przenosimy z
 const logger = new Logger(NAZWA, "#ff7a45");
 
 // Wersja tej wtyczki — porównywana z plugin/manifest.json w repozytorium na GitHubie (autoaktualizacja).
-export const WERSJA = "1.8.2";
+export const WERSJA = "1.8.3";
 const REPO_DOMYSLNE = "Yasaiek/Poke-for-Vencord";
 const LINK_DOMYSLNY = "https://yasaiek.github.io/Poke-for-Vencord/z/{l}.html";
 const CloudUpload: typeof TCloudUpload = findLazy(m => m.prototype?.trackUploadFinished);
@@ -193,9 +193,9 @@ async function zbudujWiadomosc(tekst: string, odbiorca: string, d: Dodatki = {})
     // zaproszenie na kanał voice; kto nie jest na serwerze, dostaje też zwykłe zaproszenie Discorda
     if (d.kanal && /^\d{15,21}$/.test(d.kanal)) linie.push(`-# 🔊 <#${d.kanal}>` + (d.kod && /^[\w-]{2,32}$/.test(d.kod) ? ` · https://discord.gg/${d.kod}` : ""));
     const link = linkZaproszenia();
-    // <link> wyłącza podgląd: w zaczepce ma być sam tekst, bez banera
-    const pobierz = link ? ` · [${tl(j, "msg_pobierz")}](<${link}>)` : "";
-    linie.push(`-# 🔔 ${tl(j, "msg_stopka")}${pobierz} ${KONCOWKA} ${ZNACZNIK}`);
+    // kto (o ile wiemy) nie ma Poke, dostaje linijkę z linkiem; <link> wyłącza podgląd, bez banera
+    if (link && !maPoke.has(odbiorca)) linie.push(`-# 📥 ${tl(j, "msg_brak")} [${tl(j, "msg_tutaj")}](<${link}>)`);
+    linie.push(`-# 🔔 ${tl(j, "msg_stopka")} ${KONCOWKA} ${ZNACZNIK}`);
     const tresc = linie.join("\n");
     return tresc + await podpisz(tresc, UserStore.getCurrentUser()?.id ?? "", odbiorca);
 }
