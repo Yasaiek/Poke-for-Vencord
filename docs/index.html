@@ -56,6 +56,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes fx2{to{transform:translate3d(-12vw,14vh,0) scale(.9)}}
 @keyframes fx3{to{transform:translate3d(-10vw,-12vh,0) scale(1.18)}}
 #snow{position:fixed;inset:0;z-index:0;pointer-events:none;width:100%;height:100%;color:light-dark(#9fb0c8,#ffffff)}
+#santa{position:fixed;inset:0;z-index:25;pointer-events:none;width:100%;height:100%;color:light-dark(#b7791f,#ffe08a)}
+.lampki{display:none;position:absolute;left:0;right:0;top:100%;height:26px;pointer-events:none;overflow:hidden;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='26'%3E%3Cpath d='M0 1Q32 14 64 1' fill='none' stroke='%23596070' stroke-width='1.3'/%3E%3C/svg%3E") repeat-x 0 0/64px 26px}
+.swieta .lampki{display:block}
+.lampki i{position:absolute;top:7px;width:7px;height:11px;margin-left:-3.5px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;background:var(--c);box-shadow:0 0 6px 1px var(--c),0 0 16px 3px color-mix(in srgb,var(--c) 45%,transparent);animation:lampka var(--d,2.4s) ease-in-out var(--o,0s) infinite alternate}
+.lampki i::before{content:"";position:absolute;left:1.5px;top:-3px;width:4px;height:4px;border-radius:1px;background:#454a55}
+@keyframes lampka{0%,40%{opacity:1;filter:brightness(1.15)}100%{opacity:.3;filter:brightness(.6);box-shadow:none}}
 #bar{position:fixed;left:0;top:0;height:2px;width:100%;z-index:60;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#ff4d2e,#ff9a6b,#5865f2)}
 header,section,footer{position:relative;z-index:1}
 
@@ -336,13 +342,14 @@ details p{padding:0 0 20px;color:var(--sub);max-width:64ch}
 footer{border-top:1px solid var(--line);padding:32px max(5vw,16px);color:var(--sub);font-size:14.5px}
 footer .in{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between;align-items:center}
 
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}#snow,.fx b{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}#snow,#santa,.fx b{display:none}}
 </style>
 </head>
 <body>
 <div id="bar"></div>
 <div class="fx" aria-hidden="true"><i></i><i></i><i></i><b id="mouseLight"></b></div>
 <canvas id="snow" aria-hidden="true"></canvas>
+<canvas id="santa" aria-hidden="true"></canvas>
 
 <nav>
   <div class="in">
@@ -359,6 +366,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-betwe
       <option value="es">Español</option><option value="fr">Français</option><option value="uk">Українська</option><option value="ja">日本語</option>
     </select>
   </div>
+  <div class="lampki" aria-hidden="true"></div>
 </nav>
 
 <header class="band hero" id="top">
@@ -1199,6 +1207,117 @@ if (!calm) {
   new MutationObserver(odczytajKolor).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   document.addEventListener("visibilitychange", () => { on = !document.hidden; if (on) { last = performance.now(); requestAnimationFrame(klatka); } });
   requestAnimationFrame(klatka);
+}
+
+// ---------- święta (1 grudnia – 6 stycznia, albo ?swieta w adresie): lampki pod paskiem i Mikołaj z reniferami
+const dzis = new Date();
+const swieta = dzis.getMonth() === 11 || (dzis.getMonth() === 0 && dzis.getDate() <= 6) || /[?&]swieta\b/.test(location.search);
+if (swieta) {
+  document.documentElement.classList.add("swieta");
+  const lampki = document.querySelector(".lampki"), KOLORY = ["#ff4b4b", "#ffc93d", "#3ddc6e", "#4aa8ff", "#ff6bd5"];
+  const zawies = () => {
+    const n = Math.ceil(innerWidth / 64) + 1;
+    if (lampki.children.length === n) return;
+    lampki.innerHTML = Array.from({ length: n }, (_, k) =>
+      `<i style="left:${32 + k * 64}px;--c:${KOLORY[k % KOLORY.length]};--d:${(1.4 + Math.random() * 2.4).toFixed(2)}s;--o:${(-Math.random() * 4).toFixed(2)}s"></i>`).join("");
+  };
+  zawies(); addEventListener("resize", zawies);
+}
+
+if (swieta && !calm) {
+  const cv = $("santa"), cx = cv.getContext("2d");
+  let W = 0, H = 0, s = .85, sanie = null, iskry = [], on = !document.hidden, last = 0, zegar = 0, zloto = "255,224,138", ciemno = true;
+  const odczytaj = () => { const m = getComputedStyle(cv).color.match(/\d+/g); if (m) { zloto = m.slice(0, 3).join(","); ciemno = +m[0] + +m[1] + +m[2] > 520; } };
+  const rozmiar = () => { const r = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * r; cv.height = H * r; cx.setTransform(r, 0, 0, r, 0, 0); s = W < 700 ? .6 : .85; };
+  const los = (a, b) => a + Math.random() * (b - a);
+  const bez = (a, b, c, d, u) => { const v = 1 - u; return v * v * v * a + 3 * v * v * u * b + 3 * v * u * u * c + u * u * u * d; };
+
+  const wylot = t => {
+    const wPrawo = Math.random() < .5, m = 220 * s;
+    sanie = { t0: t, czas: los(5200, 7800), x: wPrawo ? [-m, W * .33, W * .66, W + m] : [W + m, W * .66, W * .33, -m],
+      y: [H * los(.15, .8), H * los(.05, .9), H * los(.05, .9), H * los(.1, .8)], fala: los(8, 18), faza: Math.random() * 6.28 };
+  };
+  const gdzie = (sn, u) => [bez(...sn.x, u), bez(...sn.y, u) + Math.sin(u * 9 + sn.faza) * sn.fala];
+
+  const renifer = (bx, p, nos) => {
+    const dy = Math.sin(p) * 1.3;
+    cx.save(); cx.translate(bx, dy);
+    cx.strokeStyle = "#6e4425"; cx.lineWidth = 2; cx.lineCap = "round";
+    const n = Math.sin(p) * 6;
+    cx.beginPath(); cx.moveTo(6, 2); cx.lineTo(8 + n, 11); cx.moveTo(3, 2); cx.lineTo(4 + n * .7, 11);
+    cx.moveTo(-6, 2); cx.lineTo(-8 - n, 11); cx.moveTo(-9, 1); cx.lineTo(-11 - n * .7, 10); cx.stroke();
+    cx.fillStyle = "#8a5a33";
+    cx.beginPath(); cx.ellipse(0, -2, 11, 5, 0, 0, 6.283); cx.fill();                        // tułów
+    cx.beginPath(); cx.moveTo(6, -5); cx.lineTo(12, -11); cx.lineTo(15, -9); cx.lineTo(9, -2); cx.fill(); // szyja
+    cx.beginPath(); cx.ellipse(15, -11, 5, 3, -.25, 0, 6.283); cx.fill();                   // głowa
+    cx.fillStyle = "#f3e6d4"; cx.beginPath(); cx.ellipse(-11, -4, 2.4, 1.6, -.6, 0, 6.283); cx.fill(); // ogonek
+    cx.strokeStyle = "#e2c59c"; cx.lineWidth = 1.4;                                         // poroże
+    cx.beginPath(); cx.moveTo(13, -13); cx.lineTo(10, -20); cx.lineTo(6, -22); cx.moveTo(10, -20); cx.lineTo(12, -24);
+    cx.moveTo(15, -13); cx.lineTo(15, -20); cx.lineTo(18, -23); cx.stroke();
+    if (nos) { cx.fillStyle = "#ff3030"; cx.shadowColor = "#ff2a2a"; cx.shadowBlur = 10; cx.beginPath(); cx.arc(20, -10, 2.2, 0, 6.283); cx.fill(); cx.shadowBlur = 0; }
+    cx.restore();
+  };
+
+  const rysujSanie = (x, y, kat, wLewo, t) => {
+    cx.save(); cx.translate(x, y); cx.rotate(kat); if (wLewo) cx.scale(1, -1); cx.scale(s, s);
+    const p = t / 95;
+    cx.strokeStyle = "rgba(233,185,73,.85)"; cx.lineWidth = 1;                                // lejce
+    cx.beginPath(); cx.moveTo(-6, -12); cx.quadraticCurveTo(60, 2, 146, -6); cx.moveTo(30, -2); cx.lineTo(140, -2); cx.stroke();
+    [40, 72, 104, 136].forEach((bx, i) => renifer(bx, p + i * 1.1, i === 3));
+    cx.strokeStyle = "#e9b949"; cx.lineWidth = 2.4; cx.lineCap = "round";                     // płozy
+    cx.beginPath(); cx.moveTo(-38, 15); cx.lineTo(12, 15); cx.quadraticCurveTo(24, 15, 21, 5);
+    cx.moveTo(-26, 9); cx.lineTo(-26, 15); cx.moveTo(2, 9); cx.lineTo(2, 15); cx.stroke();
+    cx.fillStyle = "#7a4a24"; cx.beginPath(); cx.arc(-30, -12, 9, 0, 6.283); cx.fill();       // worek
+    cx.fillStyle = "#c81e1e"; cx.beginPath(); cx.arc(-12, -10, 8.5, 0, 6.283); cx.fill();     // Mikołaj
+    cx.fillStyle = "#f6cfa8"; cx.beginPath(); cx.arc(-9, -20, 4.2, 0, 6.283); cx.fill();
+    cx.fillStyle = "#fff"; cx.beginPath(); cx.ellipse(-6, -16, 4.2, 3.6, 0, 0, 6.283); cx.fill();
+    cx.fillStyle = "#c81e1e"; cx.beginPath(); cx.moveTo(-14, -22); cx.lineTo(-4, -23); cx.lineTo(-16, -31); cx.fill();
+    cx.fillStyle = "#fff"; cx.beginPath(); cx.arc(-16.5, -31, 2.2, 0, 6.283); cx.fill(); cx.fillRect(-14.5, -24, 11, 2.6);
+    cx.fillStyle = "#d62828"; cx.beginPath();                                                 // sanie
+    cx.moveTo(-40, -8); cx.lineTo(-32, 10); cx.lineTo(9, 10); cx.quadraticCurveTo(19, 8, 18, -1); cx.lineTo(-13, -1); cx.lineTo(-20, -8); cx.closePath(); cx.fill();
+    cx.strokeStyle = "#f2c14e"; cx.lineWidth = 1.6; cx.beginPath(); cx.moveTo(-40, -8); cx.lineTo(-20, -8); cx.lineTo(-13, -1); cx.lineTo(18, -1); cx.stroke();
+    cx.restore();
+  };
+
+  const klatka = t => {
+    if (!on) return;
+    const dt = Math.min(.05, (t - last) / 1000 || 0); last = t;
+    cx.clearRect(0, 0, W, H);
+    if (sanie) {
+      const u = (t - sanie.t0) / sanie.czas;
+      if (u >= 1) sanie = null;
+      else {
+        const [x, y] = gdzie(sanie, u), [x2, y2] = gdzie(sanie, Math.min(1, u + .004));
+        let kat = Math.atan2(y2 - y, x2 - x); const wLewo = x2 < x;
+        // ogon z iskierek leci zza sań
+        const tx = x - Math.cos(kat) * 34 * s, ty = y - Math.sin(kat) * 34 * s;
+        for (let k = Math.round(130 * dt + Math.random()); k-- > 0;)
+          iskry.push({ x: tx + los(-6, 6) * s, y: ty + los(-5, 7) * s, vx: los(-8, 8), vy: los(-4, 14), z: 0, zyc: los(1, 2.4), r: los(.5, 2.1), f: Math.random() * 6.28, gw: Math.random() < .08 });
+        rysujSanie(x, y, kat, wLewo, t);
+      }
+    }
+    cx.globalCompositeOperation = ciemno ? "lighter" : "source-over";
+    iskry = iskry.filter(p => (p.z += dt) < p.zyc);
+    for (const p of iskry) {
+      p.x += p.vx * dt; p.y += p.vy * dt; p.f += dt * 9;
+      const a = (1 - p.z / p.zyc) * (.55 + .45 * Math.sin(p.f));
+      cx.fillStyle = `rgba(${zloto},${a * .25})`; cx.beginPath(); cx.arc(p.x, p.y, p.r * 2.6, 0, 6.283); cx.fill();
+      cx.fillStyle = `rgba(${ciemno ? "255,255,255" : zloto},${a})`; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.283); cx.fill();
+      if (p.gw) { cx.strokeStyle = `rgba(${zloto},${a})`; cx.lineWidth = .8; const d = p.r * 4; cx.beginPath(); cx.moveTo(p.x - d, p.y); cx.lineTo(p.x + d, p.y); cx.moveTo(p.x, p.y - d); cx.lineTo(p.x, p.y + d); cx.stroke(); }
+    }
+    cx.globalCompositeOperation = "source-over";
+    if (sanie || iskry.length) requestAnimationFrame(klatka);
+    else zegar = setTimeout(() => { if (on) { wylot(performance.now()); last = performance.now(); requestAnimationFrame(klatka); } }, los(8000, 18000));
+  };
+
+  rozmiar(); odczytaj(); addEventListener("resize", rozmiar);
+  matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", odczytaj);
+  new MutationObserver(odczytaj).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  document.addEventListener("visibilitychange", () => {
+    on = !document.hidden; clearTimeout(zegar);
+    if (on) { last = performance.now(); requestAnimationFrame(klatka); }
+  });
+  zegar = setTimeout(() => { wylot(performance.now()); last = performance.now(); requestAnimationFrame(klatka); }, 2500);
 }
 
 apply();
