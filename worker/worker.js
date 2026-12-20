@@ -2,7 +2,7 @@
  * Poke – optional Cloudflare Worker for the invite link.
  *
  * Without it the plugin links to the static pages docs/z/<lang>.html. With it, the banner title
- * can say who poked you: “Sówka is poking you!”.
+ * can say who poked you: “jpdidi is poking you!”.
  *
  * Link format (put it in the plugin setting “Link address”):
  *     https://<your-worker>.workers.dev/?l={l}&n={n}
