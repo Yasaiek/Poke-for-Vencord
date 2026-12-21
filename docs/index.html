@@ -58,6 +58,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 #snow{position:fixed;inset:0;z-index:0;pointer-events:none;width:100%;height:100%;color:light-dark(#9fb0c8,#ffffff)}
 .lampki{display:none;position:absolute;left:0;right:0;top:100%;height:26px;pointer-events:none;overflow:hidden;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='26'%3E%3Cpath d='M0 1Q32 14 64 1' fill='none' stroke='%23596070' stroke-width='1.3'/%3E%3C/svg%3E") repeat-x 0 0/64px 26px}
 .swieta .lampki{display:block}
+.fx-off #snow,.fx-off .lampki{display:none}
+#fxbtn{position:fixed;right:16px;bottom:16px;z-index:61;width:42px;height:42px;padding:0;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;transition:transform .2s,opacity .2s}
+#fxbtn:hover{transform:scale(1.08) rotate(20deg)}#fxbtn svg{width:20px;height:20px}.fx-off #fxbtn{opacity:.55}
 .lampki i{position:absolute;top:7px;width:7px;height:11px;margin-left:-3.5px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;background:var(--c);box-shadow:0 0 6px 1px var(--c),0 0 16px 3px color-mix(in srgb,var(--c) 45%,transparent);animation:lampka var(--d,2.4s) ease-in-out var(--o,0s) infinite alternate}
 .lampki i::before{content:"";position:absolute;left:1.5px;top:-3px;width:4px;height:4px;border-radius:1px;background:#454a55}
 @keyframes lampka{0%,40%{opacity:1;filter:brightness(1.15)}100%{opacity:.3;filter:brightness(.6);box-shadow:none}}
@@ -1209,7 +1212,7 @@ if (!calm) {
 
 // ---------- święta (1 grudnia – 6 stycznia, albo ?swieta w adresie): lampki pod paskiem
 const dzis = new Date();
-const swieta = dzis.getMonth() === 11 || (dzis.getMonth() === 0 && dzis.getDate() <= 6) || /[?&]swieta\b/.test(location.search);
+const swieta = dzis.getMonth() === 11 || (dzis.getMonth() === 0 && dzis.getDate() <= 6) || /[?&](swieta\b|xmas=1)/.test(location.search);
 if (swieta) {
   document.documentElement.classList.add("swieta");
   const lampki = document.querySelector(".lampki"), KOLORY = ["#ff4b4b", "#ffc93d", "#3ddc6e", "#4aa8ff", "#ff6bd5"];
@@ -1220,6 +1223,19 @@ if (swieta) {
       `<i style="left:${32 + k * 64}px;--c:${KOLORY[k % KOLORY.length]};--d:${(1.4 + Math.random() * 2.4).toFixed(2)}s;--o:${(-Math.random() * 4).toFixed(2)}s"></i>`).join("");
   };
   zawies(); addEventListener("resize", zawies);
+  // Mikołaj z reniferami za kursorem i przycisk w rogu, który wyłącza śnieg, lampki i Mikołaja (zapamiętany)
+  const mikolaj = document.createElement("script"); mikolaj.src = "santa.js"; mikolaj.dataset.icon = "img/icon.svg"; document.body.append(mikolaj);
+  const NAPISY = { en: ["Effects on", "Effects off"], pl: ["Efekty włączone", "Efekty wyłączone"], de: ["Effekte an", "Effekte aus"], fr: ["Effets activés", "Effets désactivés"], es: ["Efectos activados", "Efectos desactivados"], uk: ["Ефекти увімк.", "Ефекти вимк."], ja: ["エフェクト オン", "エフェクト オフ"] };
+  const fxb = document.createElement("button"); fxb.id = "fxbtn"; fxb.type = "button";
+  fxb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 3 3-3M9 20l3-3 3 3M3.6 10.6l4-1.1L6.500 5.400M20.400 13.400l-4 1.100 1.100 4.100M6.500 18.600l1.100-4.100-4-1.100M17.500 5.400l-1.100 4.100 4 1.100"/></svg>';
+  let fxOff = false; try { fxOff = localStorage.getItem("fxOff") === "1"; } catch {}
+  const ustaw = () => {
+    document.documentElement.classList.toggle("fx-off", fxOff);
+    fxb.title = (NAPISY[document.documentElement.lang] || NAPISY.en)[fxOff ? 1 : 0]; fxb.setAttribute("aria-label", fxb.title);
+  };
+  fxb.onclick = () => { fxOff = !fxOff; try { localStorage.setItem("fxOff", fxOff ? "1" : "0"); } catch {} ustaw(); };
+  new MutationObserver(ustaw).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+  ustaw(); document.body.append(fxb);
 }
 
 apply();
