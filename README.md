@@ -70,7 +70,7 @@ Hardly. By default only friends can poke you, and pokes from one person that com
 No. Pokes only work in one-on-one direct messages, so nobody can poke a whole channel or group.
 
 **Where do the voices come from?**  
-They're made with [ElevenLabs](https://elevenlabs.io) text-to-speech – the same line in every language, built into the plugin, so nothing is downloaded while it runs. Voices: elevenlabs.io.
+They're made with [ElevenLabs](https://elevenlabs.io) text-to-speech – the same line in every language, built into the plugin, so nothing is downloaded while it runs. Voices: elevenlabs.io. Woman 2 is the exception: she was made locally with Chatterbox (Kokoro for Ukrainian).
 
 **Is it allowed?**  
 Client mods, Vencord included, are against Discord's Terms of Service. The plugin only sends normal messages when you click, but you use it at your own risk.

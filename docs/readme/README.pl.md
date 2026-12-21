@@ -70,7 +70,7 @@ Raczej nie. Domyślnie zaczepiać mogą tylko znajomi, a zaczepki od jednej osob
 Nie. Zaczepki działają tylko w prywatnych wiadomościach 1 na 1, więc nikt nie zaczepi całego kanału ani grupy.
 
 **Skąd są głosy?**  
-Nagrane syntezą mowy [ElevenLabs](https://elevenlabs.io) – ta sama kwestia w każdym języku, wbudowane we wtyczkę, więc nic nie pobiera się w trakcie. Głosy: elevenlabs.io.
+Nagrane syntezą mowy [ElevenLabs](https://elevenlabs.io) – ta sama kwestia w każdym języku, wbudowane we wtyczkę, więc nic nie pobiera się w trakcie. Głosy: elevenlabs.io. Wyjątek to Kobieta 2, zrobiona lokalnie w Chatterbox (po ukraińsku w Kokoro).
 
 **Czy to dozwolone?**  
 Modyfikacje klienta, w tym Vencord, są niezgodne z warunkami korzystania z Discorda. Wtyczka wysyła zwykłe wiadomości tylko wtedy, gdy klikniesz, ale używasz jej na własną odpowiedzialność.

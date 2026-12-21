@@ -1,7 +1,7 @@
 """
 Poke — głosy z ElevenLabs („Hej, obudź się!” w 7 językach, 3 głosy + japońska anime dziewczyna).
 
-    py tools/generate_voices_elevenlabs.py                 wszystko (ok. 450 znaków z limitu konta)
+    py tools/generate_voices_elevenlabs.py                 wszystko oprócz woman2 (ma starszy głos)
     py tools/generate_voices_elevenlabs.py pl woman        tylko wybrane języki / głosy
     py tools/generate_voices_elevenlabs.py --glos man=ID   inny głos z biblioteki ElevenLabs
     py tools/generate_voices_elevenlabs.py --model eleven_multilingual_v2
@@ -160,7 +160,8 @@ def main():
     wszystkie = "--wszystkie" in args
     args = [a for a in args if a != "--wszystkie"]
     jezyki = [a for a in args if a in TEKST] or list(TEKST)
-    style = [a for a in args if a in GLOSY] or list(GLOSY)
+    # woman2 zostaje przy starszym głosie (Chatterbox/Kokoro); tutaj powstaje tylko, gdy podasz ją wprost
+    style = [a for a in args if a in GLOSY] or [s for s in GLOSY if s != "woman2"]
 
     klucz = os.environ.get("ELEVENLABS_API_KEY") or getpass.getpass("Klucz API ElevenLabs (wpisywanie jest niewidoczne): ").strip()
     if not klucz:
