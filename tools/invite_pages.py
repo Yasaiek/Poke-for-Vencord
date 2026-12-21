@@ -3,7 +3,7 @@ Builds the invite pages docs/z/<lang>.html that the poke links to for people wit
 Discord reads their Open Graph tags and shows a banner (docs/img/banner-<lang>.png) under the poke;
 a person who clicks is sent straight to the install section of the website.
 
-    py tools/zaproszenia.py
+    py tools/invite_pages.py
 """
 import html
 import os
@@ -38,6 +38,9 @@ TPL = """<!DOCTYPE html>
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ff4d2e">
+<link rel="icon" href="../img/icon.svg" type="image/svg+xml">
+<link rel="icon" href="../img/icon.png" type="image/png" sizes="256x256">
+<link rel="apple-touch-icon" href="../img/icon.png">
 <meta http-equiv="refresh" content="0; url=../index.html#install">
 <script>try{{localStorage.setItem("poke-lang","{l}")}}catch(e){{}}location.replace("../index.html#install")</script>
 </head>
