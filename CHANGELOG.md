@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.9.0
+- **Poke for Discord Phoenix.** It runs in Phoenix, Discord's new app, through [Sunbird](https://sunbird.tools/): add the repository `Yasaiek/Poke-for-Vencord` in Sunbird's plugin catalog and install “poke”.
+- **Vencord and Phoenix users can poke each other** – popup, voice, voice channel invites and the 👀 confirmation work both ways.
+- In Phoenix the voice needs your permission (“Allow Native Code”), because Sunbird plugins can't play sound by themselves. Phoenix doesn't allow Poke's styles, your own images, the banner or custom sounds yet.
+- The Vencord plugin itself hasn't changed.
+
 ## 1.8.5
 - **Woman 2 has her earlier voice back** in all 7 languages, at the same volume as the other voices. The 1.8.1 Polish clip sounded like it said “hej” twice.
 

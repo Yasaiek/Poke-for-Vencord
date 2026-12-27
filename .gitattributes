@@ -5,3 +5,6 @@
 *.wav binary
 *.png binary
 *.zip binary
+plugin/sunbird/poke.js -text
+plugin/sunbird/external.json -text
+plugin/sunbird/*.dll binary

@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/img/icon.svg" width="104" alt=""></p>
 <h1 align="center">Poke – TeamSpeak pokes for Discord</h1>
-<p align="center">A Vencord plugin that brings back TeamSpeak's pokes. Someone pokes you and you get a popup in the middle of the screen, the Discord window shakes and a voice says “Hey, wake up!”. 7 languages, 3 voices.</p>
+<p align="center">A plugin for Vencord and Discord Phoenix that brings back TeamSpeak's pokes. Someone pokes you and you get a popup in the middle of the screen, the Discord window shakes and a voice says “Hey, wake up!”. 7 languages, 3 voices.</p>
 <p align="center"><a href="README.md" title="English"><img src="docs/flags/en.svg" width="24" alt="English"></a> <a href="docs/readme/README.pl.md" title="Polski"><img src="docs/flags/pl.svg" width="24" alt="Polski"></a></p>
 <p align="center">
   <a href="https://github.com/Yasaiek/Poke-for-Vencord/releases/latest/download/Poke-Setup.exe"><b>⬇ Installer for Windows</b></a> &nbsp;·&nbsp;
@@ -11,8 +11,11 @@
   <a href="#support">☕ Support</a>
 </p>
 
+> [!TIP]
+> **🔥 Discord Phoenix** – Poke now works in Phoenix, Discord's new app rebuilt in Rust, through [Sunbird](https://sunbird.tools/). Vencord and Phoenix users can poke each other. [How to add it](#phoenix)
+
 > [!NOTE]
-> Poke is a **userplugin for [Vencord](https://vencord.dev) built from source**. The installer sets everything up and touches only its own folder – your other userplugins stay exactly as they are.
+> Poke for Vencord is a **userplugin for [Vencord](https://vencord.dev) built from source**. The installer sets everything up and touches only its own folder – your other userplugins stay exactly as they are.
 
 <p align="center"><img src="docs/img/panel.png" alt="A received poke" width="880"></p>
 <table align="center"><tr>
@@ -58,6 +61,19 @@
 3. Run `BUILD-AND-RESTART.cmd` from that folder (or `pnpm build` in the Vencord folder) and restart Discord.
 4. Enable **Poke** in Settings → Vencord → Plugins.
 
+<h2 id="phoenix">🔥 Discord Phoenix (Sunbird)</h2>
+
+1. Install [Sunbird](https://sunbird.tools/) and start Discord through it.
+2. In Sunbird's settings open **Plugin Catalog**, click **+** (Add Repository) and paste `Yasaiek/Poke-for-Vencord`.
+3. Install **poke**. New versions come through Sunbird.
+4. Sunbird asks whether Poke may run native code. Pick **Allow Native Code** if you want to hear the voice.
+
+**Why native code?** Sunbird plugins can't play sound, so Poke brings a small library ([source](plugin/sunbird/voice/src/lib.rs)). It plays the built-in voices and opens the chat in the same Discord, and nothing else – no network, no files. Without it everything except the voice works.
+
+**Vencord ↔ Phoenix.** Both versions send the same message with the same signature, so pokes work both ways: popup, voice, voice channel invite and the 👀 confirmation.
+
+**What Phoenix doesn't allow yet.** The popup is drawn by Sunbird, without Poke's 7 styles. You can't send your own image or the banner for people without Poke (a Tenor or Giphy link works), and images from pokes are shown in the chat. The popup shakes, not the whole window. There are no custom sounds and no reading the text aloud.
+
 ## Questions
 
 **Does the other person need the plugin?**  
@@ -82,9 +98,10 @@ Client mods, Vencord included, are against Discord's Terms of Service. The plugi
 
 The plugin lives in [`plugin/pokes`](plugin/pokes); [`plugin/manifest.json`](plugin/manifest.json) is what the auto-updater and the installer read.
 
+- **Phoenix** – [`plugin/sunbird`](plugin/sunbird): `src/` is the plugin, `voice/` the sound library (Rust). `py tools/build_sunbird.py` builds `poke.js` and `external.json`, `node plugin/sunbird/test.mjs` checks it against the Vencord plugin's own message code.
 - **Voices** – `tools/generate_voices_elevenlabs.py` (plain Python, an ElevenLabs API key with Text to Speech + Voices) makes all clips, keeps a backup of the old ones in `tools/old_voices` and rewrites `voices.ts`. The older local generators (`generate_voices.py` with Chatterbox, `generate_voices_kokoro.py`) are still there.
 - **Invite banners** – `docs/img/banner-<lang>.png` and the pages `docs/z/<lang>.html` (built by `py tools/invite_pages.py`). The Worker in `worker/` is optional: `npx wrangler deploy` in that folder, then set the plugin's “Link address” to `https://<your-worker>.workers.dev/?l={l}&n={n}`.
-- **Release** – Raise `WERSJA` in `index.tsx`, run `py tools/package_release.py`, then commit. Everyone with auto-updates on gets the new version on their next Discord start.
+- **Release** – Raise `WERSJA` in `index.tsx`, run `py tools/package_release.py` and `py tools/build_sunbird.py`, then commit. The GitHub release carries `Poke-Setup.exe`, `Poke-plugin.zip`, `poke.js`, `external.json` and `poke-voice.dll`. Everyone with auto-updates on gets the new version on their next Discord start.
 
 <h2 id="support">☕ Support the author</h2>
 
@@ -98,4 +115,4 @@ This plugin is free and made by one person after hours. If it made you laugh at 
 
 ## Disclaimer
 
-Poke is not affiliated with Discord, TeamSpeak or Vencord. Client mods are against Discord's rules – you use it at your own risk.
+Poke is not affiliated with Discord, TeamSpeak, Vencord or Sunbird. Client mods are against Discord's rules – you use it at your own risk.

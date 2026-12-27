@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Poke for Vencord – TeamSpeak-style pokes on Discord</title>
-<meta name="description" content="A Vencord plugin with TeamSpeak-style pokes: a popup, a shaking window and a “Hey, wake up!” voice in 7 languages. One-click installer.">
+<title>Poke for Vencord and Discord Phoenix – TeamSpeak-style pokes</title>
+<meta name="description" content="A plugin for Vencord and Discord Phoenix (Sunbird) with TeamSpeak-style pokes: a popup, a shaking window and a “Hey, wake up!” voice in 7 languages. One-click installer.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Poke">
-<meta property="og:title" content="Poke for Vencord – TeamSpeak-style pokes on Discord">
+<meta property="og:title" content="Poke for Vencord and Discord Phoenix – TeamSpeak-style pokes">
 <meta property="og:description" content="Someone pokes you and you get a popup, a shaking window and a “Hey, wake up!” voice.">
 <meta property="og:image" content="https://yasaiek.github.io/Poke-for-Vencord/img/banner-en.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="img/icon.png">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0e0e11" media="(prefers-color-scheme: dark)">
-<meta name="claude:search" content="Strona wtyczki Poke do Vencorda, która dodaje do Discorda zaczepki w stylu TeamSpeaka: wyskakujące okienko, trzęsienie okna i głos „Hej, obudź się!”. Można posłuchać jednego tekstu w trzech głosach i siedmiu językach z przebiegami dźwięku, sprawdzić, kto może zaczepiać przy różnych ustawieniach, i przeczytać instrukcję instalacji. Jasna strona produktu z makietą okna aplikacji, w siedmiu językach.">
+<meta name="claude:search" content="Strona wtyczki Poke do Vencorda i Discorda Phoenix (Sunbird), która dodaje do Discorda zaczepki w stylu TeamSpeaka: wyskakujące okienko, trzęsienie okna i głos „Hej, obudź się!”. Można posłuchać jednego tekstu w trzech głosach i siedmiu językach z przebiegami dźwięku, sprawdzić, kto może zaczepiać przy różnych ustawieniach, i przeczytać instrukcję instalacji. Jasna strona produktu z makietą okna aplikacji, w siedmiu językach.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -324,6 +324,12 @@ canvas{width:100%;height:40px;display:block}
 .dlc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:10px;align-items:flex-start}
 .dlc p{color:var(--sub);flex:1}
 .dlc .btn{margin-top:6px}
+.phx{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:36px;margin-top:36px;padding:30px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh)}
+.phx>div{min-width:0}.phx h3{font-size:24px}.phx h4{margin:0 0 6px;font-size:16px}.phx p{color:var(--sub);margin:0}.phxt>p:first-of-type{margin-top:10px}.phx .ol{margin-top:20px}
+.phxi{border-left:1px solid var(--line);padding-left:36px}.phxi p+h4{margin-top:22px}
+.phxr{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:20px}.phxr code{flex:1 1 220px;min-height:48px;display:flex;align-items:center;padding:0 16px;border-radius:12px;background:var(--alt);border:1px solid var(--line);font-size:15px;overflow-wrap:anywhere}
+.phxl{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:14px!important;font-size:15px}.phxl a{color:var(--ink);font-weight:500;text-underline-offset:3px;padding:6px 0}
+@media(max-width:860px){.phx{grid-template-columns:minmax(0,1fr);padding:22px;gap:26px}.phxi{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:24px}}
 .note{margin-top:18px;color:var(--sub);font-size:15px;max-width:70ch}
 .man{margin-top:56px;font-size:22px}
 @media(max-width:700px){.dl{grid-template-columns:minmax(0,1fr)}}
@@ -391,7 +397,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-betwe
         <button class="btn p" id="pokeBtn" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg><span data-t="hero_try">Posłuchaj zaczepki</span></button>
         <a class="btn s" href="#install" data-t="hero_install">Instalacja</a>
       </div>
-      <div class="meta"><span data-t="meta1">7 języków</span><span data-t="meta2">3 głosy</span></div>
+      <div class="meta"><span data-t="meta1">7 języków</span><span data-t="meta2">3 głosy</span><span data-t="meta_phx">Vencord i Phoenix</span></div>
     </div>
     <div>
       <div class="app" id="app">
@@ -557,6 +563,24 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-betwe
 <section class="band inst" id="install">
   <div class="in">
     <h2 data-t="install_title">Instalacja</h2>
+    <div class="phx" id="phoenix">
+      <div class="phxt">
+        <h3 data-t="phx_t">Discord Phoenix (Sunbird)</h3>
+        <p data-t="phx_d"></p>
+        <ol class="ol">
+          <li><p data-t="phx1"></p></li>
+          <li><p data-t="phx2"></p></li>
+          <li><p data-t="phx3"></p></li>
+        </ol>
+        <div class="phxr"><code id="repoTxt">Yasaiek/Poke-for-Vencord</code><button type="button" class="btn p" id="repoBtn" data-t="copy">Kopiuj</button></div>
+        <p class="phxl"><a href="https://sunbird.tools/" target="_blank" rel="noopener" data-t="phx_get"></a><a href="https://github.com/Yasaiek/Poke-for-Vencord/releases/latest/download/poke.js" data-t="phx_file"></a></p>
+      </div>
+      <div class="phxi">
+        <h4 data-t="phx_same_t"></h4><p data-t="phx_same"></p>
+        <h4 data-t="phx_less_t"></h4><p data-t="phx_less"></p>
+      </div>
+    </div>
+    <h3 class="man">Vencord</h3>
     <p class="lead" data-t="install_need">Potrzebujesz Vencorda zbudowanego ze źródeł (git, Node.js i pnpm). Jeśli już go masz, zacznij od kroku 2.</p>
     <div class="dl">
       <div class="dlc">
@@ -599,6 +623,7 @@ pnpm inject</pre>
       <details><summary data-t="q2"></summary><p data-t="a2"></p></details>
       <details><summary data-t="q3"></summary><p data-t="a3"></p></details>
       <details><summary data-t="q4"></summary><p data-t="a4"></p></details>
+      <details><summary data-t="q6"></summary><p data-t="a6"></p></details>
       <details><summary data-t="q5"></summary><p data-t="a5"></p></details>
     </div>
   </div>
@@ -607,7 +632,7 @@ pnpm inject</pre>
 <footer>
   <div class="in">
     <span class="logo"><span class="mark"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8.2c0-.6.5-1 1-1h5.2L6.7 5.8a1 1 0 0 1 1.4-1.4l3.6 3.4a1 1 0 0 1 0 1.4l-3.6 3.4a1 1 0 1 1-1.4-1.4l1.5-1.4H3c-.5 0-1-.4-1-.9z" fill="#fff"/><circle cx="13.5" cy="8.5" r="1.5" fill="#fff"/></svg></span>Poke</span>
-    <span data-t="footer">Wtyczka do Vencorda od Yasaiek. Niepowiązana z Discordem ani TeamSpeakiem. Głosy: elevenlabs.io.</span>
+    <span data-t="footer">Wtyczka do Vencorda i Discorda Phoenix od Yasaiek. Niepowiązana z Discordem ani TeamSpeakiem. Głosy: elevenlabs.io.</span>
   </div>
 </footer>
 
@@ -621,8 +646,9 @@ const PHRASE = { pl: "Hej, obudź się!", en: "Hey, wake up!", de: "Hey, wach au
 
 const T = {
 pl: {
+  meta_phx: "Vencord i Phoenix", phx_t: "Discord Phoenix (Sunbird)", phx_d: "Phoenix to nowy Discord napisany od zera w Ruście. Wtyczki dodaje do niego Sunbird, a Poke instalujesz prosto z tego repozytorium.", phx1: "Zainstaluj Sunbirda i uruchom przez niego Discorda.", phx2: "W ustawieniach Sunbirda otwórz katalog wtyczek (Plugin Catalog), kliknij + (Add Repository) i wklej adres poniżej.", phx3: "Zainstaluj „poke”. Gdy Sunbird zapyta o natywny kod, wybierz „Allow Native Code”, żeby było słychać głos.", phx_get: "Pobierz Sunbirda", phx_file: "Sam plik poke.js", phx_same_t: "Działa z Vencordem w obie strony", phx_same: "Zaczepiasz z Phoenixa kogoś na Vencordzie albo odwrotnie i druga osoba dostaje okienko z głosem. Nic nie trzeba ustawiać.", phx_less_t: "Czego Phoenix jeszcze nie pozwala", phx_less: "Okienko wygląda tak, jak rysuje je Sunbird, bez stylów Poke. Nie wyślesz własnego obrazka (link do GIF-a tak), a obrazki z zaczepek zobaczysz w rozmowie. Trzęsie się samo okienko, nie cały Discord, i nie ma własnych dźwięków.", q6: "Czy działa na Discordzie Phoenix?", a6: "Tak, przez Sunbirda. Zaczepki między Phoenixem a Vencordem działają w obie strony, bo obie wersje wysyłają dokładnie taką samą wiadomość.",
   nav_voices: "Głosy", nav_how: "Jak to działa", nav_settings: "Ustawienia", nav_install: "Instalacja", nav_faq: "Pytania",
-  hero_title: "Zaczepki z TeamSpeaka na Discordzie", hero_lead: "Wtyczka do Vencorda. Ktoś cię zaczepia, a ty dostajesz okienko na środku ekranu, okno się trzęsie i słyszysz „Hej, obudź się!”. Tak jak dawniej na TS3.",
+  hero_title: "Zaczepki z TeamSpeaka na Discordzie", hero_lead: "Wtyczka do Vencorda i nowego Discorda Phoenix. Ktoś cię zaczepia, a ty dostajesz okienko na środku ekranu, okno się trzęsie i słyszysz „Hej, obudź się!”. Tak jak dawniej na TS3.",
   hero_try: "Posłuchaj zaczepki", hero_install: "Instalacja", meta1: "7 języków", meta2: "3 głosy", meta3: "Działa bez internetu", cap: "Tak wygląda odebrana zaczepka. Osoba i treść są przykładowe.",
   m_blokuj: "Blokuj zaczepki od tej osoby", m_zawsze: "Zawsze pozwalaj tej osobie", w_invite: "Zaproś na mój kanał {kanal}", n_invite: "{name} zaprasza cię na kanał {kanal}", join: "Dołącz do kanału", notnow: "Nie teraz", joined: "Dołączono do {kanal}!",
   friends: "Znajomi",
@@ -662,11 +688,12 @@ pl: {
   q3: "Czy działa na kanałach serwera?", a3: "Nie. Zaczepki działają tylko w prywatnych wiadomościach 1 na 1, więc nikt nie zaczepi całego kanału ani grupy.",
   q4: "Czy to zgodne z regulaminem Discorda?", a4: "Modyfikacje klienta, w tym Vencord, są niezgodne z warunkami korzystania z Discorda. Wtyczka wysyła zwykłe wiadomości tylko wtedy, gdy sam klikniesz, ale używasz jej na własną odpowiedzialność.",
   q5: "Skąd są głosy?", a5: "Nagrane syntezą mowy ElevenLabs (elevenlabs.io; Kobieta 2: Chatterbox/Kokoro), ta sama kwestia w każdym języku. Są wbudowane we wtyczkę, więc nic nie pobiera się w trakcie.",
-  footer: "Wtyczka do Vencorda od Yasaiek. Niepowiązana z Discordem ani TeamSpeakiem. Głosy: elevenlabs.io."
+  footer: "Wtyczka do Vencorda i Discorda Phoenix od Yasaiek. Niepowiązana z Discordem ani TeamSpeakiem. Głosy: elevenlabs.io."
 },
 en: {
+  meta_phx: "Vencord and Phoenix", phx_t: "Discord Phoenix (Sunbird)", phx_d: "Phoenix is Discord's new app, rebuilt in Rust. Sunbird adds plugins to it, and Poke installs straight from this repository.", phx1: "Install Sunbird and start Discord through it.", phx2: "In Sunbird's settings open Plugin Catalog, click + (Add Repository) and paste the address below.", phx3: "Install “poke”. When Sunbird asks about native code, pick “Allow Native Code” to hear the voice.", phx_get: "Get Sunbird", phx_file: "Just the poke.js file", phx_same_t: "Works with Vencord both ways", phx_same: "Poke someone on Vencord from Phoenix, or the other way round, and they get the popup and the voice. There's nothing to set up.", phx_less_t: "What Phoenix doesn't allow yet", phx_less: "The popup looks the way Sunbird draws it, without Poke's styles. You can't send your own image (a GIF link works), and images from pokes are shown in the chat. Only the popup shakes, not all of Discord, and there are no custom sounds.", q6: "Does it work in Discord Phoenix?", a6: "Yes, through Sunbird. Pokes between Phoenix and Vencord work both ways, because both versions send exactly the same message.",
   nav_voices: "Voices", nav_how: "How it works", nav_settings: "Settings", nav_install: "Install", nav_faq: "FAQ",
-  hero_title: "TeamSpeak pokes, on Discord", hero_lead: "A Vencord plugin. Someone pokes you and you get a popup in the middle of the screen, the window shakes and you hear “Hey, wake up!”. Just like on TS3.",
+  hero_title: "TeamSpeak pokes, on Discord", hero_lead: "A plugin for Vencord and the new Discord Phoenix. Someone pokes you and you get a popup in the middle of the screen, the window shakes and you hear “Hey, wake up!”. Just like on TS3.",
   hero_try: "Hear a poke", hero_install: "Install", meta1: "7 languages", meta2: "3 voices", meta3: "Works offline", cap: "This is what a received poke looks like. Person and text are examples.",
   m_blokuj: "Block pokes from this person", m_zawsze: "Always allow this person", w_invite: "Invite to my channel {kanal}", n_invite: "{name} invites you to {kanal}", join: "Join channel", notnow: "Not now", joined: "Joined {kanal}!",
   friends: "Friends",
@@ -706,11 +733,12 @@ en: {
   q3: "Does it work in server channels?", a3: "No. Pokes only work in one-on-one direct messages, so nobody can poke a whole channel or group.",
   q4: "Is it allowed by Discord's terms?", a4: "Client mods, Vencord included, break Discord's Terms of Service. The plugin only sends normal messages when you click, but you use it at your own risk.",
   q5: "Where do the voices come from?", a5: "Made with ElevenLabs text-to-speech (elevenlabs.io; Woman 2: Chatterbox/Kokoro), the same line in every language. They're built into the plugin, so nothing is downloaded while it runs.",
-  footer: "A Vencord plugin by Yasaiek. Not affiliated with Discord or TeamSpeak. Voices: elevenlabs.io."
+  footer: "A plugin for Vencord and Discord Phoenix by Yasaiek. Not affiliated with Discord or TeamSpeak. Voices: elevenlabs.io."
 },
 de: {
+  meta_phx: "Vencord und Phoenix", phx_t: "Discord Phoenix (Sunbird)", phx_d: "Phoenix ist die neue, in Rust geschriebene Discord-App. Sunbird bringt Plugins hinein, und Poke installierst du direkt aus diesem Repository.", phx1: "Installiere Sunbird und starte Discord darüber.", phx2: "Öffne in den Sunbird-Einstellungen den Plugin-Katalog (Plugin Catalog), klicke auf + (Add Repository) und füge die Adresse unten ein.", phx3: "Installiere „poke“. Wenn Sunbird nach nativem Code fragt, wähle „Allow Native Code“, damit du die Stimme hörst.", phx_get: "Sunbird holen", phx_file: "Nur die Datei poke.js", phx_same_t: "Funktioniert mit Vencord in beide Richtungen", phx_same: "Stups von Phoenix aus jemanden auf Vencord an oder umgekehrt, und die andere Person bekommt Fenster und Stimme. Einstellen musst du nichts.", phx_less_t: "Was Phoenix noch nicht zulässt", phx_less: "Das Fenster sieht so aus, wie Sunbird es zeichnet, ohne die Stile von Poke. Eigene Bilder kannst du nicht senden (ein GIF-Link geht), und Bilder aus Anstupsern siehst du im Chat. Nur das Fenster wackelt, nicht ganz Discord, und eigene Töne gibt es nicht.", q6: "Funktioniert es in Discord Phoenix?", a6: "Ja, über Sunbird. Anstupser zwischen Phoenix und Vencord funktionieren in beide Richtungen, weil beide Versionen genau dieselbe Nachricht senden.",
   nav_voices: "Stimmen", nav_how: "So geht's", nav_settings: "Einstellungen", nav_install: "Installation", nav_faq: "Fragen",
-  hero_title: "TeamSpeak-Anstupser auf Discord", hero_lead: "Ein Vencord-Plugin. Jemand stupst dich an, und du bekommst ein Fenster in der Bildschirmmitte, alles wackelt und du hörst „Hey, wach auf!“. Wie früher auf TS3.",
+  hero_title: "TeamSpeak-Anstupser auf Discord", hero_lead: "Ein Plugin für Vencord und das neue Discord Phoenix. Jemand stupst dich an, und du bekommst ein Fenster in der Bildschirmmitte, alles wackelt und du hörst „Hey, wach auf!“. Wie früher auf TS3.",
   hero_try: "Anstupser anhören", hero_install: "Installation", meta1: "7 Sprachen", meta2: "3 Stimmen", meta3: "Funktioniert offline", cap: "So sieht ein empfangener Anstupser aus. Person und Text sind Beispiele.",
   m_blokuj: "Anstupser dieser Person blockieren", m_zawsze: "Dieser Person immer erlauben", w_invite: "In meinen Kanal {kanal} einladen", n_invite: "{name} lädt dich in {kanal} ein", join: "Kanal beitreten", notnow: "Nicht jetzt", joined: "{kanal} beigetreten!",
   friends: "Freunde",
@@ -750,11 +778,12 @@ de: {
   q3: "Funktioniert es in Serverkanälen?", a3: "Nein. Anstupser funktionieren nur in Direktnachrichten zu zweit, niemand kann einen ganzen Kanal oder eine Gruppe anstupsen.",
   q4: "Ist das nach Discords Regeln erlaubt?", a4: "Client-Mods, auch Vencord, verstoßen gegen die Nutzungsbedingungen von Discord. Das Plugin sendet nur normale Nachrichten, wenn du klickst, aber die Nutzung erfolgt auf eigenes Risiko.",
   q5: "Woher kommen die Stimmen?", a5: "Mit der Sprachsynthese von ElevenLabs (elevenlabs.io; Frau 2: Chatterbox/Kokoro) erzeugt, derselbe Satz in jeder Sprache. Sie stecken im Plugin, beim Laufen wird nichts geladen.",
-  footer: "Ein Vencord-Plugin von Yasaiek. Nicht mit Discord oder TeamSpeak verbunden. Stimmen: elevenlabs.io."
+  footer: "Ein Plugin für Vencord und Discord Phoenix von Yasaiek. Nicht mit Discord oder TeamSpeak verbunden. Stimmen: elevenlabs.io."
 },
 es: {
+  meta_phx: "Vencord y Phoenix", phx_t: "Discord Phoenix (Sunbird)", phx_d: "Phoenix es la nueva app de Discord, reescrita en Rust. Sunbird le añade plugins, y Poke se instala directamente desde este repositorio.", phx1: "Instala Sunbird e inicia Discord con él.", phx2: "En los ajustes de Sunbird abre el catálogo de plugins (Plugin Catalog), haz clic en + (Add Repository) y pega la dirección de abajo.", phx3: "Instala «poke». Cuando Sunbird pregunte por el código nativo, elige «Allow Native Code» para oír la voz.", phx_get: "Descargar Sunbird", phx_file: "Solo el archivo poke.js", phx_same_t: "Funciona con Vencord en ambos sentidos", phx_same: "Dale un toque desde Phoenix a alguien en Vencord, o al revés, y recibirá la ventana y la voz. No hay que configurar nada.", phx_less_t: "Lo que Phoenix aún no permite", phx_less: "La ventana se ve como la dibuja Sunbird, sin los estilos de Poke. No puedes enviar tu propia imagen (un enlace a un GIF sí) y las imágenes de los toques se ven en el chat. Solo tiembla la ventana, no todo Discord, y no hay sonidos propios.", q6: "¿Funciona en Discord Phoenix?", a6: "Sí, con Sunbird. Los toques entre Phoenix y Vencord funcionan en ambos sentidos, porque las dos versiones envían exactamente el mismo mensaje.",
   nav_voices: "Voces", nav_how: "Cómo funciona", nav_settings: "Ajustes", nav_install: "Instalación", nav_faq: "Preguntas",
-  hero_title: "Los toques de TeamSpeak, en Discord", hero_lead: "Un plugin de Vencord. Alguien te da un toque y te aparece una ventana en el centro de la pantalla, todo tiembla y oyes «¡Oye, despierta!». Como antes en TS3.",
+  hero_title: "Los toques de TeamSpeak, en Discord", hero_lead: "Un plugin para Vencord y el nuevo Discord Phoenix. Alguien te da un toque y te aparece una ventana en el centro de la pantalla, todo tiembla y oyes «¡Oye, despierta!». Como antes en TS3.",
   hero_try: "Escuchar un toque", hero_install: "Instalación", meta1: "7 idiomas", meta2: "3 voces", meta3: "Funciona sin internet", cap: "Así se ve un toque recibido. La persona y el texto son de ejemplo.",
   m_blokuj: "Bloquear toques de esta persona", m_zawsze: "Permitir siempre a esta persona", w_invite: "Invitar a mi canal {kanal}", n_invite: "{name} te invita a {kanal}", join: "Unirse al canal", notnow: "Ahora no", joined: "¡Te uniste a {kanal}!",
   friends: "Amigos",
@@ -794,11 +823,12 @@ es: {
   q3: "¿Funciona en canales de servidor?", a3: "No. Los toques solo funcionan en mensajes directos entre dos personas, así que nadie puede dar un toque a todo un canal o grupo.",
   q4: "¿Lo permiten las condiciones de Discord?", a4: "Los mods del cliente, incluido Vencord, incumplen las condiciones de servicio de Discord. El plugin solo envía mensajes normales cuando haces clic, pero lo usas bajo tu responsabilidad.",
   q5: "¿De dónde salen las voces?", a5: "Hechas con la síntesis de voz de ElevenLabs (elevenlabs.io; Mujer 2: Chatterbox/Kokoro), la misma frase en cada idioma. Vienen dentro del plugin, no se descarga nada mientras funciona.",
-  footer: "Un plugin de Vencord de Yasaiek. Sin relación con Discord ni con TeamSpeak. Voces: elevenlabs.io."
+  footer: "Un plugin para Vencord y Discord Phoenix de Yasaiek. Sin relación con Discord ni con TeamSpeak. Voces: elevenlabs.io."
 },
 fr: {
+  meta_phx: "Vencord et Phoenix", phx_t: "Discord Phoenix (Sunbird)", phx_d: "Phoenix est la nouvelle application Discord, réécrite en Rust. Sunbird y ajoute des plugins, et Poke s'installe directement depuis ce dépôt.", phx1: "Installe Sunbird et lance Discord avec lui.", phx2: "Dans les réglages de Sunbird, ouvre le catalogue de plugins (Plugin Catalog), clique sur + (Add Repository) et colle l'adresse ci-dessous.", phx3: "Installe « poke ». Quand Sunbird demande pour le code natif, choisis « Allow Native Code » pour entendre la voix.", phx_get: "Télécharger Sunbird", phx_file: "Juste le fichier poke.js", phx_same_t: "Marche avec Vencord dans les deux sens", phx_same: "Poke quelqu'un sur Vencord depuis Phoenix, ou l'inverse, et il reçoit la fenêtre et la voix. Rien à configurer.", phx_less_t: "Ce que Phoenix ne permet pas encore", phx_less: "La fenêtre a l'aspect que lui donne Sunbird, sans les styles de Poke. Tu ne peux pas envoyer ta propre image (un lien de GIF, oui) et les images des pokes se voient dans la discussion. Seule la fenêtre tremble, pas tout Discord, et il n'y a pas de sons personnalisés.", q6: "Est-ce que ça marche sur Discord Phoenix ?", a6: "Oui, avec Sunbird. Les pokes entre Phoenix et Vencord marchent dans les deux sens, car les deux versions envoient exactement le même message.",
   nav_voices: "Voix", nav_how: "Fonctionnement", nav_settings: "Réglages", nav_install: "Installation", nav_faq: "Questions",
-  hero_title: "Les pokes de TeamSpeak, sur Discord", hero_lead: "Un plugin Vencord. Quelqu'un te poke : une fenêtre surgit au milieu de l'écran, tout tremble et tu entends « Hé, réveille-toi ! ». Comme sur TS3.",
+  hero_title: "Les pokes de TeamSpeak, sur Discord", hero_lead: "Un plugin pour Vencord et le nouveau Discord Phoenix. Quelqu'un te poke : une fenêtre surgit au milieu de l'écran, tout tremble et tu entends « Hé, réveille-toi ! ». Comme sur TS3.",
   hero_try: "Écouter un poke", hero_install: "Installation", meta1: "7 langues", meta2: "3 voix", meta3: "Fonctionne hors ligne", cap: "Voici un poke reçu. La personne et le texte sont des exemples.",
   m_blokuj: "Bloquer les pokes de cette personne", m_zawsze: "Toujours autoriser cette personne", w_invite: "Inviter dans mon salon {kanal}", n_invite: "{name} t'invite dans {kanal}", join: "Rejoindre le salon", notnow: "Pas maintenant", joined: "Tu as rejoint {kanal} !",
   friends: "Amis",
@@ -838,11 +868,12 @@ fr: {
   q3: "Ça marche dans les salons d'un serveur ?", a3: "Non. Les pokes ne marchent qu'en message privé à deux, personne ne peut poker tout un salon ou un groupe.",
   q4: "Est-ce permis par les conditions de Discord ?", a4: "Les mods de client, Vencord compris, enfreignent les conditions d'utilisation de Discord. Le plugin n'envoie des messages normaux que quand tu cliques, mais tu l'utilises à tes risques.",
   q5: "D'où viennent les voix ?", a5: "Créées avec la synthèse vocale d'ElevenLabs (elevenlabs.io; Femme 2: Chatterbox/Kokoro), la même phrase dans chaque langue. Elles sont intégrées au plugin, rien n'est téléchargé pendant l'utilisation.",
-  footer: "Un plugin Vencord de Yasaiek. Sans lien avec Discord ni TeamSpeak. Voix : elevenlabs.io."
+  footer: "Un plugin pour Vencord et Discord Phoenix de Yasaiek. Sans lien avec Discord ni TeamSpeak. Voix : elevenlabs.io."
 },
 uk: {
+  meta_phx: "Vencord і Phoenix", phx_t: "Discord Phoenix (Sunbird)", phx_d: "Phoenix — це новий застосунок Discord, переписаний на Rust. Плагіни до нього додає Sunbird, а Poke встановлюється просто з цього репозиторію.", phx1: "Встанови Sunbird і запусти Discord через нього.", phx2: "У налаштуваннях Sunbird відкрий каталог плагінів (Plugin Catalog), натисни + (Add Repository) і встав адресу нижче.", phx3: "Встанови «poke». Коли Sunbird запитає про нативний код, вибери «Allow Native Code», щоб чути голос.", phx_get: "Завантажити Sunbird", phx_file: "Лише файл poke.js", phx_same_t: "Працює з Vencord в обидва боки", phx_same: "Тицяєш із Phoenix когось на Vencord або навпаки — і людина отримує вікно з голосом. Налаштовувати нічого не треба.", phx_less_t: "Чого Phoenix ще не дозволяє", phx_less: "Вікно виглядає так, як його малює Sunbird, без стилів Poke. Свою картинку надіслати не можна (посилання на GIF — можна), а картинки з тичків видно в чаті. Трясеться лише віконце, а не весь Discord, і немає власних звуків.", q6: "Чи працює в Discord Phoenix?", a6: "Так, через Sunbird. Тички між Phoenix і Vencord працюють в обидва боки, бо обидві версії надсилають точнісінько те саме повідомлення.",
   nav_voices: "Голоси", nav_how: "Як це працює", nav_settings: "Налаштування", nav_install: "Встановлення", nav_faq: "Питання",
-  hero_title: "Тички з TeamSpeak у Discord", hero_lead: "Плагін для Vencord. Хтось тебе тицяє — і посеред екрана з'являється вікно, усе трясеться, а ти чуєш «Гей, прокинься!». Як колись у TS3.",
+  hero_title: "Тички з TeamSpeak у Discord", hero_lead: "Плагін для Vencord і нового Discord Phoenix. Хтось тебе тицяє — і посеред екрана з'являється вікно, усе трясеться, а ти чуєш «Гей, прокинься!». Як колись у TS3.",
   hero_try: "Послухати тичок", hero_install: "Встановлення", meta1: "7 мов", meta2: "3 голоси", meta3: "Працює без інтернету", cap: "Так виглядає отриманий тичок. Людина і текст — приклади.",
   m_blokuj: "Блокувати тички від цієї людини", m_zawsze: "Завжди дозволяти цій людині", w_invite: "Запросити в мій канал {kanal}", n_invite: "{name} запрошує тебе в {kanal}", join: "Приєднатися", notnow: "Не зараз", joined: "Ти в каналі {kanal}!",
   friends: "Друзі",
@@ -882,11 +913,12 @@ uk: {
   q3: "Чи працює в каналах сервера?", a3: "Ні. Тички працюють лише в особистих повідомленнях один на один, тож ніхто не тицьне весь канал чи групу.",
   q4: "Чи дозволено це правилами Discord?", a4: "Модифікації клієнта, зокрема Vencord, порушують умови використання Discord. Плагін надсилає звичайні повідомлення лише тоді, коли ти натискаєш, але ти користуєшся ним на власний ризик.",
   q5: "Звідки голоси?", a5: "Створені синтезом мовлення ElevenLabs (elevenlabs.io; Жінка 2: Chatterbox/Kokoro), та сама фраза кожною мовою. Вони вбудовані в плагін, під час роботи нічого не завантажується.",
-  footer: "Плагін для Vencord від Yasaiek. Не пов'язаний із Discord чи TeamSpeak. Голоси: elevenlabs.io."
+  footer: "Плагін для Vencord і Discord Phoenix від Yasaiek. Не пов'язаний із Discord чи TeamSpeak. Голоси: elevenlabs.io."
 },
 ja: {
+  meta_phx: "VencordとPhoenix", phx_t: "Discord Phoenix (Sunbird)", phx_d: "PhoenixはRustで作り直された新しいDiscordアプリです。Sunbirdを使うとプラグインを追加でき、Pokeはこのリポジトリから直接インストールできます。", phx1: "Sunbirdをインストールし、Sunbird経由でDiscordを起動します。", phx2: "Sunbirdの設定でプラグインカタログ（Plugin Catalog）を開き、+（Add Repository）をクリックして下のアドレスを貼り付けます。", phx3: "「poke」をインストールします。ネイティブコードについて確認されたら、ボイスを鳴らすために「Allow Native Code」を選んでください。", phx_get: "Sunbirdを入手", phx_file: "poke.jsファイルだけ", phx_same_t: "Vencordと双方向で使えます", phx_same: "PhoenixからVencordの人へ、またはその逆につんつんすると、相手にポップアップとボイスが届きます。設定は不要です。", phx_less_t: "Phoenixでまだできないこと", phx_less: "ポップアップはSunbirdの見た目になり、Pokeのスタイルは使えません。自分の画像は送れません（GIFのリンクは可能）。つんつんの画像はチャットで見られます。揺れるのはポップアップだけで、Discord全体は揺れません。自分の音声ファイルも使えません。", q6: "Discord Phoenixで使えますか？", a6: "はい、Sunbirdで使えます。どちらの版もまったく同じメッセージを送るので、PhoenixとVencordの間でも双方向でつんつんできます。",
   nav_voices: "ボイス", nav_how: "使い方", nav_settings: "設定", nav_install: "インストール", nav_faq: "よくある質問",
-  hero_title: "TeamSpeakのつんつんをDiscordに", hero_lead: "Vencordプラグイン。誰かにつんつんされると、画面の中央にポップアップが出て、ウィンドウが揺れ、「ねえ、起きて！」の声が聞こえます。TS3のときと同じように。",
+  hero_title: "TeamSpeakのつんつんをDiscordに", hero_lead: "Vencordと新しいDiscord Phoenixのためのプラグイン。誰かにつんつんされると、画面の中央にポップアップが出て、ウィンドウが揺れ、「ねえ、起きて！」の声が聞こえます。TS3のときと同じように。",
   hero_try: "つんつんを聞く", hero_install: "インストール", meta1: "7言語", meta2: "3ボイス", meta3: "オフラインで動作", cap: "受け取ったつんつんの見た目です。人物と内容はサンプルです。",
   m_blokuj: "この人のつんつんをブロック", m_zawsze: "この人を常に許可", w_invite: "自分のチャンネル {kanal} に招待", n_invite: "{name} が {kanal} に招待しています", join: "チャンネルに参加", notnow: "今はしない", joined: "{kanal} に参加しました！",
   friends: "フレンド",
@@ -926,7 +958,7 @@ ja: {
   q3: "サーバーのチャンネルで使える？", a3: "いいえ。つんつんは1対1のDMだけで動くので、チャンネルやグループ全体をつんつんすることはできません。",
   q4: "Discordの規約的に大丈夫？", a4: "Vencordを含むクライアント改造はDiscordの利用規約に反します。プラグインはクリックしたときに普通のメッセージを送るだけですが、使用は自己責任です。",
   q5: "声はどうやって作った？", a5: "ElevenLabs（elevenlabs.io; 女性 2: Chatterbox/Kokoro）の音声合成で作成。どの言語も同じセリフです。プラグインに内蔵されていて、動作中に何もダウンロードしません。",
-  footer: "Yasaiek によるVencordプラグイン。DiscordやTeamSpeakとは無関係です。音声：elevenlabs.io。"
+  footer: "Yasaiek によるVencordとDiscord Phoenixのプラグイン。DiscordやTeamSpeakとは無関係です。音声：elevenlabs.io。"
 }};
 
 const $ = id => document.getElementById(id);
@@ -1168,6 +1200,11 @@ $("sws").addEventListener("change", e => {
   if (sw[k] && k === "n") sw.s = false;
   if (sw[k] && k === "s") sw.n = false;
   renderWho(); $("sw_" + k).focus();
+});
+$("repoBtn").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("repoTxt").textContent); $("repoBtn").textContent = t("copied"); }
+  catch { getSelection().selectAllChildren($("repoTxt")); }
+  setTimeout(() => $("repoBtn").textContent = t("copy"), 1800);
 });
 $("copyBtn").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText($("codeTxt").textContent); $("copyBtn").textContent = t("copied"); }

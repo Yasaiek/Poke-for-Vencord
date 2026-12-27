@@ -1,0 +1,10 @@
+[
+ {
+  "name": "poke",
+  "version": "1.9.0",
+  "description": "TeamSpeak-style pokes: a popup and a “Hey, wake up!” voice. Works with Poke for Vencord. Right-click a person, or /poke.",
+  "platform": "desktop",
+  "url": "poke.js",
+  "sha256": "9d4fa7b8ced4e419a99be7a121995c59751095df2e98ddcab1e4f60d88b0e792"
+ }
+]

@@ -9,3 +9,6 @@ __pycache__/
 installer/plugin/
 # samples of every ElevenLabs voice (tools/generate_voices_elevenlabs.py --wszystkie)
 plugin/pokes/tools/elevenlabs_all/
+# the Phoenix voice library's build folder and its clips (tools/build_sunbird.py makes them)
+plugin/sunbird/voice/target/
+plugin/sunbird/voice/clips.bin

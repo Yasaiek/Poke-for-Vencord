@@ -1,6 +1,6 @@
 <p align="center"><img src="../img/icon.svg" width="104" alt=""></p>
 <h1 align="center">Poke – zaczepki z TeamSpeaka na Discordzie</h1>
-<p align="center">Wtyczka do Vencorda, która przywraca zaczepki z TeamSpeaka. Ktoś cię zaczepia, a ty dostajesz okienko na środku ekranu, okno Discorda się trzęsie i słyszysz „Hej, obudź się!”. 7 języków, 3 głosy.</p>
+<p align="center">Wtyczka do Vencorda i Discorda Phoenix, która przywraca zaczepki z TeamSpeaka. Ktoś cię zaczepia, a ty dostajesz okienko na środku ekranu, okno Discorda się trzęsie i słyszysz „Hej, obudź się!”. 7 języków, 3 głosy.</p>
 <p align="center"><a href="../../README.md" title="English"><img src="../flags/en.svg" width="24" alt="English"></a> <a href="README.pl.md" title="Polski"><img src="../flags/pl.svg" width="24" alt="Polski"></a></p>
 <p align="center">
   <a href="https://github.com/Yasaiek/Poke-for-Vencord/releases/latest/download/Poke-Setup.exe"><b>⬇ Instalator dla Windows</b></a> &nbsp;·&nbsp;
@@ -11,8 +11,11 @@
   <a href="#support">☕ Wsparcie</a>
 </p>
 
+> [!TIP]
+> **🔥 Discord Phoenix** – Poke działa już w Phoenixie, czyli nowym Discordzie napisanym w Ruście, przez [Sunbirda](https://sunbird.tools/). Osoby z Vencordem i z Phoenixem mogą się nawzajem zaczepiać. [Jak dodać](#phoenix)
+
 > [!NOTE]
-> Poke to **userplugin do [Vencorda](https://vencord.dev) budowanego ze źródeł**. Instalator ustawia wszystko sam i rusza tylko swój folder – twoje inne userpluginy zostają dokładnie takie, jakie są.
+> Poke dla Vencorda to **userplugin do [Vencorda](https://vencord.dev) budowanego ze źródeł**. Instalator ustawia wszystko sam i rusza tylko swój folder – twoje inne userpluginy zostają dokładnie takie, jakie są.
 
 <p align="center"><img src="../img/panel.png" alt="Odebrana zaczepka" width="880"></p>
 <table align="center"><tr>
@@ -58,6 +61,19 @@
 3. Uruchom `BUILD-AND-RESTART.cmd` z tego folderu (albo `pnpm build` w folderze Vencorda) i zrestartuj Discorda.
 4. Włącz **Poke** w Ustawienia → Vencord → Wtyczki.
 
+<h2 id="phoenix">🔥 Discord Phoenix (Sunbird)</h2>
+
+1. Zainstaluj [Sunbirda](https://sunbird.tools/) i uruchom przez niego Discorda.
+2. W ustawieniach Sunbirda otwórz katalog wtyczek (**Plugin Catalog**), kliknij **+** (Add Repository) i wklej `Yasaiek/Poke-for-Vencord`.
+3. Zainstaluj **poke**. Nowe wersje przychodzą przez Sunbirda.
+4. Sunbird zapyta, czy Poke może uruchomić natywny kod. Wybierz **Allow Native Code**, jeśli chcesz słyszeć głos.
+
+**Po co natywny kod?** Wtyczki Sunbirda nie umieją odtwarzać dźwięku, więc Poke ma małą bibliotekę ([kod](../../plugin/sunbird/voice/src/lib.rs)). Odtwarza wbudowane głosy i otwiera rozmowę w tym samym Discordzie, nic więcej: nie łączy się z siecią i nie rusza plików. Bez niej działa wszystko poza głosem.
+
+**Vencord ↔ Phoenix.** Obie wersje wysyłają taką samą wiadomość z takim samym podpisem, więc zaczepki działają w obie strony: okienko, głos, zaproszenie na kanał i potwierdzenie 👀.
+
+**Czego Phoenix jeszcze nie pozwala.** Okienko rysuje Sunbird, bez 7 stylów Poke. Nie wyślesz własnego obrazka ani banera dla osób bez Poke (link z Tenora albo Giphy działa), a obrazki z zaczepek zobaczysz w rozmowie. Trzęsie się samo okienko, nie całe okno Discorda. Nie ma własnych dźwięków ani czytania treści na głos.
+
 ## Pytania
 
 **Czy druga osoba musi mieć wtyczkę?**  
@@ -82,8 +98,9 @@ Modyfikacje klienta, w tym Vencord, są niezgodne z warunkami korzystania z Disc
 
 Wtyczka leży w [`plugin/pokes`](../../plugin/pokes); [`plugin/manifest.json`](../../plugin/manifest.json) czyta autoaktualizacja i instalator.
 
+- **Phoenix** – [`plugin/sunbird`](../../plugin/sunbird): `src/` to wtyczka, `voice/` to biblioteka od dźwięku (Rust). `py tools/build_sunbird.py` buduje `poke.js` i `external.json`, a `node plugin/sunbird/test.mjs` sprawdza je z prawdziwym kodem wiadomości z wersji na Vencorda.
 - **Głosy** – `tools/generate_voices_elevenlabs.py` (zwykły Python i klucz API ElevenLabs z uprawnieniami Text to Speech + Voices) robi wszystkie klipy, zostawia kopię starych w `tools/old_voices` i przepisuje `voices.ts`. Starsze lokalne generatory (`generate_voices.py` z Chatterboxem, `generate_voices_kokoro.py`) dalej są.
-- **Wydanie** – podbij `WERSJA` w `index.tsx`, odpal `py tools/package_release.py` i zrób commit. Każdy z włączonymi aktualizacjami dostanie nową wersję przy następnym starcie Discorda.
+- **Wydanie** – podbij `WERSJA` w `index.tsx`, odpal `py tools/package_release.py` i `py tools/build_sunbird.py`, a potem zrób commit. Wydanie na GitHubie ma `Poke-Setup.exe`, `Poke-plugin.zip`, `poke.js`, `external.json` i `poke-voice.dll`. Każdy z włączonymi aktualizacjami dostanie nową wersję przy następnym starcie Discorda.
 
 <h2 id="support">☕ Wesprzyj autora</h2>
 
@@ -97,4 +114,4 @@ Wtyczka jest darmowa i robiona przez jedną osobę po godzinach. Jeśli choć ra
 
 ## Zastrzeżenie
 
-Poke nie jest powiązana z Discordem, TeamSpeakiem ani Vencordem. Modyfikacje klienta są niezgodne z zasadami Discorda – używasz na własną odpowiedzialność.
+Poke nie jest powiązana z Discordem, TeamSpeakiem, Vencordem ani Sunbirdem. Modyfikacje klienta są niezgodne z zasadami Discorda – używasz na własną odpowiedzialność.
